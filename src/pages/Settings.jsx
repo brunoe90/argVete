@@ -287,7 +287,7 @@ export default function Settings() {
       </div>
 
       <div className="card" style={{ background: '#f0fdf4' }}>
-        <h3 className="mt-2" style={{ marginTop: 0 }}>✉️ Recordatorios automatiques por correo electrónico</h3>
+        <h3 className="mt-2" style={{ marginTop: 0 }}>✉️ Recordatorios automáticos por correo electrónico</h3>
         <p className="text-light" style={{ marginTop: 0 }}>
           Enviá recordatorios por correo a los propietarios antes de cada turno. Configurá el servidor de correo (SMTP) y activá los recordatorios.
         </p>
@@ -317,7 +317,7 @@ export default function Settings() {
             </select>
           </div>
           <div className="form-group">
-            <label>Usuario (souvent el correo electrónico)</label>
+            <label>Usuario (correo electrónico)</label>
             <input className="input" value={settings.smtpUser || ''}
               onChange={(e) => set('smtpUser', e.target.value)}
               placeholder="cabinet@example.fr" />
@@ -357,14 +357,14 @@ export default function Settings() {
               placeholder={settings.smtpFromEmail || 'votre-email@example.fr'} />
           </div>
           <button className="btn" disabled={emailBusy || !settings.smtpHost} onClick={sendTestEmail}>
-            {emailBusy ? 'Envoi…' : '📧 Enviar un correo electrónico de prueba'}
+            {emailBusy ? 'Enviando…' : '📧 Enviar un correo electrónico de prueba'}
           </button>
         </div>
 
         <h4 style={{ margin: '24px 0 8px 0', fontSize: 14 }}>Configuración de los recordatorios</h4>
         <div className="form-row">
           <div className="form-group">
-            <label>Activar los recordatorios automatiques</label>
+            <label>Activar los recordatorios automaticos</label>
             <select className="select" value={settings.reminderEnabled || '0'}
               onChange={(e) => set('reminderEnabled', e.target.value)}>
               <option value="1">Sí</option>
@@ -384,7 +384,7 @@ export default function Settings() {
           <label>Dirección pública del servidor para confirmar y cancelar turnos</label>
           <input className="input" value={settings.publicBaseUrl || ''}
             onChange={(e) => set('publicBaseUrl', e.target.value)}
-            placeholder="ex : https://rdv.moncabinet.fr — laisser vide pour désactiver les liens" />
+            placeholder="Ej.: https://turnos.miclinica.com.ar — Dejá el campo vacío para desactivar los enlaces" />
           <small className="text-light">
             ⚠ Para que los clientes puedan confirmar el turno desde su casa, el servidor debe ser accesible desde internet. Sin una URL pública, el correo solo incluirá el recordatorio, sin enlaces. Podés usar Tailscale, Cloudflare Tunnel o un dominio que apunte a tu IP pública.
           </small>
@@ -575,7 +575,7 @@ export default function Settings() {
               Activar la reserva pública de turnos por internet
             </label>
             <small className="text-light">
-              Abre el puerto {publicAccess.port} de este equipo para la página de turnos y los enlaces de los correos. Las historias clínicas y la aplicación permanecen privadas. Consultá RENDEZ-VOUS-EN-LIGNE.md para publicar el servicio en internet. Guardá y reiniciá Colveto.{' '}
+              Abre el puerto {publicAccess.port} de este equipo para la página de turnos y los enlaces de los correos. Las historias clínicas y la aplicación permanecen privadas. Consultá TURNOS-EN-LINEA.md para publicar el servicio en internet. Guardá y reiniciá Colveto.{' '}
               <strong>État actual : {publicAccess.running ? 'actif' : 'inactif'}.</strong>
             </small>
           </div>
@@ -654,7 +654,7 @@ export default function Settings() {
                   style={{ width: 40, height: 30, border: 'none', cursor: 'pointer' }} />
               </td>
               <td>
-                <input className="input" placeholder="Nombre (ex : Téléconsultation)" value={newType.name}
+                <input className="input" placeholder="Nombre (ej.: teleconsulta)" value={newType.name}
                   onChange={(e) => setNewType({ ...newType, name: e.target.value })} />
               </td>
               <td>
@@ -731,7 +731,7 @@ export default function Settings() {
           <label>Firma de los correos</label>
           <textarea className="input" rows={4} value={settings.emailSignature || ''}
             onChange={(e) => set('emailSignature', e.target.value)}
-            placeholder={'Laisser vacío para : Nombre de la clínica, site web, téléphone'} />
+            placeholder={'Dejar en blanco para: Nombre de la clínica, sitio web y teléfono.'} />
         </div>
       </div>
 

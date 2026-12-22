@@ -167,7 +167,7 @@ accolades, comme `{{patientName}}`, sont remplacés automatiquement.
   préférence, le RDV va au premier vétérinaire libre. Avec un seul vétérinaire, rien
   ne change pour le client.
 - Pour rendre la page de RDV accessible depuis Internet et l'ajouter au site du
-  cabinet, transmettez **`RENDEZ-VOUS-EN-LIGNE.md`** à votre informaticien (15 à
+  cabinet, transmettez **[TURNOS-EN-LINEA.md](TURNOS-EN-LINEA.md)** à votre informaticien (15 à
   30 min de travail). Sur l'application de bureau, il faut cocher **Activer l'accès
   public**, puis redémarrer Colveto.
 

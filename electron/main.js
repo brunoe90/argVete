@@ -89,7 +89,7 @@ function startEmbeddedServer() {
 
   // Accès public seul (rendez-vous en ligne), activé dans Paramètres →
   // Réservation en ligne. N'écoute que sur ce PC : l'informaticien le publie
-  // avec un tunnel (voir RENDEZ-VOUS-EN-LIGNE.md). Pris en compte au démarrage.
+  // avec un tunnel (voir TURNOS-EN-LINEA.md). Pris en compte au démarrage.
   if (db.getSettings().publicAccessEnabled === '1') {
     const publicHost = process.env.PUBLIC_HOST || '127.0.0.1';
     publicServer = createPublicApp(expressApp, { publicDir: path.join(__dirname, '..', 'server-deploy', 'public') })

@@ -204,8 +204,8 @@ export default function Medicines() {
     if (!confirm('¿Actualizar los precios de venta?\n' + lines.join('\n'))) return;
     await window.api.medicines.saveSaleUnits(addingLot.medicineId, newUnits);
     alert(r.targetMarginPct != null
-      ? 'Precio de venta mis a día con ' + r.targetMarginPct + '% de Margen objetivo (arrondi al sup).'
-      : 'Precio de venta mis a día (arrondi al sup).');
+      ? 'Precio de venta actualizado con un margen objetivo del ' + r.targetMarginPct + '% (redondeado hacia arriba).'
+      : 'Precio de venta actualizado (redondeado hacia arriba).');
     load();
   }
 

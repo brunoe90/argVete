@@ -461,7 +461,7 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
             <>
               <button className="btn" disabled={sending} onClick={() => setEmailDraft(null)}>Cancelar</button>
               <button className="btn btn-primary" disabled={sending} onClick={sendEmail}>
-                {sending ? 'Envoi…' : '✉ Enviar'}
+                {sending ? 'Enviando...' : '✉ Enviar'}
               </button>
             </>
           }

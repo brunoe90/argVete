@@ -803,25 +803,25 @@ export default function PatientDetail() {
         </div>
         <div className="flex-row mb-4" style={{ gap: 10 }}>
           <label className="btn btn-sm" style={{ cursor: 'pointer' }}>
-            {uploadingFiles ? 'Envoi…' : '+ Radio'}
+            {uploadingFiles ? 'Enviando…' : '+ Radio'}
             <input type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" style={{ display: 'none' }}
               disabled={uploadingFiles}
               onChange={(e) => { uploadAttachments(e.target.files, 'radiograph'); e.target.value = ''; }} />
           </label>
           <label className="btn btn-sm" style={{ cursor: 'pointer' }}>
-            {uploadingFiles ? 'Envoi…' : '+ Photo'}
+            {uploadingFiles ? 'Enviando…' : '+ Photo'}
             <input type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" style={{ display: 'none' }}
               disabled={uploadingFiles}
               onChange={(e) => { uploadAttachments(e.target.files, 'photo'); e.target.value = ''; }} />
           </label>
           <label className="btn btn-sm" style={{ cursor: 'pointer' }}>
-            {uploadingFiles ? 'Envoi…' : '+ Document'}
+            {uploadingFiles ? 'Enviando…' : '+ Document'}
             <input type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" style={{ display: 'none' }}
               disabled={uploadingFiles}
               onChange={(e) => { uploadAttachments(e.target.files, 'document'); e.target.value = ''; }} />
           </label>
           <label className="btn btn-sm" style={{ cursor: 'pointer' }}>
-            {uploadingFiles ? 'Envoi…' : '+ Vidéo'}
+            {uploadingFiles ? 'Enviando…' : '+ Video'}
             <input type="file" multiple accept="video/mp4,video/quicktime,video/webm" style={{ display: 'none' }}
               disabled={uploadingFiles}
               onChange={(e) => { uploadAttachments(e.target.files, 'video'); e.target.value = ''; }} />
@@ -1100,7 +1100,7 @@ export default function PatientDetail() {
                   <label>Notas (opcionales, visibles en el correo electrónico)</label>
                   <textarea className="textarea" rows={2} value={editing.followUpNotes}
                     onChange={(e) => setEditing({ ...editing, followUpNotes: e.target.value })}
-                    placeholder="Ex : prévoir un recordatorio CHPPi + Leucose" />
+                    placeholder="Ej.: Programar un recordatorio de vacunación CHPPi + leucemia felina." />
                 </div>
               </div>
             )}

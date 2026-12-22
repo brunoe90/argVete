@@ -274,7 +274,7 @@ async function submitCase() {
   for (const f of document.getElementById('f_radios').files) fd.append('radios', f);
 
   const btn = document.getElementById('submitBtn');
-  btn.disabled = true; btn.textContent = 'Envoi…';
+  btn.disabled = true; btn.textContent = 'Enviando…';
   try {
     const r = await fetch('/api/public/referrals', { method: 'POST', body: fd });
     const result = await r.json();

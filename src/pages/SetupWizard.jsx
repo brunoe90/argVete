@@ -104,7 +104,7 @@ export default function SetupWizard({ onDone }) {
   };
 
   const testEmail = async () => {
-    setTestMsg('Envoi…');
+    setTestMsg('Enviando...');
     try {
       await save();
       const r = await window.api.reminders.testEmail(s.smtpFromEmail);

@@ -1004,7 +1004,7 @@ function OverheadsTab() {
               </div>
               <div style={{ minWidth: 180 }}>
                 <label style={{ fontSize: '0.78rem' }}>Categoría</label>
-                <input className="input" list="overhead-categories" placeholder="ex: Consommables" value={newItem.category}
+                <input className="input" list="overhead-categories" placeholder="Ej.: Consumibles" value={newItem.category}
                   onChange={(e) => setNewItem({ ...newItem, category: e.target.value })} />
                 <datalist id="overhead-categories">
                   {OVERHEAD_CATEGORIES.map((c) => <option key={c} value={c} />)}
