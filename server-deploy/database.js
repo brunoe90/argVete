@@ -3065,6 +3065,7 @@ class Database {
   // ===== Sage exports =====
   generateFEC(options) {
     const { startDate, endDate } = options;
+    const currencyCode = 'ARS';
     const settings = this.getSettings();
     const journalCode = settings.sageJournalCode || 'VT';
     const vatAccount = settings.sageVatAccount || '445710';
@@ -3097,7 +3098,7 @@ class Database {
         journalCode, 'Ventas', ecritureNum, dateFmt, clientAccount,
         'Clientes', auxNum, auxLib, inv.number, dateFmt,
         lib, inv.totalTTC.toFixed(2).replace('.', ','), '0,00', '', '',
-        dateFmt, '0,00', 'EUR',
+        dateFmt, '0,00', currencyCode,
       ].join('\t'));
 
       const items = this.db.prepare('SELECT * FROM invoice_items WHERE invoiceId = ?').all(inv.id);
@@ -3115,7 +3116,7 @@ class Database {
           journalCode, 'Ventas', ecritureNum, dateFmt, acc,
           'Ventas prestations', '', '', inv.number, dateFmt,
           lib, '0,00', totals.ht.toFixed(2).replace('.', ','), '', '',
-          dateFmt, '0,00', 'EUR',
+          dateFmt, '0,00', currencyCode,
         ].join('\t'));
       }
 
@@ -3124,7 +3125,7 @@ class Database {
           journalCode, 'Ventas', ecritureNum, dateFmt, vatAccount,
           'IVA cobrado', '', '', inv.number, dateFmt,
           lib, '0,00', inv.totalVAT.toFixed(2).replace('.', ','), '', '',
-          dateFmt, '0,00', 'EUR',
+          dateFmt, '0,00', currencyCode,
         ].join('\t'));
       }
 

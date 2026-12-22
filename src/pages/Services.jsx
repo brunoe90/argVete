@@ -131,7 +131,7 @@ export default function Services() {
             </div>
             <div className="form-grid-2">
               <div className="form-row">
-                <label>Precio sin IVA (€) *</label>
+                <label>Precio sin IVA ($) *</label>
                 <input className="input" type="text" inputMode="decimal" value={editing.priceHT}
                   onChange={(e) => setEditing({ ...editing, priceHT: parseDecimal(e.target.value) })} />
                 <small style={{ color: '#6b7280' }}>

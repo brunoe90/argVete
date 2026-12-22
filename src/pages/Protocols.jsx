@@ -396,7 +396,7 @@ function ProtocolEditor({ editing, setEditing, services, medicines, onCancel, on
                   onChange={(e) => updateItem(i, { quantity: e.target.value.replace(',', '.') })} />
               </div>
               <div>
-                <label style={{ fontSize: '0.75rem' }}>Precio unit. sin IVA €</label>
+                <label style={{ fontSize: '0.75rem' }}>Precio unit. sin IVA $</label>
                 <input className="input" type="text" inputMode="decimal" value={it.priceHT}
                   onChange={(e) => updateItem(i, { priceHT: e.target.value.replace(',', '.') })} />
               </div>

@@ -1121,7 +1121,7 @@ export default function PatientDetail() {
             <>
               <button className="btn" disabled={sending} onClick={() => setEmailDraft(null)}>Cancelar</button>
               <button className="btn btn-primary" disabled={sending} onClick={sendEmail}>
-                {sending ? 'Envoi…' : '✉ Enviar'}
+                {sending ? 'Enviando…' : '✉ Enviar'}
               </button>
             </>
           }
@@ -1280,7 +1280,7 @@ export default function PatientDetail() {
             <>
               <button className="btn" disabled={sending} onClick={() => setRecordEmailDraft(null)}>Cancelar</button>
               <button className="btn btn-primary" disabled={sending} onClick={sendRecordEmail}>
-                {sending ? 'Envoi…' : '✉ Enviar'}
+                {sending ? 'Enviando…' : '✉ Enviar'}
               </button>
             </>
           }
@@ -1319,7 +1319,7 @@ export default function PatientDetail() {
             <>
               <button className="btn" disabled={sending} onClick={() => setAttachmentEmailDraft(null)}>Cancelar</button>
               <button className="btn btn-primary" disabled={sending} onClick={sendAttachmentEmail}>
-                {sending ? 'Envoi…' : '✉ Enviar'}
+                {sending ? 'Enviando…' : '✉ Enviar'}
               </button>
             </>
           }
@@ -1365,7 +1365,7 @@ export default function PatientDetail() {
             <>
               <button className="btn" disabled={sending} onClick={() => setLabEmailDraft(null)}>Cancelar</button>
               <button className="btn btn-primary" disabled={sending} onClick={sendLabEmail}>
-                {sending ? 'Envoi…' : '✉ Enviar'}
+                {sending ? 'Enviando…' : '✉ Enviar'}
               </button>
             </>
           }

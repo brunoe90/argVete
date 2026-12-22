@@ -341,7 +341,7 @@ export default function InvoiceLineEditor({ items, onChange, services, medicines
                 }} />
             </div>
             <div>
-              <label style={{ fontSize: '0.75rem' }}>Precio unit. sin IVA €</label>
+              <label style={{ fontSize: '0.75rem' }}>Precio unit. sin IVA $</label>
               <input className="input" type="text" inputMode="decimal" value={it.priceHT ?? ''}
                 onChange={(e) => updateItem(i, { priceHT: e.target.value.replace(',', '.') })} />
               <div style={{ fontSize: '0.72rem', color: '#6b7280', marginTop: 2 }}>

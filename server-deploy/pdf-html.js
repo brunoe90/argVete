@@ -29,7 +29,7 @@ function ageString(birthDate) {
 }
 
 function fmtMoney(n) {
-  return Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  return Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $';
 }
 
 let _logoDataUri = null;

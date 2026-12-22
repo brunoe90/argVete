@@ -97,7 +97,7 @@ export default function Invoices() {
             <option value="paid">Pagadas</option>
             <option value="cancelled">Canceladas</option>
           </select>
-          <div className="text-light">Total filtré: <strong>{totalTTC.toFixed(2)} €</strong></div>
+          <div className="text-light">Total filtrado: <strong>{totalTTC.toFixed(2)} $</strong></div>
           {isAdmin && (
             <button className="btn btn-primary" style={{ marginLeft: 'auto' }}
               disabled={selected.size === 0 || validating} onClick={validateSelected}>
@@ -146,7 +146,7 @@ export default function Invoices() {
                       </select>
                     ) : (i.status === 'paid' && PAYMENT_METHODS[i.paymentMethod]) || <span className="text-light">—</span>}
                   </td>
-                  <td className="text-right font-bold">{i.totalTTC.toFixed(2)} €</td>
+                  <td className="text-right font-bold">{i.totalTTC.toFixed(2)} $</td>
                   <td className="text-right">
                     {i.status === 'sent' && (
                       <button className="btn btn-sm btn-primary" onClick={() => setPaying(i)}>

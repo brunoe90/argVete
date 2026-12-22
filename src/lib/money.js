@@ -10,7 +10,7 @@ export function ttcOf(priceHT, vatRate) {
   return num(priceHT) * (1 + num(vatRate) / 100);
 }
 
-// 2 décimales pour ≥ 1€, 3 décimales en dessous (cohérent avec Medicines.jsx).
+// 2 décimales pour ≥ 1$, 3 décimales en dessous (cohérent avec Medicines.jsx).
 export function fmtPrice(v) {
   const n = num(v);
   const digits = Math.abs(n) < 1 && n !== 0 ? 3 : 2;
@@ -18,10 +18,10 @@ export function fmtPrice(v) {
 }
 
 export function fmtEur(v) {
-  return fmtPrice(v) + ' €';
+  return fmtPrice(v) + ' $';
 }
 
-// "1,23 € HT / 1,44 € TTC"
+// "1,23 $ HT / 1,44 $ TTC"
 export function fmtHTandTTC(priceHT, vatRate) {
   return `${fmtEur(priceHT)} sin IVA / ${fmtEur(ttcOf(priceHT, vatRate))} con IVA`;
 }

@@ -199,7 +199,7 @@ export default function Medicines() {
     const vat = toNum(r.vatRate);
     const lines = newUnits.map((u) => {
       const ttc = u.defaultPriceHT * (1 + vat / 100);
-      return '  ' + u.name + ' : ' + fmtPrice(u.defaultPriceHT) + ' € sin IVA / ' + fmtPrice(ttc) + ' € con IVA';
+      return '  ' + u.name + ' : ' + fmtPrice(u.defaultPriceHT) + ' $ sin IVA / ' + fmtPrice(ttc) + ' $ con IVA';
     });
     if (!confirm('¿Actualizar los precios de venta?\n' + lines.join('\n'))) return;
     await window.api.medicines.saveSaleUnits(addingLot.medicineId, newUnits);
@@ -457,7 +457,7 @@ export default function Medicines() {
                 <input className="input" type="text" inputMode="decimal" placeholder={'Cant. en ' + editing.baseUnit}
                   value={u.quantityInBaseUnit ?? ''}
                   onChange={(e) => updateUnit(i, { quantityInBaseUnit: parseDecimal(e.target.value) })} />
-                <input className="input" type="text" inputMode="decimal" placeholder="Precio sin IVA €"
+                <input className="input" type="text" inputMode="decimal" placeholder="Precio sin IVA $"
                   value={u.defaultPriceHT ?? ''}
                   onChange={(e) => updateUnit(i, { defaultPriceHT: parseDecimal(e.target.value) })} />
                 <div style={{ fontSize: '0.85rem', color: '#475569', padding: '6px 0' }}>
@@ -590,7 +590,7 @@ export default function Medicines() {
 
             <div className="form-grid-2">
               <div className="form-row">
-                <label>{Number(newLot.packSize) > 1 ? `Precio sin IVA por envase (€) — precio unitario de factura` : 'Precio unitario sin IVA (€)'}</label>
+                <label>{Number(newLot.packSize) > 1 ? `Precio sin IVA por envase ($) — precio unitario de factura` : 'Precio unitario sin IVA ($)'}</label>
                 <input className="input" type="text" inputMode="decimal" value={newLot.unitPriceHT}
                   onChange={(e) => setNewLot({ ...newLot, unitPriceHT: e.target.value.replace(',', '.') })} />
               </div>
@@ -602,13 +602,13 @@ export default function Medicines() {
             </div>
 
             <div className="form-row">
-              <label>Prix net HT (€) — P.N., par {addingLot.baseUnit}</label>
+              <label>Prix net HT ($) — P.N., par {addingLot.baseUnit}</label>
               <input className="input" type="text" value={netUnitPriceHT(newLot)} disabled
                 style={{ background: '#f1f5f9', color: '#475569' }} />
             </div>
 
             <div className="form-row">
-              <label>Precio total sin IVA (€) — pagado para el lote</label>
+              <label>Precio total sin IVA ($) — pagado para el lote</label>
               <input className="input" type="text" value={totalPurchasePriceHT(newLot)} disabled
                 style={{ background: '#f1f5f9', color: '#475569' }} />
             </div>

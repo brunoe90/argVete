@@ -29,7 +29,7 @@ export default function Quotes() {
               <option key={k} value={k}>{label}</option>
             ))}
           </select>
-          <div className="text-light">Total filtré: <strong>{totalTTC.toFixed(2)} €</strong></div>
+          <div className="text-light">Total filtrado: <strong>{totalTTC.toFixed(2)} $</strong></div>
         </div>
 
         {filtered.length === 0 ? (
@@ -50,7 +50,7 @@ export default function Quotes() {
                   <td>{q.ownerLastName} {q.ownerFirstName}</td>
                   <td>{(q.patientNames?.length ? q.patientNames.join(', ') : q.patientName) || '—'}</td>
                   <td><span className={`badge badge-${q.status}`}>{QUOTE_STATUS_LABELS[q.status]}</span></td>
-                  <td className="text-right font-bold">{q.totalTTC.toFixed(2)} €</td>
+                  <td className="text-right font-bold">{q.totalTTC.toFixed(2)} $</td>
                   <td>{q.invoiceId ? <Link to={`/invoices/${q.invoiceId}`}>{q.invoiceNumber}</Link> : '—'}</td>
                 </tr>
               ))}

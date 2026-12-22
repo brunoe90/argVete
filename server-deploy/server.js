@@ -196,7 +196,7 @@ function fmtDateFr(iso) {
 function fmtMoneyFr(n) {
   return Number(n || 0).toLocaleString('es-AR', {
     minimumFractionDigits: 2, maximumFractionDigits: 2,
-  }) + ' €';
+  }) + ' $';
 }
 
 function buildInvoiceVars(invoice, owner, settings) {
@@ -1302,7 +1302,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
     }
     const saleUnits = (med.saleUnits || []).map((u) => {
       const raw = cost * Number(u.quantityInBaseUnit) * (1 + margin / 100);
-      // Arrondi au supérieur, 3 décimales sous 0,10 € pour ne pas perdre de marge
+      // Arrondi au supérieur, 3 décimales sous 0,10 $ pour ne pas perdre de marge
       const f = raw < 0.10 ? 1000 : 100;
       return { ...u, defaultPriceHT: Math.ceil(raw * f) / f };
     });

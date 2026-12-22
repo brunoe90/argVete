@@ -37,7 +37,7 @@ function fmtDate(iso) {
   return isNaN(d) ? iso : d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 function fmtMoney(v) {
-  return Number(v || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  return Number(v || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $';
 }
 function fmtInt(v) {
   return Number(v || 0).toLocaleString('es-AR');
@@ -101,13 +101,13 @@ function renderCategoryChartPng(cats) {
     ctx.fillStyle = '#374151';
     const pct = ((Number(c.ht) || 0) / total * 100).toFixed(1);
     const lbl = c.category.length > 22 ? c.category.slice(0, 21) + '…' : c.category;
-    ctx.fillText(`${lbl} — ${Math.round(Number(c.ht) || 0).toLocaleString('es-AR')} € (${pct}%)`, 408, ly);
+    ctx.fillText(`${lbl} — ${Math.round(Number(c.ht) || 0).toLocaleString('es-AR')} $ (${pct}%)`, 408, ly);
     ly += 21;
   });
   return canvas.toDataURL('image/png');
 }
 
-const EUR_FMT = '#,##0.00 "€"';
+const EUR_FMT = '#,##0.00 "$"';
 
 // Build and download the budget workbook (Synthèse + Charges par catégorie + Détail).
 async function exportBudgetExcel({ data, lines, period }) {
@@ -171,7 +171,7 @@ async function exportBudgetExcel({ data, lines, period }) {
   s3.columns = [
     { header: 'Mes', width: 10 }, { header: 'Tipo', width: 10 }, { header: 'Categoría', width: 26 },
     { header: 'Concepto', width: 28 }, { header: 'Sin IVA', width: 14 }, { header: 'IVA %', width: 9 },
-    { header: 'IVA €', width: 14 }, { header: 'Con IVA', width: 14 }, { header: 'Recuperable', width: 12 },
+    { header: 'IVA $', width: 14 }, { header: 'Con IVA', width: 14 }, { header: 'Recuperable', width: 12 },
   ];
   s3.getRow(1).font = { bold: true };
   for (const it of (lines || [])) {
@@ -628,7 +628,7 @@ function CashReport() {
             <button className="btn btn-primary" onClick={save}>Guardar</button>
           </>}>
           <div className="form-group">
-            <label>{form.type === 'count' ? 'Efectivo contado en caja (€) *' : 'Importe (€) *'}</label>
+            <label>{form.type === 'count' ? 'Efectivo contado en caja ($) *' : 'Importe ($) *'}</label>
             <input className="input" inputMode="decimal" autoFocus value={form.amount}
               onChange={(e) => setForm({ ...form, amount: e.target.value })} />
           </div>
@@ -769,7 +769,7 @@ function TopsReport() {
                     <th style={{ textAlign: 'right' }}>Cant.</th>
                     <th style={{ textAlign: 'right' }}>Facturación sin IVA</th>
                     <th style={{ textAlign: 'right' }}>Costo sin IVA</th>
-                    <th style={{ textAlign: 'right' }}>Margen €</th>
+                    <th style={{ textAlign: 'right' }}>Margen $</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1017,7 +1017,7 @@ function OverheadsTab() {
                   onKeyDown={(e) => e.key === 'Enter' && addItem()} />
               </div>
               <div>
-                <label style={{ fontSize: '0.78rem' }}>Importe sin IVA (€)</label>
+                <label style={{ fontSize: '0.78rem' }}>Importe sin IVA ($)</label>
                 <input className="input" type="number" step="0.01" placeholder="0.00" value={newItem.amountHT}
                   onChange={(e) => setNewItem({ ...newItem, amountHT: e.target.value })}
                   onKeyDown={(e) => e.key === 'Enter' && addItem()}
@@ -1079,7 +1079,7 @@ function OverheadsTab() {
             </div>
             <div style={{ display: 'flex', gap: 10 }}>
               <div style={{ flex: 1 }}>
-                <label style={{ fontSize: '0.78rem' }}>Importe sin IVA (€)</label>
+                <label style={{ fontSize: '0.78rem' }}>Importe sin IVA ($)</label>
                 <input className="input" type="number" step="0.01" value={editItem.amountHT}
                   onChange={(e) => setEditItem({ ...editItem, amountHT: e.target.value })} />
               </div>
@@ -1190,7 +1190,7 @@ function OverheadList({ title, items, onDelete, onEdit }) {
               <th>Concepto</th>
               <th style={{ textAlign: 'right' }}>IVA %</th>
               <th style={{ textAlign: 'right' }}>Sin IVA</th>
-              <th style={{ textAlign: 'right' }}>IVA €</th>
+              <th style={{ textAlign: 'right' }}>IVA $</th>
               <th style={{ textAlign: 'right' }}>Con IVA</th>
               <th style={{ textAlign: 'center' }}>Récup.</th>
               <th></th>
@@ -1407,7 +1407,7 @@ function MarginReport() {
               <th style={{ textAlign: 'right' }}>Vendu</th>
               <th style={{ textAlign: 'right' }}>Venta sin IVA</th>
               <th style={{ textAlign: 'right' }}>Costo sin IVA</th>
-              <th style={{ textAlign: 'right' }}>Margen €</th>
+              <th style={{ textAlign: 'right' }}>Margen $</th>
               <th style={{ textAlign: 'right' }}>Margen %</th>
               <th style={{ textAlign: 'right' }}>Cible</th>
             </tr>

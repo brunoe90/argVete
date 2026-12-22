@@ -954,7 +954,7 @@ export default function Settings() {
               <tr key={s.id}>
                 <td>{s.code || '—'}</td>
                 <td>{s.name}</td>
-                <td>{s.priceHT.toFixed(2)} €</td>
+                <td>{s.priceHT.toFixed(2)} $</td>
                 <td>{s.vatRate} %</td>
                 <td>{s.accountCode}</td>
                 <td className="text-right">

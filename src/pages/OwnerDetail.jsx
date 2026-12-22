@@ -21,7 +21,7 @@ const STATUS_COLORS = {
 
 function fmtCurrency(value) {
   const n = Number(value || 0);
-  return n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  return n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $';
 }
 
 function fmtDate(iso) {
