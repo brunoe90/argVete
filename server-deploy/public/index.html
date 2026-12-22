@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prendre rendez-vous</title>
-<meta name="description" content="Prise de rendez-vous en ligne.">
+<title>Reservar turno</title>
+<meta name="description" content="Reserva de turnos online.">
 <link rel="icon" type="image/svg+xml" href="/colveto-logo.png">
 <link href="/fonts/fonts.css" rel="stylesheet">
 <style>
@@ -568,9 +568,9 @@
     <span class="nav-logo-name" data-cabinet-name></span>
   </a>
   <div style="display:flex;align-items:center;">
-    <a class="nav-back" href="/" data-site-link data-t="navBack">← Retour au site</a>
-    <div class="lang-toggle" role="group" aria-label="Language">
-      <button type="button" data-lang="fr" onclick="setLang('fr')">FR</button>
+    <a class="nav-back" href="/" data-site-link data-t="navBack">← Volver al sitio</a>
+    <div class="lang-toggle" role="group" aria-label="Idioma">
+      <button type="button" data-lang="es" onclick="setLang('es')">ES</button>
       <button type="button" data-lang="en" onclick="setLang('en')">EN</button>
     </div>
   </div>
@@ -578,9 +578,9 @@
 
 <div class="container">
   <div class="header-block">
-    <span class="badge" data-t="badge">Prise de rendez-vous en ligne</span>
-    <h1 data-t-html="h1">Réservez votre <em>rendez-vous</em></h1>
-    <div class="subtitle" data-t="subtitle">Quelques clics et c'est confirmé</div>
+    <span class="badge" data-t="badge">Reserva de turnos online</span>
+    <h1 data-t-html="h1">Reservá tu <em>turno</em></h1>
+    <div class="subtitle" data-t="subtitle">Confirmá tu turno en unos pocos pasos</div>
   </div>
 
   <div class="stepper">
@@ -591,89 +591,89 @@
 
   <!-- Step 1: Type -->
   <div class="card" id="step1">
-    <h2 data-t-html="step1Q">Quel est le <em>motif</em> ?</h2>
+    <h2 data-t-html="step1Q">¿Cuál es el <em>motivo</em> de la consulta?</h2>
     <div class="info-banner">
       <span class="info-banner-icon">🐾</span>
-      <span data-t-html="multiPetsBanner">Si vous venez avec <strong>plusieurs animaux</strong>, veuillez prendre plusieurs rendez-vous.</span>
+      <span data-t-html="multiPetsBanner">Si venís con <strong>varios animales</strong>, reservá un turno para cada uno.</span>
     </div>
     <div class="type-grid" id="typesList">
-      <div style="text-align:center;color:var(--muted);padding:20px;" data-t="loading">Chargement…</div>
+      <div style="text-align:center;color:var(--muted);padding:20px;" data-t="loading">Cargando…</div>
     </div>
     <div class="surgery-note" id="surgeryNote">
-      <span data-t-html="surgeryNote">Pour une <strong>urgence</strong>, appelez-nous directement au cabinet</span><span id="surgeryPhone"></span>.
+      <span data-t-html="surgeryNote">Si es una <strong>urgencia</strong>, llamá directamente a la veterinaria</span><span id="surgeryPhone"></span>.
     </div>
   </div>
 
   <!-- Step 2: Date + Slot -->
   <div class="card hidden" id="step2">
-    <h2 data-t-html="step2Q">Choisissez votre <em>créneau</em></h2>
+    <h2 data-t-html="step2Q">Elegí un <em>horario</em></h2>
     <div class="vet-pick hidden" id="vetPick"></div>
     <div class="day-pick" id="dayPick"></div>
     <div id="slotsContainer">
-      <div class="empty-slots" data-t="selectDayHint">Sélectionnez un jour pour voir les créneaux disponibles.</div>
+      <div class="empty-slots" data-t="selectDayHint">Elegí un día para ver los horarios disponibles.</div>
     </div>
-    <button class="btn btn-secondary" style="margin-top:16px;" onclick="goToStep(1)" data-t="back">← Retour</button>
+    <button class="btn btn-secondary" style="margin-top:16px;" onclick="goToStep(1)" data-t="back">← Volver</button>
   </div>
 
   <!-- Step 3: Contact -->
   <div class="card hidden" id="step3">
-    <h2 data-t-html="step3Q">Vos <em>coordonnées</em></h2>
+    <h2 data-t-html="step3Q">Tus <em>datos de contacto</em></h2>
     <div class="recap" id="recap"></div>
 
-    <div class="section-label" data-t="aboutYou">À propos de vous</div>
+    <div class="section-label" data-t="aboutYou">Tus datos</div>
     <div class="form-grid-2">
       <div class="form-row">
-        <label data-t="firstName">Prénom *</label>
+        <label data-t="firstName">Nombre *</label>
         <input id="f_firstName" required>
       </div>
       <div class="form-row">
-        <label data-t="lastName">Nom *</label>
+        <label data-t="lastName">Apellido *</label>
         <input id="f_lastName" required>
       </div>
     </div>
     <div class="form-row">
-      <label data-t="email">Email *</label>
+      <label data-t="email">Correo electrónico *</label>
       <input id="f_email" type="email" required>
     </div>
     <div class="form-row">
-      <label data-t="phone">Téléphone *</label>
+      <label data-t="phone">Teléfono *</label>
       <input id="f_phone" type="tel" required>
     </div>
 
-    <div class="section-label" data-t="aboutPet">Votre animal</div>
+    <div class="section-label" data-t="aboutPet">Tu mascota</div>
     <div class="form-grid-2">
       <div class="form-row">
-        <label data-t="petName">Nom de l'animal *</label>
+        <label data-t="petName">Nombre de tu mascota *</label>
         <input id="f_patientName" required>
       </div>
       <div class="form-row">
-        <label data-t="species">Espèce *</label>
+        <label data-t="species">Especie *</label>
         <select id="f_species" required>
-          <option value="" data-t="speciesChoose">— Choisir —</option>
-          <option value="Chien" data-t="speciesDog">Chien</option>
-          <option value="Chat" data-t="speciesCat">Chat</option>
-          <option value="Lapin" data-t="speciesRabbit">Lapin</option>
-          <option value="NAC" data-t="speciesExotic">NAC (rongeur, furet…)</option>
-          <option value="Oiseau" data-t="speciesBird">Oiseau</option>
-          <option value="Reptile" data-t="speciesReptile">Reptile</option>
-          <option value="Autre" data-t="speciesOther">Autre</option>
+          <option value="" data-t="speciesChoose">— Elegí una opción —</option>
+          <option value="Chien" data-t="speciesDog">Perro</option>
+          <option value="Chat" data-t="speciesCat">Gato</option>
+          <option value="Lapin" data-t="speciesRabbit">Conejo</option>
+          <option value="NAC" data-t="speciesExotic">Animales exóticos (roedores, hurones…)</option>
+          <option value="Oiseau" data-t="speciesBird">Ave</option>
+          <option value="Reptile" data-t="speciesReptile">Reptil</option>
+          <option value="Autre" data-t="speciesOther">Otro</option>
         </select>
       </div>
     </div>
     <div class="form-row">
-      <label data-t="breed">Race (optionnel)</label>
+      <label data-t="breed">Raza (opcional)</label>
       <input id="f_breed">
     </div>
     <div class="form-row">
-      <label data-t="notes">Précisions (optionnel)</label>
-      <textarea id="f_reason" rows="2" data-t-attr-placeholder="notesPh" placeholder="Symptômes, vaccination à faire…"></textarea>
+      <label data-t="notes">Observaciones (opcional)</label>
+      <textarea id="f_reason" rows="2" data-t-attr-placeholder="notesPh" placeholder="Síntomas, vacunas pendientes…"></textarea>
     </div>
 
     <div id="bookError" class="error-msg hidden"></div>
 
     <div class="btn-stack">
-      <button class="btn" id="bookBtn" onclick="submitBooking()" data-t="confirmBtn">Confirmer le rendez-vous</button>
-      <button class="btn btn-secondary" onclick="goToStep(2)" data-t="back">← Retour</button>
+      <button class="btn" id="bookBtn" onclick="submitBooking()" data-t="confirmBtn">Confirmar turno</button>
+      <button class="btn btn-secondary" onclick="goToStep(2)" data-t="back">← Volver</button>
     </div>
   </div>
 
@@ -681,11 +681,10 @@
   <div class="card hidden" id="successScreen">
     <div class="success-screen">
       <div class="success-icon">✓</div>
-      <h2 data-t-html="successH">Rendez-vous <em>confirmé</em></h2>
-      <p class="date-line"><span data-t="waitingFor">Nous vous attendons</span> <strong id="successDate"></strong>.</p>
+      <h2 data-t-html="successH">Turno <em>confirmado</em></h2>
+      <p class="date-line"><span data-t="waitingFor">Te esperamos</span> <strong id="successDate"></strong>.</p>
       <p class="info" data-t-html="successInfo">
-        Un email de confirmation va vous être envoyé.<br>
-        Si vous devez annuler ou reporter, contactez le cabinet.
+        Te enviaremos un correo de confirmación.<br>Si necesitás cancelar o cambiar el turno, comunicate con la veterinaria.
       </p>
     </div>
   </div>
@@ -697,57 +696,61 @@
 const state = { type: null, day: null, slot: null, types: [], availableDays: null, availableDaysType: null, vets: [], vetId: '' };
 
 const TRANSLATIONS = {
-  fr: {
-    pageTitle: 'Prendre rendez-vous',
-    navBack: '← Retour au site',
-    badge: 'Prise de rendez-vous en ligne',
-    h1: 'Réservez votre <em>rendez-vous</em>',
-    subtitle: "Quelques clics et c'est confirmé",
-    step1Q: 'Quel est le <em>motif</em> ?',
-    multiPetsBanner: 'Si vous venez avec <strong>plusieurs animaux</strong>, veuillez prendre plusieurs rendez-vous.',
-    loading: 'Chargement…',
-    surgeryNote: "Pour une <strong>urgence</strong>, appelez-nous directement au cabinet",
-    typesError: 'Impossible de charger les types de RDV. Réessayez plus tard.',
-    step2Q: 'Choisissez votre <em>créneau</em>',
-    selectDayHint: 'Sélectionnez un jour pour voir les créneaux disponibles.',
-    loadingDays: 'Recherche des jours disponibles…',
-    noDays: "Aucune date disponible pour le moment. Merci d'appeler le cabinet.",
-    loadingSlots: 'Chargement des créneaux disponibles…',
-    noSlots: 'Aucun créneau disponible ce jour-là. Choisissez une autre date.',
-    loadingError: 'Erreur de chargement. Réessayez plus tard.',
-    back: '← Retour',
-    step3Q: 'Vos <em>coordonnées</em>',
-    firstName: 'Prénom *',
-    lastName: 'Nom *',
-    email: 'Email *',
-    phone: 'Téléphone *',
-    petName: "Nom de l'animal *",
-    species: 'Espèce *',
-    speciesChoose: '— Choisir —',
-    speciesDog: 'Chien',
-    speciesCat: 'Chat',
-    speciesRabbit: 'Lapin',
-    speciesExotic: 'NAC (rongeur, furet…)',
-    speciesBird: 'Oiseau',
-    speciesReptile: 'Reptile',
-    speciesOther: 'Autre',
-    breed: 'Race (optionnel)',
-    notes: 'Précisions (optionnel)',
-    notesPh: 'Symptômes, vaccination à faire…',
-    fieldsRequired: 'Tous les champs marqués * sont obligatoires.',
-    confirmBtn: 'Confirmer le rendez-vous',
-    sending: 'Envoi…',
-    bookingError: 'Erreur lors de la réservation',
-    successH: 'Rendez-vous <em>confirmé</em>',
-    waitingFor: 'Nous vous attendons',
-    successInfo: 'Un email de confirmation va vous être envoyé.<br>Si vous devez annuler ou reporter, contactez le cabinet.',
-    recapLabel: 'Récapitulatif',
-    vetQ: 'Avec quel vétérinaire ?',
-    anyVet: 'Sans préférence',
-    withVet: 'avec',
-    locale: 'fr-FR',
+  es: {
+    aboutYou: 'Tus datos',
+    aboutPet: 'Tu mascota',
+    pageTitle: 'Reservar turno',
+    navBack: '← Volver al sitio',
+    badge: 'Reserva de turnos online',
+    h1: 'Reservá tu <em>turno</em>',
+    subtitle: 'Confirmá tu turno en unos pocos pasos',
+    step1Q: '¿Cuál es el <em>motivo</em> de la consulta?',
+    multiPetsBanner: 'Si venís con <strong>varios animales</strong>, reservá un turno para cada uno.',
+    loading: 'Cargando…',
+    surgeryNote: 'Si es una <strong>urgencia</strong>, llamá directamente a la veterinaria',
+    typesError: 'No se pudieron cargar los motivos de consulta. Volvé a intentarlo más tarde.',
+    step2Q: 'Elegí un <em>horario</em>',
+    selectDayHint: 'Elegí un día para ver los horarios disponibles.',
+    loadingDays: 'Buscando días disponibles…',
+    noDays: 'Por ahora no hay fechas disponibles. Llamá a la veterinaria.',
+    loadingSlots: 'Cargando horarios disponibles…',
+    noSlots: 'No quedan turnos para ese día. Elegí otra fecha.',
+    loadingError: 'No se pudo cargar la información. Volvé a intentarlo más tarde.',
+    back: '← Volver',
+    step3Q: 'Tus <em>datos de contacto</em>',
+    firstName: 'Nombre *',
+    lastName: 'Apellido *',
+    email: 'Correo electrónico *',
+    phone: 'Teléfono *',
+    petName: 'Nombre de tu mascota *',
+    species: 'Especie *',
+    speciesChoose: '— Elegí una opción —',
+    speciesDog: 'Perro',
+    speciesCat: 'Gato',
+    speciesRabbit: 'Conejo',
+    speciesExotic: 'Animales exóticos (roedores, hurones…)',
+    speciesBird: 'Ave',
+    speciesReptile: 'Reptil',
+    speciesOther: 'Otro',
+    breed: 'Raza (opcional)',
+    notes: 'Observaciones (opcional)',
+    notesPh: 'Síntomas, vacunas pendientes…',
+    fieldsRequired: 'Los campos marcados con * son obligatorios.',
+    confirmBtn: 'Confirmar turno',
+    sending: 'Enviando…',
+    bookingError: 'Error al reservar el turno',
+    successH: 'Turno <em>confirmado</em>',
+    waitingFor: 'Te esperamos',
+    successInfo: 'Te enviaremos un correo de confirmación.<br>Si necesitás cancelar o cambiar el turno, comunicate con la veterinaria.',
+    recapLabel: 'Resumen',
+    vetQ: '¿Con qué profesional?',
+    anyVet: 'Sin preferencia',
+    withVet: 'con',
+    locale: 'es-AR',
   },
   en: {
+    aboutYou: 'Your details',
+    aboutPet: 'Your pet',
     pageTitle: 'Book an appointment',
     navBack: '← Back to website',
     badge: 'Online appointment booking',
@@ -802,11 +805,11 @@ const TRANSLATIONS = {
 function getLang() {
   const stored = localStorage.getItem('colveto.lang');
   if (stored && TRANSLATIONS[stored]) return stored;
-  const browser = (navigator.language || 'fr').slice(0, 2).toLowerCase();
-  return TRANSLATIONS[browser] ? browser : 'fr';
+  const browser = (navigator.language || 'es').slice(0, 2).toLowerCase();
+  return TRANSLATIONS[browser] ? browser : 'es';
 }
 let LANG = getLang();
-function t(key) { return (TRANSLATIONS[LANG] && TRANSLATIONS[LANG][key]) || (TRANSLATIONS.fr[key] || key); }
+function t(key) { return (TRANSLATIONS[LANG] && TRANSLATIONS[LANG][key]) || (TRANSLATIONS.es[key] || key); }
 
 function applyTranslations() {
   document.documentElement.lang = LANG;
@@ -861,7 +864,7 @@ async function init() {
       (cabinetInfo.phone ? `<br>📞 ${cabinetInfo.phone}` : '') +
       (cabinetInfo.email ? ` &nbsp;·&nbsp; <a href="mailto:${cabinetInfo.email}">${cabinetInfo.email}</a>` : '');
     if (cabinetInfo.phone) {
-      document.getElementById('surgeryPhone').innerHTML = ' au <a href="tel:' + cabinetInfo.phone.replace(/\s+/g,'') + '">' + cabinetInfo.phone + '</a>';
+      document.getElementById('surgeryPhone').innerHTML = ' en <a href="tel:' + cabinetInfo.phone.replace(/\s+/g,'') + '">' + cabinetInfo.phone + '</a>';
     }
   } catch (e) { /* ignore */ }
 
@@ -905,7 +908,7 @@ function selectVet(id) {
   state.slot = null;
   renderVets();
   document.getElementById('slotsContainer').innerHTML =
-    '<div class="empty-slots" data-t="selectDayHint">' + t('selectDayHint') + '</div>';
+    '<div class="empty-slots" data-t="selectDayHint">Elegí un día para ver los horarios disponibles.</div>';
   rebuildDayPicker();
 }
 
@@ -969,7 +972,7 @@ function selectType(id) {
     state.day = null;
     state.slot = null;
     document.getElementById('slotsContainer').innerHTML =
-      '<div class="empty-slots" data-t="selectDayHint">' + t('selectDayHint') + '</div>';
+      '<div class="empty-slots" data-t="selectDayHint">Elegí un día para ver los horarios disponibles.</div>';
   }
   rebuildDayPicker();
   setTimeout(() => goToStep(2), 220);
@@ -1007,7 +1010,7 @@ async function selectDay(iso) {
 
 function formatTime(iso) {
   const d = new Date(iso);
-  return String(d.getHours()).padStart(2, '0') + 'h' + String(d.getMinutes()).padStart(2, '0');
+  return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
 }
 
 function selectSlot(start, end) {
@@ -1045,10 +1048,10 @@ function updateRecap() {
   const start = new Date(state.slot.start);
   const dow = start.toLocaleDateString(t('locale'), { weekday: 'long' });
   const date = start.toLocaleDateString(t('locale'), { day: '2-digit', month: 'long' });
-  const time = String(start.getHours()).padStart(2, '0') + 'h' + String(start.getMinutes()).padStart(2, '0');
+  const time = String(start.getHours()).padStart(2, '0') + ':' + String(start.getMinutes()).padStart(2, '0');
   document.getElementById('recap').innerHTML =
     `<div class="label">${t('recapLabel')}</div>` +
-    `<div class="content">${state.type.name} — ${dow} ${date} à ${time}${vetRecap()}</div>`;
+    `<div class="content">${state.type.name} — ${dow} ${date} a las ${time}${vetRecap()}</div>`;
 }
 
 function vetRecap() {
@@ -1094,7 +1097,7 @@ async function submitBooking() {
     if (!r.ok) throw new Error(result.error || t('bookingError'));
     const start = new Date(state.slot.start);
     const txt = start.toLocaleDateString(t('locale'), { weekday: 'long', day: '2-digit', month: 'long' }) +
-                ' à ' + String(start.getHours()).padStart(2, '0') + 'h' + String(start.getMinutes()).padStart(2, '0');
+                ' a las ' + String(start.getHours()).padStart(2, '0') + ':' + String(start.getMinutes()).padStart(2, '0');
     document.getElementById('successDate').textContent = txt;
     goToStep(4);
   } catch (e) {
@@ -1106,7 +1109,7 @@ async function submitBooking() {
 init();
 </script>
 <script>
-// Nom du cabinet et lien vers son site, depuis Paramètres → Cabinet.
+// Nom du cabinet et lien vers son site, depuis Paramètres → Clínica.
 fetch('/api/public/cabinet-info').then((r) => r.json()).then((c) => {
   document.querySelectorAll('[data-cabinet-name]').forEach((el) => { el.textContent = c.name || ''; });
   if (c.name && !document.title.includes(c.name)) document.title += ' — ' + c.name;

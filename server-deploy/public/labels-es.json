@@ -1,0 +1,28 @@
+{
+  "species": {
+    "Chien": "Perro",
+    "Chat": "Gato",
+    "Lapin": "Conejo",
+    "Reptile": "Reptil",
+    "Oiseau": "Ave",
+    "Cheval": "Caballo",
+    "Autre": "Otro"
+  },
+  "recordTypes": {
+    "Consultation": "Consulta",
+    "Vaccination": "Vacunación",
+    "Chirurgie": "Cirugía",
+    "Examen": "Examen",
+    "Prescription": "Receta",
+    "Autre": "Otro"
+  },
+  "appointments": {
+    "Consultation": "Consulta",
+    "Vaccination": "Vacunación",
+    "Examen / contrôle": "Examen / control",
+    "Stérilisation": "Esterilización",
+    "Chirurgie": "Cirugía",
+    "Urgence": "Urgencia",
+    "Détartrage": "Limpieza dental"
+  }
+}

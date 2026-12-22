@@ -1,5 +1,6 @@
 {
   "name": "colveto",
+  "productName": "Colveto ES",
   "version": "0.7.1",
   "description": "Colveto — un logiciel par un véto, pour des vétos. Gestion de cabinet vétérinaire (rendez-vous, dossiers patients, facturation, export Sage).",
   "main": "electron/main.js",
@@ -12,6 +13,7 @@
     "build": "vite build",
     "start": "electron .",
     "package": "npm run build && electron-builder",
+    "package:win": "npm run build && electron-builder --win nsis --x64 --publish never",
     "postinstall": "electron-rebuild -f -w better-sqlite3"
   },
   "dependencies": {
@@ -47,8 +49,8 @@
     "wait-on": "^8.0.1"
   },
   "build": {
-    "appId": "lu.colveto.app",
-    "productName": "Colveto",
+    "appId": "lu.colveto.app.es",
+    "productName": "Colveto ES",
     "files": [
       "dist/**/*",
       "electron/**/*",
@@ -62,6 +64,7 @@
       "output": "release"
     },
     "win": {
+      "signAndEditExecutable": false,
       "target": [
         {
           "target": "nsis",
@@ -87,11 +90,12 @@
     "linux": {
       "target": "AppImage"
     },
-    "artifactName": "Colveto-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Colveto-ES-${version}-${os}-${arch}.${ext}",
     "nsis": {
       "oneClick": true,
       "perMachine": false,
-      "shortcutName": "Colveto",
+      "installerLanguages": ["es"],
+      "shortcutName": "Colveto ES",
       "createDesktopShortcut": true
     },
     "afterSign": "build/adhoc-sign.js",
@@ -103,6 +107,6 @@
     ]
   },
   "colveto": {
-    "updateRepo": "Colveto/colveto"
+    "updateRepo": ""
   }
 }

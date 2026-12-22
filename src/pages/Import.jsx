@@ -1,3 +1,4 @@
+import { speciesLabel } from '../lib/species.js';
 import React, { useEffect, useState } from 'react';
 import { useToast } from '../components/Toast.jsx';
 
@@ -6,7 +7,7 @@ import { useToast } from '../components/Toast.jsx';
 // colonnes ; l'utilisateur corrige, vérifie (essai sans rien enregistrer),
 // puis importe. Chaque import peut être annulé.
 
-const GROUPS = [['client', 'Client'], ['animal', 'Animal']];
+const GROUPS = [['client', 'Cliente'], ['animal', 'Animal']];
 
 export default function Import() {
   const { showToast } = useToast();
@@ -46,13 +47,13 @@ export default function Import() {
   };
 
   const run = async (dryRun) => {
-    if (!dryRun && !confirm(`Importer ${report.ownersCreated} client(s) et ${report.patientsCreated} animal(aux) ?`)) return;
+    if (!dryRun && !confirm(`¿Importar ${report.ownersCreated} cliente(s) y ${report.patientsCreated} animal(es)?`)) return;
     setBusy(true);
     try {
       const r = await window.api.dataImport.run(file.token, mapping, { unmappedToNotes: toNotes }, dryRun);
       setReport(r);
       if (!dryRun) {
-        showToast(`Import terminé : ${r.ownersCreated} client(s), ${r.patientsCreated} animal(aux)`, 'success', 8000);
+        showToast(`Importación finalizada: ${r.ownersCreated} cliente(s), ${r.patientsCreated} animal(es)`, 'success', 8000);
         loadBatches();
       }
     } catch (err) {
@@ -63,12 +64,12 @@ export default function Import() {
   };
 
   const undo = async (b) => {
-    if (!confirm(`Annuler l'import « ${b.fileName} » du ${new Date(b.createdAt).toLocaleString('fr-FR')} ?\n\nLes fiches créées par cet import seront supprimées, sauf celles utilisées depuis (rendez-vous, factures, dossiers…).`)) return;
+    if (!confirm(`¿Deshacer la importación «${b.fileName}» del ${new Date(b.createdAt).toLocaleString('es-AR')}?\n\nSe eliminarán las fichas creadas en esta importación, salvo las que ya se usaron en turnos, facturas o historias clínicas.`)) return;
     try {
       const r = await window.api.dataImport.undo(b.id);
       const kept = r.kept.owners + r.kept.patients;
-      showToast(`Import annulé : ${r.removedOwners} client(s) et ${r.removedPatients} animal(aux) supprimés`
-        + (kept ? ` — ${kept} fiche(s) conservée(s) car déjà utilisée(s)` : ''), 'success', 10000);
+      showToast(`Importación deshecha. Se eliminaron ${r.removedOwners} cliente(s) y ${r.removedPatients} animal(es)`
+        + (kept ? ` — Se conservaron ${kept} ficha(s) que ya estaban en uso.` : ''), 'success', 10000);
       loadBatches();
     } catch (err) {
       showToast(err.message, 'error');
@@ -81,25 +82,20 @@ export default function Import() {
   return (
     <div>
       <div className="page-header">
-        <h2>Importer des données</h2>
+        <h2>Importar datos</h2>
       </div>
 
       {!file && (
         <div className="card">
-          <h3 className="mt-2" style={{ marginTop: 0 }}>1. Exportez vos données de l'ancien logiciel</h3>
+          <h3 className="mt-2" style={{ marginTop: 0 }}>1. Exportá los datos de tu sistema anterior</h3>
           <ul className="text-light" style={{ lineHeight: 1.7, marginTop: 0 }}>
-            <li>Dans votre ancien logiciel, cherchez une fonction <strong>Exporter</strong> (souvent dans la liste des
-              clients ou des animaux) au format <strong>Excel</strong> ou <strong>CSV</strong>. À défaut, demandez à
-              son éditeur « un export des clients et des animaux au format Excel ou CSV ».</li>
-            <li>L'idéal : <strong>un seul fichier</strong> avec une ligne par animal et les coordonnées du client sur la
-              même ligne. Deux fichiers séparés marchent aussi : importez d'abord <strong>les clients</strong> (avec leur
-              n° de client), puis <strong>les animaux</strong> (avec ce même n° de client).</li>
-            <li>Fichier <code>.xls</code> (ancien Excel), <code>.ods</code> ou <code>.numbers</code> : ouvrez-le et
-              faites « Enregistrer sous » au format <code>.xlsx</code> ou CSV.</li>
+            <li>En tu sistema anterior, buscá la opción <strong>Exportar</strong> (generalmente en la lista de clientes o animales) y elegí el formato <strong>Excel</strong> o <strong>CSV</strong>. Si no encontrás esa opción, pedile al proveedor del sistema que exporte los clientes y los animales en Excel o CSV.</li>
+            <li>Lo ideal es usar <strong>un solo archivo</strong> con una fila por animal y los datos de contacto del cliente en esa misma fila. También podés usar dos archivos separados. Importá primero <strong>los clientes</strong> (con su número de cliente) y después <strong>los animales</strong> (con el mismo número de cliente).</li>
+            <li>Archivo <code>.xls</code> (Excel antiguo), <code>.ods</code> o <code>.numbers</code>. Abrilo y elegí «Guardar como» en formato <code>.xlsx</code> o CSV.</li>
           </ul>
-          <h3 className="mt-2">2. Déposez le fichier</h3>
+          <h3 className="mt-2">2. Subí el archivo</h3>
           <input type="file" accept=".csv,.txt,.tsv,.xlsx,.xls,text/csv" onChange={onFile} disabled={busy} />
-          {busy && <p className="text-light">Lecture du fichier…</p>}
+          {busy && <p className="text-light">Leyendo el archivo…</p>}
         </div>
       )}
 
@@ -107,21 +103,20 @@ export default function Import() {
         <div className="card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
             <h3 className="mt-2" style={{ marginTop: 0 }}>
-              {done ? 'Import terminé' : '3. Associez les colonnes'} — <span className="text-light">{file.fileName}, {file.totalRows} ligne(s)</span>
+              {done ? 'Importación finalizada' : '3. Asigná las columnas'} — <span className="text-light">{file.fileName}, {file.totalRows} ítems</span>
             </h3>
-            <button className="btn" onClick={reset} disabled={busy}>{done ? 'Importer un autre fichier' : 'Changer de fichier'}</button>
+            <button className="btn" onClick={reset} disabled={busy}>{done ? 'Importar otro archivo' : 'Cambiar archivo'}</button>
           </div>
 
           {!done && (
             <>
               <p className="text-light" style={{ marginTop: 0 }}>
-                Colveto a deviné les colonnes qu'il a reconnues. Vérifiez et corrigez si besoin. Les colonnes
-                non associées sont recopiées dans les remarques de l'animal (ou du client), pour ne rien perdre.
+                Revisá las columnas detectadas y corregilas si hace falta. Las columnas sin asignar se copiarán en las observaciones del animal o del cliente.
               </p>
               <div style={{ overflowX: 'auto' }}>
                 <table className="table">
                   <thead>
-                    <tr><th>Colonne du fichier</th><th>Exemples</th><th>Champ Colveto</th></tr>
+                    <tr><th>Columna del archivo</th><th>Ejemplos</th><th>Campo de Colveto</th></tr>
                   </thead>
                   <tbody>
                     {file.headers.map((h, i) => (
@@ -133,8 +128,8 @@ export default function Import() {
                         <td>
                           <select className="select" value={mapping[i] || ''} onChange={(e) => setCol(i, e.target.value)}
                             style={{ minWidth: 240 }}>
-                            <option value="">{toNotes ? '→ recopier dans les remarques' : '→ ignorer'}</option>
-                            <option value="-">Ignorer cette colonne</option>
+                            <option value="">{toNotes ? '→ recopier en los remarques' : '→ ignorer'}</option>
+                            <option value="-">Ignorar esta columna</option>
                             {GROUPS.map(([g, label]) => (
                               <optgroup key={g} label={label}>
                                 {Object.entries(file.fields).filter(([, f]) => f.group === g).map(([k, f]) => (
@@ -151,10 +146,10 @@ export default function Import() {
               </div>
               <label style={{ display: 'flex', gap: 8, alignItems: 'center', margin: '12px 0' }}>
                 <input type="checkbox" checked={toNotes} onChange={(e) => { setToNotes(e.target.checked); setReport(null); }} />
-                Recopier les colonnes non associées dans les remarques
+                Copiar las columnas sin asignar en las observaciones
               </label>
               <button className="btn btn-primary" onClick={() => run(true)} disabled={busy}>
-                {busy ? 'Vérification…' : 'Vérifier (aucune donnée enregistrée)'}
+                {busy ? 'Verificando…' : 'Verificar sin guardar'}
               </button>
             </>
           )}
@@ -164,13 +159,13 @@ export default function Import() {
           {report && report.dryRun && (report.ownersCreated + report.patientsCreated > 0) && (
             <div style={{ marginTop: 16 }}>
               <button className="btn btn-primary" onClick={() => run(false)} disabled={busy}>
-                {busy ? 'Import en cours…' : `Importer ${report.ownersCreated} client(s) et ${report.patientsCreated} animal(aux)`}
+                {busy ? 'Importando…' : `Importar ${report.ownersCreated} cliente(s) y ${report.patientsCreated} animal(es)`}
               </button>
             </div>
           )}
           {done && (
             <p style={{ marginTop: 12 }}>
-              <a href="#/owners">Voir les clients</a> · <a href="#/patients">Voir les animaux</a>
+              <a href="#/owners">Ver los clientes</a> · <a href="#/patients">Ver los animales</a>
             </p>
           )}
         </div>
@@ -178,19 +173,19 @@ export default function Import() {
 
       {batches.length > 0 && (
         <div className="card">
-          <h3 className="mt-2" style={{ marginTop: 0 }}>Imports précédents</h3>
+          <h3 className="mt-2" style={{ marginTop: 0 }}>Importaciones anteriores</h3>
           <table className="table">
-            <thead><tr><th>Date</th><th>Fichier</th><th>Créés</th><th></th></tr></thead>
+            <thead><tr><th>Fecha</th><th>Archivo</th><th>Registros creados</th><th></th></tr></thead>
             <tbody>
               {batches.map((b) => (
                 <tr key={b.id}>
-                  <td>{new Date(b.createdAt).toLocaleString('fr-FR')}</td>
+                  <td>{new Date(b.createdAt).toLocaleString('es-AR')}</td>
                   <td>{b.fileName}</td>
-                  <td>{b.ownersCreated} client(s), {b.patientsCreated} animal(aux)</td>
+                  <td>{b.ownersCreated} cliente(s), {b.patientsCreated} animal(es)</td>
                   <td style={{ textAlign: 'right' }}>
                     {b.undoneAt
-                      ? <span className="text-light">annulé le {new Date(b.undoneAt).toLocaleDateString('fr-FR')}</span>
-                      : <button className="btn btn-sm" onClick={() => undo(b)}>Annuler cet import</button>}
+                      ? <span className="text-light">Cancelado el {new Date(b.undoneAt).toLocaleDateString('es-AR')}</span>
+                      : <button className="btn btn-sm" onClick={() => undo(b)}>Cancelar este importación</button>}
                   </td>
                 </tr>
               ))}
@@ -204,40 +199,40 @@ export default function Import() {
 
 function ImportReport({ report: r }) {
   const [showAll, setShowAll] = useState(false);
-  const issues = [...r.errors.map((e) => ({ ...e, kind: 'Ignorée' })), ...r.warnings.map((w) => ({ ...w, kind: 'Attention' }))]
+  const issues = [...r.errors.map((e) => ({ ...e, kind: 'Omitida' })), ...r.warnings.map((w) => ({ ...w, kind: 'Atención' }))]
     .sort((a, b) => a.line - b.line);
   return (
     <div style={{ marginTop: 16 }}>
       <div style={{ background: r.dryRun ? '#f0f9ff' : '#ecfdf5', borderRadius: 8, padding: 12 }}>
-        <strong>{r.dryRun ? 'Résultat de la vérification (rien n’a encore été enregistré)' : 'Import enregistré'}</strong>
+        <strong>{r.dryRun ? 'Resultado de la verificación (todavía no se guardaron los datos)' : 'Importación guardada'}</strong>
         <ul style={{ margin: '8px 0 0', lineHeight: 1.7 }}>
-          <li>{r.ownersCreated} nouveau(x) client(s), {r.patientsCreated} nouvel(aux) animal(aux)</li>
+          <li>Clientes nuevos: {r.ownersCreated}. Animales nuevos: {r.patientsCreated}.</li>
           {(r.ownersExisting > 0 || r.patientsExisting > 0) && (
-            <li>Déjà dans Colveto (non recréés, non modifiés) : {r.ownersExisting} client(s), {r.patientsExisting} animal(aux)</li>
+            <li>Ya registrados en Colveto (sin cambios): {r.ownersExisting} cliente(s), {r.patientsExisting} animal(es)</li>
           )}
-          {r.rowsSkipped > 0 && <li>{r.rowsSkipped} ligne(s) ignorée(s)</li>}
+          {r.rowsSkipped > 0 && <li>Filas omitidas: {r.rowsSkipped}</li>}
         </ul>
       </div>
 
       {issues.length > 0 && (
         <div style={{ marginTop: 12 }}>
-          <strong>Points à vérifier</strong>
+          <strong>Puntos para revisar</strong>
           <ul className="text-light" style={{ fontSize: 13, lineHeight: 1.6 }}>
             {(showAll ? issues : issues.slice(0, 10)).map((x, i) => (
-              <li key={i}>Ligne {x.line} — {x.kind} : {x.message}</li>
+              <li key={i}>Renglón {x.line} — {x.kind} : {x.message}</li>
             ))}
           </ul>
           {issues.length > 10 && !showAll && (
-            <button className="btn btn-sm" onClick={() => setShowAll(true)}>Tout afficher ({issues.length})</button>
+            <button className="btn btn-sm" onClick={() => setShowAll(true)}>Todo afficher ({issues.length})</button>
           )}
         </div>
       )}
 
       {r.dryRun && r.sample.length > 0 && (
         <div style={{ marginTop: 12, overflowX: 'auto' }}>
-          <strong>Aperçu des premières lignes</strong>
+          <strong>Vista previa de las primeras filas</strong>
           <table className="table" style={{ fontSize: 13 }}>
-            <thead><tr><th>Ligne</th><th>Client</th><th>Contact</th><th>Animal</th><th>Espèce / sexe</th><th>Naissance</th><th>Puce</th></tr></thead>
+            <thead><tr><th>Renglón</th><th>Cliente</th><th>Contact</th><th>Animal</th><th>Especie / sexo</th><th>Nacimiento</th><th>Microchip</th></tr></thead>
             <tbody>
               {r.sample.map((s) => (
                 <tr key={s.line}>
@@ -245,14 +240,14 @@ function ImportReport({ report: r }) {
                   <td>{s.owner}</td>
                   <td className="text-light">{[s.email, s.phone].filter(Boolean).join(' · ')}</td>
                   <td>{s.patient ? s.patient.name : <span className="text-light">—</span>}</td>
-                  <td>{s.patient ? `${s.patient.species}${s.patient.sex ? ' · ' + (s.patient.sex === 'M' ? 'mâle' : 'femelle') : ''}${s.patient.sterilized ? ' · stérilisé' : ''}` : ''}</td>
-                  <td>{s.patient && s.patient.birthDate ? new Date(s.patient.birthDate).toLocaleDateString('fr-FR') : ''}</td>
+                  <td>{s.patient ? `${speciesLabel(s.patient.species)}${s.patient.sex ? ' · ' + (s.patient.sex === 'M' ? 'macho' : 'hembra') : ''}${s.patient.sterilized ? ' · castrado' : ''}` : ''}</td>
+                  <td>{s.patient && s.patient.birthDate ? new Date(s.patient.birthDate).toLocaleDateString('es-AR') : ''}</td>
                   <td className="text-light">{s.patient && s.patient.microchip}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <small className="text-light">Les lignes « déjà dans Colveto » n'apparaissent pas comme nouveaux animaux.</small>
+          <small className="text-light">Las filas marcadas como «Ya en Colveto» no se cuentan como animales nuevos.</small>
         </div>
       )}
     </div>

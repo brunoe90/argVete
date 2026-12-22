@@ -67,10 +67,10 @@ function productFields(m) {
   if (m.vamregProductType === 'FOREIGN') {
     const f = parseJson(m.vamregForeign, {});
     const missing = [];
-    if (!f.foreignProductName) missing.push('nom du produit');
-    if (!f.foreignMaNumber) missing.push('n° d\'AMM');
-    if (!f.packSize) missing.push('taille du conditionnement');
-    if (missing.length) return { error: `Produit étranger incomplet (${missing.join(', ')}) — fiche médicament.` };
+    if (!f.foreignProductName) missing.push('nombre del producto');
+    if (!f.foreignMaNumber) missing.push('n° de AMM');
+    if (!f.packSize) missing.push('taille del conditionnement');
+    if (missing.length) return { error: `Producto étranger incomplet (${missing.join(', ')}) — ficha medicamento.` };
     const out = {
       productType: 'FOREIGN',
       foreignProductName: f.foreignProductName,
@@ -82,7 +82,7 @@ function productFields(m) {
     if (f.activeSubstanceStrengthUnits) out.activeSubstanceStrengthUnits = f.activeSubstanceStrengthUnits;
     return { fields: out };
   }
-  if (!/^\d{7}$/.test(m.vamregCnk || '')) return { error: 'Code CNK manquant — fiche médicament.' };
+  if (!/^\d{7}$/.test(m.vamregCnk || '')) return { error: 'Código CNK faltante — ficha medicamento.' };
   return { fields: { productType: 'BE', cnk: m.vamregCnk } };
 }
 
@@ -107,12 +107,12 @@ function computeDesired(rawDb, settings, now = new Date()) {
       const date = String(l.purchaseDate).slice(0, 10);
       const pack = Number(l.vamregPackBaseUnits);
       const packs = pack > 0 ? Number(l.initialQuantityBaseUnit) / pack : NaN;
-      const base = { register: 'IN', declDate: date, label: `Réception — ${l.name}, lot ${l.lotNumber}` };
+      const base = { register: 'IN', declDate: date, label: `Recepción — ${l.name}, lote ${l.lotNumber}` };
       const p = productFields(l);
       let error = p.error;
-      if (!error && !(pack > 0)) error = 'Contenu d\'un conditionnement manquant — fiche médicament.';
+      if (!error && !(pack > 0)) error = 'Falta el contenido por envase en la ficha del medicamento.';
       if (!error && Math.abs(packs - Math.round(packs)) > 1e-6) {
-        error = `Quantité reçue (${fmt(l.initialQuantityBaseUnit)} ${l.baseUnit}) ≠ nombre entier de conditionnements de ${fmt(pack)} ${l.baseUnit}.`;
+        error = `La cantidad recibida (${fmt(l.initialQuantityBaseUnit)} ${l.baseUnit}) no equivale a una cantidad entera de envases de ${fmt(pack)} ${l.baseUnit}.`;
       }
       if (error) { problems.set(key, { ...base, error }); continue; }
       base.label += ` — ${Math.round(packs)} cond.`;
@@ -150,7 +150,7 @@ function computeDesired(rawDb, settings, now = new Date()) {
     const date = String(it.date).slice(0, 10);
     const base = {
       register: 'OUT', declDate: date,
-      label: `Facture ${it.number} — ${it.patientName || '?'} (${it.species}) — ${it.name}`,
+      label: `Factura ${it.number} — ${it.patientName || '?'} (${it.species}) — ${it.name}`,
     };
     const p = productFields(it);
     const pack = Number(it.vamregPackBaseUnits);
@@ -159,9 +159,9 @@ function computeDesired(rawDb, settings, now = new Date()) {
       || (it.createdBy && (vetNumber.get(it.createdBy) || {}).vetOrderNumber)
       || cfg.defaultVet || '').toUpperCase();
     let error = p.error;
-    if (!error && !(pack > 0)) error = 'Contenu d\'un conditionnement manquant — fiche médicament.';
-    if (!error && !(units > 0)) error = 'Quantité délivrée inconnue.';
-    if (!error && !/^[01NF]\d{4}$/.test(vet)) error = 'N° d\'Ordre du vétérinaire manquant (Utilisateurs ou Paramètres → VAMREG).';
+    if (!error && !(pack > 0)) error = 'Falta el contenido por envase en la ficha del medicamento.';
+    if (!error && !(units > 0)) error = 'Se desconoce la cantidad dispensada.';
+    if (!error && !/^[01NF]\d{4}$/.test(vet)) error = 'Falta la matrícula del veterinario. Completala en Usuarios o en Configuración → VAMREG.';
     if (error) { problems.set(key, { ...base, error }); continue; }
     // ICD : 3 décimales au plus, entre 0,001 et 100 000.
     const packs = Math.max(0.001, round(units / pack, 3));
@@ -197,8 +197,8 @@ async function call(cfg, method, path, body) {
 }
 
 function authMessage(status) {
-  if (status === 401) return 'Clé API refusée par VAMREG (clé invalide, expirée ou d\'un autre environnement).';
-  if (status === 403) return 'VAMREG refuse l\'accès : le compte lié à la clé n\'a pas le rôle « déclarant ».';
+  if (status === 401) return 'VAMREG rechazó la clave de API. Puede ser incorrecta, haber vencido o pertenecer a otro entorno.';
+  if (status === 403) return 'VAMREG denegó el acceso. La cuenta asociada a la clave no tiene el rol de declarante.';
   return null;
 }
 const errorsText = (errs) => (Array.isArray(errs) ? errs : [errs])
@@ -235,18 +235,18 @@ function createVamreg({ db, log = console }) {
     const settings = db.getSettings();
     const cfg = config(settings);
     if (!cfg.enabled) return { skipped: 'Module VAMREG désactivé.' };
-    if (!cfg.apiKey) return { skipped: 'Clé API VAMREG manquante (Paramètres → VAMREG).' };
-    if (running) { again = true; return { skipped: 'Synchronisation déjà en cours.' }; }
+    if (!cfg.apiKey) return { skipped: 'Clave API VAMREG faltante (Configuración → VAMREG).' };
+    if (running) { again = true; return { skipped: 'Synchronisation ya en cours.' }; }
     // Retour au test après des envois en production : on garde la trace des
     // déclarations réelles (sinon elles seraient renvoyées en double au retour
     // en production) et on n'envoie rien.
     if (cfg.env === 'uat' && raw.prepare("SELECT 1 FROM vamreg_declarations WHERE environment = 'prod' AND vamregId IS NOT NULL LIMIT 1").get()) {
-      return (lastResult = { skipped: 'Des déclarations ont déjà été envoyées en production : repassez l\'environnement sur « Production ».', at: now() });
+      return (lastResult = { skipped: 'Ya se enviaron declaraciones en producción. Volvé a elegir el entorno «Producción».', at: now() });
     }
     running = true;
     const result = { created: 0, updated: 0, deleted: 0, errors: 0, at: now(), env: cfg.env };
     try {
-      // Passage du test à la production : les essais de test n'ont plus de sens ici.
+      // Passage du test à la production : les essais de prueba n'ont plus de sens ici.
       if (cfg.env === 'prod') raw.prepare("DELETE FROM vamreg_declarations WHERE environment IS NOT NULL AND environment != 'prod'").run();
       const { desired, problems, window } = computeDesired(raw, settings);
       const stored = new Map(raw.prepare('SELECT * FROM vamreg_declarations').all().map((r) => [r.sourceKey, r]));
@@ -260,7 +260,7 @@ function createVamreg({ db, log = console }) {
         const rec = { ...(row || {}), sourceKey: key, register: d.register, declDate: d.declDate, label: d.label, environment: cfg.env };
         if (!row || !row.vamregId) {
           // Déjà refusée par VAMREG telle quelle : on attend une correction
-          // (ou « Envoyer maintenant ») au lieu de la renvoyer toutes les 15 min.
+          // (ou « Envoyer ahora ») au lieu de la renvoyer toutes les 15 min.
           if (!force && row && row.status === 'error' && row.payloadHash === payloadHash) continue;
           toCreate.push({ rec, d, payloadHash });
         }
@@ -277,7 +277,7 @@ function createVamreg({ db, log = console }) {
         if (desired.has(key) || problems.has(key)) continue;
         if (!row.vamregId) { raw.prepare('DELETE FROM vamreg_declarations WHERE id = ?').run(row.id); continue; }
         if (row.declDate && row.declDate < window.start) {
-          if (row.status !== 'locked') save(row, { status: 'locked', lastError: 'Supprimée dans Colveto, mais le trimestre est clos chez VAMREG.' });
+          if (row.status !== 'locked') save(row, { status: 'locked', lastError: 'El registro se eliminó en Colveto, pero el trimestre ya está cerrado en VAMREG.' });
           continue;
         }
         toDelete.push(row);
@@ -308,14 +308,14 @@ function createVamreg({ db, log = console }) {
             chunk.forEach((c, k) => {
               if (!bad.has(k)) return;
               save(c.rec, { payload: JSON.stringify(c.d.payload), payloadHash: c.payloadHash, status: 'error',
-                lastError: 'Refusée par VAMREG — ' + errorsText(bad.get(k)), attempts: (c.rec.attempts || 0) + 1 });
+                lastError: 'VAMREG rechazó la declaración — ' + errorsText(bad.get(k)), attempts: (c.rec.attempts || 0) + 1 });
               result.errors++;
             });
             chunk = chunk.filter((_, k) => !bad.has(k));
           } else {
             chunk.forEach((c) => {
               save(c.rec, { payload: JSON.stringify(c.d.payload), payloadHash: c.payloadHash, status: 'pending',
-                lastError: `VAMREG indisponible (HTTP ${r.status}) — nouvel essai plus tard.`, attempts: (c.rec.attempts || 0) + 1 });
+                lastError: `VAMREG no está disponible (HTTP ${r.status}). Se volverá a intentar más tarde.`, attempts: (c.rec.attempts || 0) + 1 });
               result.errors++;
             });
             chunk = [];
@@ -325,7 +325,7 @@ function createVamreg({ db, log = console }) {
 
       for (const u of toUpdate) {
         if (u.d.declDate < window.start || (u.rec.declDate && u.rec.declDate < window.start)) {
-          save(u.rec, { status: 'locked', lastError: 'Modifiée dans Colveto, mais le trimestre est clos chez VAMREG.' });
+          save(u.rec, { status: 'locked', lastError: 'El registro se modificó en Colveto, pero el trimestre ya está cerrado en VAMREG.' });
           continue;
         }
         const r = await call(cfg, 'PUT', `/declaration/${u.rec.vamregId}`, { ...u.d.payload, id: u.rec.vamregId });
@@ -336,10 +336,10 @@ function createVamreg({ db, log = console }) {
           result.updated++;
         } else if (r.status === 404) {
           // Inconnue chez VAMREG (supprimée à la main ?) : elle sera recréée au prochain passage.
-          save(u.rec, { vamregId: null, status: 'pending', lastError: 'Introuvable chez VAMREG — sera renvoyée.' });
+          save(u.rec, { vamregId: null, status: 'pending', lastError: 'No se encontró el registro en VAMREG. Se volverá a enviar.' });
           again = true;
         } else {
-          save(u.rec, { status: 'error', lastError: (r.status === 400 ? 'Modification refusée par VAMREG — ' + errorsText(r.data) : `VAMREG indisponible (HTTP ${r.status}).`),
+          save(u.rec, { status: 'error', lastError: (r.status === 400 ? 'VAMREG rechazó la modificación — ' + errorsText(r.data) : `VAMREG no disponible (HTTP ${r.status}).`),
             attempts: (u.rec.attempts || 0) + 1 });
           result.errors++;
         }
@@ -353,7 +353,7 @@ function createVamreg({ db, log = console }) {
           raw.prepare('DELETE FROM vamreg_declarations WHERE id = ?').run(row.id);
           result.deleted++;
         } else {
-          save(row, { status: 'error', lastError: `Suppression refusée par VAMREG (HTTP ${r.status}) — ${errorsText(r.data)}`, attempts: (row.attempts || 0) + 1 });
+          save(row, { status: 'error', lastError: `VAMREG rechazó la eliminación (HTTP ${r.status}) — ${errorsText(r.data)}`, attempts: (row.attempts || 0) + 1 });
           result.errors++;
         }
       }
@@ -389,11 +389,11 @@ function createVamreg({ db, log = console }) {
 
   async function testConnection() {
     const cfg = config(db.getSettings());
-    if (!cfg.apiKey) return { ok: false, message: 'Aucune clé API enregistrée.' };
+    if (!cfg.apiKey) return { ok: false, message: 'Ninguna clave API guardada.' };
     try {
       const r = await call(cfg, 'GET', '/provider-type');
-      if (r.status === 200) return { ok: true, message: `Connexion à VAMREG (${cfg.env === 'prod' ? 'production' : 'test'}) réussie.` };
-      return { ok: false, message: authMessage(r.status) || `Réponse inattendue de VAMREG (HTTP ${r.status}).` };
+      if (r.status === 200) return { ok: true, message: `Conexión a VAMREG (${cfg.env === 'prod' ? 'production' : 'test'}) correcta.` };
+      return { ok: false, message: authMessage(r.status) || `Respuesta inattendue de VAMREG (HTTP ${r.status}).` };
     } catch (e) {
       return { ok: false, message: 'VAMREG injoignable : ' + e.message };
     }
@@ -401,9 +401,9 @@ function createVamreg({ db, log = console }) {
 
   // Listes de référence (médicaments BE, espèces…), mises en cache 12 h.
   async function referenceList(name) {
-    if (!REF_LISTS.has(name)) throw Object.assign(new Error('Liste inconnue.'), { status: 404 });
+    if (!REF_LISTS.has(name)) throw Object.assign(new Error('Lista desconocida.'), { status: 404 });
     const cfg = config(db.getSettings());
-    if (!cfg.apiKey) throw Object.assign(new Error('Clé API VAMREG manquante (Paramètres → VAMREG).'), { status: 400 });
+    if (!cfg.apiKey) throw Object.assign(new Error('Clave API VAMREG faltante (Configuración → VAMREG).'), { status: 400 });
     const k = `${cfg.env}:${name}`;
     const hit = refCache.get(k);
     if (hit && Date.now() - hit.at < 12 * 3600 * 1000) return hit.data;
@@ -416,7 +416,7 @@ function createVamreg({ db, log = console }) {
     return data;
   }
 
-  // Passage régulier : rattrape les envois en échec et les jours de VAMREG indisponible.
+  // Passage régulier : rattrape les envois en error et les jours de VAMREG no disponible.
   const interval = setInterval(() => { sync().catch(() => {}); }, 15 * 60 * 1000);
   if (interval.unref) interval.unref();
   schedule(30000);

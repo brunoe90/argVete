@@ -105,19 +105,19 @@ export default function InvoiceLineEditor({ items, onChange, services, medicines
     ...services.map((s) => ({
       id: 'svc:' + s.id, kind: 'act', ref: s,
       label: `🩺 ${s.code ? `[${s.code}] ` : ''}${s.name}`,
-      sub: `${fmtEur(s.priceHT)} HT · TVA 17%`,
+      sub: `${fmtEur(s.priceHT)} sin IVA · IVA 17%`,
       keywords: s.code || '',
     })),
     ...medicines.map((m) => ({
       id: 'med:' + m.id, kind: 'product', ref: m,
       label: `💊 ${m.name}`,
-      sub: m.atcCode ? `ATC ${m.atcCode} · Produit` : 'Produit',
+      sub: m.atcCode ? `ATC ${m.atcCode} · Producto` : 'Producto',
       keywords: `${m.atcCode || ''} ${m.description || ''}`,
     })),
     ...(protocols || []).map((p) => ({
       id: 'proto:' + p.id, kind: 'protocol', ref: p,
       label: `🧪 ${p.name}`,
-      sub: p.description || `Protocole · ${p.itemsCount} ligne${p.itemsCount > 1 ? 's' : ''}`,
+      sub: p.description || `Protocolo · ${p.itemsCount} línea${p.itemsCount > 1 ? 's' : ''}`,
       keywords: p.description || '',
     })),
   ];
@@ -218,14 +218,14 @@ export default function InvoiceLineEditor({ items, onChange, services, medicines
   return (
     <div>
       <div className="form-group" style={{ marginBottom: 12 }}>
-        <label>Ajouter un acte, un produit ou un protocole</label>
+        <label>Agregar una prestación, un producto o un protocolo</label>
         <SearchSelect
           value=""
           onChange={addFromCatalog}
           options={catalogOptions}
           onCreate={addFreeText}
-          createLabel="ligne libre"
-          placeholder="Tapez un nom d'acte, de médicament ou de protocole…"
+          createLabel="línea libre"
+          placeholder="Escribí el nombre de una prestación, un medicamento o un protocolo…"
           allowClear={false}
         />
       </div>
@@ -239,21 +239,21 @@ export default function InvoiceLineEditor({ items, onChange, services, medicines
               <button className="btn" style={{ fontSize: '1.4rem', lineHeight: 1, padding: '4px 10px' }} onClick={() => setProtocolWeightPrompt(null)}>×</button>
             </div>
             <p style={{ color: '#6b7280', fontSize: '0.9rem', margin: '4px 0 12px' }}>
-              Ce protocole contient une dose au poids — arrondie à l'unité de vente supérieure.
+              Este protocolo incluye una dosis según el peso. La cantidad se redondea hacia arriba a la siguiente unidad de venta.
             </p>
             <div className="form-group">
-              <label>Poids de l'animal (kg) *</label>
+              <label>Peso del animal (kg) *</label>
               <input className="input" type="text" inputMode="decimal" autoFocus
                 value={protocolWeightPrompt.weight}
                 onChange={(e) => setProtocolWeightPrompt({ ...protocolWeightPrompt, weight: e.target.value.replace(',', '.') })} />
             </div>
             <div style={{ display: 'flex', gap: 10, marginTop: 16, justifyContent: 'flex-end' }}>
-              <button className="btn" onClick={() => setProtocolWeightPrompt(null)}>Annuler</button>
+              <button className="btn" onClick={() => setProtocolWeightPrompt(null)}>Cancelar</button>
               <button className="btn btn-primary" onClick={async () => {
-                if (num(protocolWeightPrompt.weight) <= 0) { alert('Saisissez un poids > 0.'); return; }
+                if (num(protocolWeightPrompt.weight) <= 0) { alert('Ingresá un peso mayor que cero.'); return; }
                 await applyProtocol(protocolWeightPrompt.protocol, protocolWeightPrompt.weight);
                 setProtocolWeightPrompt(null);
-              }}>Appliquer</button>
+              }}>Aplicar</button>
             </div>
           </div>
         </div>
@@ -270,7 +270,7 @@ export default function InvoiceLineEditor({ items, onChange, services, medicines
               background: it.kind === 'product' ? '#16a34a' : '#2563eb', color: 'white',
               padding: '2px 8px', borderRadius: 6, fontSize: '0.75em', fontWeight: 600,
             }}>
-              {it.kind === 'product' ? 'PRODUIT' : 'ACTE'}
+              {it.kind === 'product' ? 'PRODUCTO' : 'PRESTACIÓN'}
             </span>
             {showAnimalPicker && (
               <select className="select" style={{ width: 'auto', fontSize: '0.85rem' }}
@@ -280,10 +280,10 @@ export default function InvoiceLineEditor({ items, onChange, services, medicines
                 {patients.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
               </select>
             )}
-            <button className="btn" style={{ marginLeft: 'auto', color: '#dc2626' }} onClick={() => removeItem(i)}>× supprimer</button>
+            <button className="btn" style={{ marginLeft: 'auto', color: '#dc2626' }} onClick={() => removeItem(i)}>× eliminar</button>
           </div>
 
-          <input className="input" placeholder="Description" value={it.description ?? ''}
+          <input className="input" placeholder="Descripción" value={it.description ?? ''}
             style={{ marginBottom: 8 }}
             onChange={(e) => updateItem(i, { description: e.target.value })} />
 
@@ -292,7 +292,7 @@ export default function InvoiceLineEditor({ items, onChange, services, medicines
               <select className="select" value={it.saleUnitId || ''} onChange={(e) => pickSaleUnit(i, e.target.value)}>
                 {it._medicineDetails.saleUnits?.map((u) => (
                   <option key={u.id} value={u.id}>
-                    {u.name} — {fmtEur(u.defaultPriceHT)} HT / {fmtEur(ttcOf(u.defaultPriceHT, it._medicineDetails.defaultVatRate || it.vatRate))} TTC
+                    {u.name} — {fmtEur(u.defaultPriceHT)} Sin IVA / {fmtEur(ttcOf(u.defaultPriceHT, it._medicineDetails.defaultVatRate || it.vatRate))} Con IVA
                   </option>
                 ))}
               </select>
@@ -304,7 +304,7 @@ export default function InvoiceLineEditor({ items, onChange, services, medicines
                     const plan = planLotSplit(it._medicineDetails.lots, it.lotId, su, it.quantity);
                     return lot ? (
                       <>
-                        📦 Lot (1er entré) : <code>{lot.lotNumber}</code> — péremption {lot.expiryDate} — reste {Number(lot.remainingQuantityBaseUnit)} {it._medicineDetails.baseUnit}
+                        📦 Lote (1er entré) : <code>{lot.lotNumber}</code> — vencimiento {lot.expiryDate} — queda {Number(lot.remainingQuantityBaseUnit)} {it._medicineDetails.baseUnit}
                         <select className="select" style={{ marginLeft: 12, width: 'auto', display: 'inline-block' }}
                           value={it.lotId}
                           onChange={(e) => updateItem(i, { lotId: e.target.value })}>
@@ -319,12 +319,12 @@ export default function InvoiceLineEditor({ items, onChange, services, medicines
                         </select>
                         {plan.length > 1 && (
                           <div style={{ color: '#b45309', marginTop: 4 }}>
-                            ↪ Lot insuffisant, réparti sur : {plan.map((p) => `${p.lot.lotNumber} (${Number(p.take.toFixed(3))} ${it._medicineDetails.baseUnit})`).join(' + ')}
+                            ↪ Lote insuficiente, réparti sobre : {plan.map((p) => `${p.lot.lotNumber} (${Number(p.take.toFixed(3))} ${it._medicineDetails.baseUnit})`).join(' + ')}
                           </div>
                         )}
                       </>
                     ) : null;
-                  })() : <span style={{ color: '#dc2626' }}>⚠️ Stock insuffisant (tous lots confondus) pour cette quantité</span>}
+                  })() : <span style={{ color: '#dc2626' }}>⚠️ La cantidad solicitada supera las existencias de todos los lotes.</span>}
                 </div>
               )}
             </div>
@@ -332,7 +332,7 @@ export default function InvoiceLineEditor({ items, onChange, services, medicines
 
           <div style={{ display: 'grid', gridTemplateColumns: '70px 1fr 70px 100px 1fr', gap: 8 }}>
             <div>
-              <label style={{ fontSize: '0.75rem' }}>Qté</label>
+              <label style={{ fontSize: '0.75rem' }}>Cant.</label>
               <input className="input" type="text" inputMode="decimal" value={it.quantity ?? ''}
                 onChange={(e) => {
                   const v = e.target.value.replace(',', '.');
@@ -341,30 +341,30 @@ export default function InvoiceLineEditor({ items, onChange, services, medicines
                 }} />
             </div>
             <div>
-              <label style={{ fontSize: '0.75rem' }}>Prix unit. HTVA €</label>
+              <label style={{ fontSize: '0.75rem' }}>Precio unit. sin IVA €</label>
               <input className="input" type="text" inputMode="decimal" value={it.priceHT ?? ''}
                 onChange={(e) => updateItem(i, { priceHT: e.target.value.replace(',', '.') })} />
               <div style={{ fontSize: '0.72rem', color: '#6b7280', marginTop: 2 }}>
-                TVAC : {fmtEur(ttcOf(it.priceHT, it.vatRate))}
+                CON IVA : {fmtEur(ttcOf(it.priceHT, it.vatRate))}
               </div>
             </div>
             <div>
-              <label style={{ fontSize: '0.75rem' }}>TVA %</label>
+              <label style={{ fontSize: '0.75rem' }}>IVA %</label>
               <input className="input" type="text" inputMode="decimal" value={it.vatRate ?? ''}
                 onChange={(e) => updateItem(i, { vatRate: e.target.value.replace(',', '.') })} />
             </div>
             <div>
-              <label style={{ fontSize: '0.75rem' }}>Compte</label>
+              <label style={{ fontSize: '0.75rem' }}>Cuenta</label>
               <input className="input" value={it.accountCode ?? ''}
                 onChange={(e) => updateItem(i, { accountCode: e.target.value })} />
             </div>
             <div>
               <label style={{ fontSize: '0.75rem' }}>Total</label>
               <div style={{ padding: '4px 0', fontWeight: 600, lineHeight: 1.3 }}>
-                {fmtEur(num(it.quantity) * num(it.priceHT))} HTVA
+                {fmtEur(num(it.quantity) * num(it.priceHT))} Sin IVA
               </div>
               <div style={{ fontSize: '0.78rem', color: '#475569' }}>
-                {fmtEur(num(it.quantity) * ttcOf(it.priceHT, it.vatRate))} TVAC
+                {fmtEur(num(it.quantity) * ttcOf(it.priceHT, it.vatRate))} Con IVA
               </div>
             </div>
           </div>

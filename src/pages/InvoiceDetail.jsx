@@ -8,16 +8,16 @@ import PaymentMethodModal, { PAYMENT_METHODS } from '../components/PaymentMethod
 import { useAuth } from '../context/AuthContext.jsx';
 
 const INVOICE_STATUS_LABELS = {
-  draft: 'Brouillon', sent: 'Envoyée', paid: 'Payée', cancelled: 'Annulée',
+  draft: 'Borrador', sent: 'Enviada', paid: 'Pagada', cancelled: 'Cancelada',
 };
 
 function fmtMoney(n) {
-  return Number(n || 0).toLocaleString('fr-LU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  return Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 }
 function fmtDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
-  return isNaN(d) ? iso : d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return isNaN(d) ? iso : d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 // Avec mode="quote", affiche un devis : même document, autres statuts et actions.
@@ -25,7 +25,7 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
   const isQuote = mode === 'quote';
   const api = isQuote ? window.api.quotes : window.api.invoices;
   const STATUS_LABELS = isQuote ? QUOTE_STATUS_LABELS : INVOICE_STATUS_LABELS;
-  const docLabel = isQuote ? 'Devis' : 'Facture';
+  const docLabel = isQuote ? 'Presupuesto' : 'Factura';
   const { id } = useParams();
   const nav = useNavigate();
   const { showToast } = useToast();
@@ -46,7 +46,7 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
     window.api.settings.get().then(setSettings);
   }, [id]);
 
-  if (!inv) return <div>Chargement…</div>;
+  if (!inv) return <div>Cargando…</div>;
 
   const setStatus = async (status, paymentMethod) => {
     try {
@@ -55,7 +55,7 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
         showToast(result.fiduciaryEmailError, 'error');
       }
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     }
     load();
   };
@@ -64,23 +64,23 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
     try {
       await window.api.invoices.setPayment(id, method);
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     }
     load();
   };
   const validate = async () => {
-    if (!confirm('Valider cette facture ? Elle reçoit son numéro définitif, ne pourra plus être modifiée ni supprimée, et part par e-mail au client.')) return;
+    if (!confirm('¿Validar esta factura? Recibirá su número definitivo y se enviará por correo al cliente. Ya no podrás modificarla ni eliminarla.')) return;
     try {
       const { validated, errors } = await window.api.invoices.validate([id]);
-      if (validated[0]?.sentTo) showToast(`Facture validée et envoyée à ${validated[0].sentTo} ✓`, 'success');
+      if (validated[0]?.sentTo) showToast(`Factura validada y enviada a ${validated[0].sentTo} ✓`, 'success');
       for (const e of errors) showToast(e.error, 'error');
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     }
     load();
   };
   const remove = async () => {
-    if (!confirm(`Supprimer ${isQuote ? 'ce devis' : 'cette facture'} ? Cette action est irréversible.`)) return;
+    if (!confirm(`¿Eliminar ${isQuote ? 'este presupuesto' : 'esta factura'}? Esta acción es irreversible.`)) return;
     await api.delete(id);
     nav(isQuote ? '/quotes' : '/invoices');
   };
@@ -90,7 +90,7 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
     try {
       const preview = await api.emailPreview(id);
       if (!preview.smtpConfigured) {
-        showToast('SMTP non configuré — voir Paramètres', 'error');
+        showToast('SMTP no configurado — ver Configuración', 'error');
         return;
       }
       setEmailDraft({
@@ -100,20 +100,20 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
         ownerHasEmail: preview.ownerHasEmail,
       });
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     }
   };
 
   const openSaveAsProtocol = () => {
     const defaultName = inv.patientName
-      ? `Protocole — ${inv.patientName} (${inv.number})`
-      : `Protocole ${inv.number}`;
+      ? `Protocolo — ${inv.patientName} (${inv.number})`
+      : `Protocolo ${inv.number}`;
     setProtoDraft({ name: defaultName, description: '' });
   };
 
   const saveAsProtocol = async () => {
     if (!protoDraft.name?.trim()) {
-      showToast('Donnez un nom au protocole', 'error');
+      showToast('Ingresá un nombre para el protocolo', 'error');
       return;
     }
     const items = (inv.items || []).map((it, idx) => ({
@@ -136,10 +136,10 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
         description: protoDraft.description?.trim() || null,
         items,
       });
-      showToast('Protocole enregistré ✓', 'success');
+      showToast('Protocolo guardado ✓', 'success');
       setProtoDraft(null);
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     } finally {
       setSavingProto(false);
     }
@@ -147,7 +147,7 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
 
   const sendEmail = async () => {
     if (!emailDraft.to?.trim()) {
-      showToast('Email destinataire requis', 'error');
+      showToast('Correo electrónico Destinatario requerido', 'error');
       return;
     }
     setSending(true);
@@ -167,11 +167,11 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
         body: emailDraft.body,
         pdfBase64,
       });
-      showToast(`${docLabel} envoyé${isQuote ? '' : 'e'} à ` + emailDraft.to, 'success');
+      showToast(`${docLabel} enviad${isQuote ? 'o' : 'a'} a ` + emailDraft.to, 'success');
       setEmailDraft(null);
       load(); // pour un devis, le serveur passe lui-même le brouillon en « envoyé »
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     } finally {
       setSending(false);
     }
@@ -201,58 +201,58 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
 
       <div className="page-header no-print" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
         <div>
-          <Link to={isQuote ? '/quotes' : '/invoices'} className="text-light">← {isQuote ? 'Devis' : 'Factures'}</Link>
+          <Link to={isQuote ? '/quotes' : '/invoices'} className="text-light">← {isQuote ? 'Presupuestos' : 'Facturas'}</Link>
           <h2 style={{ margin: 0 }}>{docLabel} {inv.number}</h2>
           {isQuote && inv.invoiceId && (
-            <div className="text-light">Transformé en facture <Link to={`/invoices/${inv.invoiceId}`}>{inv.invoiceNumber}</Link></div>
+            <div className="text-light">Transformé en factura <Link to={`/invoices/${inv.invoiceId}`}>{inv.invoiceNumber}</Link></div>
           )}
           {!isQuote && inv.fromQuote && (
-            <div className="text-light">Issue du devis <Link to={`/quotes/${inv.fromQuote.id}`}>{inv.fromQuote.number}</Link></div>
+            <div className="text-light">Issue del presupuesto <Link to={`/quotes/${inv.fromQuote.id}`}>{inv.fromQuote.number}</Link></div>
           )}
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-          <button className="btn" onClick={print}>🖨 Imprimer / PDF</button>
+          <button className="btn" onClick={print}>🖨 Imprimir / PDF</button>
           {(inv.items || []).length > 0 && (
-            <button className="btn" onClick={openSaveAsProtocol} title="Créer un protocole à partir de cette facture">
-              🧪 Enregistrer comme protocole
+            <button className="btn" onClick={openSaveAsProtocol} title="Crear un protocolo a partir de esta factura">
+              🧪 Guardar como protocolo
             </button>
           )}
           {isQuote ? (
             <>
-              {!inv.invoiceId && <button className="btn" onClick={openSendEmail}>✉ Envoyer par mail</button>}
-              {!inv.invoiceId && <button className="btn" onClick={() => nav(`/quotes/${id}/edit`)}>✏ Modifier</button>}
-              {inv.status === 'draft' && <button className="btn" onClick={() => setStatus('sent')}>Marquer envoyé</button>}
-              {['draft', 'sent'].includes(inv.status) && <button className="btn" onClick={() => setStatus('accepted')}>Marquer accepté</button>}
-              {['draft', 'sent', 'accepted'].includes(inv.status) && <button className="btn" onClick={() => setStatus('refused')}>Marquer refusé</button>}
-              {inv.status === 'refused' && <button className="btn" onClick={() => setStatus('sent')}>Rouvrir</button>}
+              {!inv.invoiceId && <button className="btn" onClick={openSendEmail}>✉ Enviar por correo</button>}
+              {!inv.invoiceId && <button className="btn" onClick={() => nav(`/quotes/${id}/edit`)}>✏ Editar</button>}
+              {inv.status === 'draft' && <button className="btn" onClick={() => setStatus('sent')}>Marcar como enviado</button>}
+              {['draft', 'sent'].includes(inv.status) && <button className="btn" onClick={() => setStatus('accepted')}>Marcar como aceptado</button>}
+              {['draft', 'sent', 'accepted'].includes(inv.status) && <button className="btn" onClick={() => setStatus('refused')}>Marcar como rechazado</button>}
+              {inv.status === 'refused' && <button className="btn" onClick={() => setStatus('sent')}>Reabrir</button>}
               {!inv.invoiceId && inv.status !== 'refused' && (
-                <button className="btn btn-primary" onClick={() => nav(`/invoices/new?fromQuote=${id}`)}>→ Transformer en facture</button>
+                <button className="btn btn-primary" onClick={() => nav(`/invoices/new?fromQuote=${id}`)}>→ Convertir en factura</button>
               )}
-              {!inv.invoiceId && <button className="btn btn-danger" onClick={remove}>Supprimer</button>}
+              {!inv.invoiceId && <button className="btn btn-danger" onClick={remove}>Eliminar</button>}
             </>
           ) : (
             <>
               {canValidate && !['draft', 'cancelled'].includes(inv.status) && (
-                <button className="btn" onClick={openSendEmail}>✉ Envoyer par mail</button>
+                <button className="btn" onClick={openSendEmail}>✉ Enviar por correo</button>
               )}
               {inv.status === 'draft' && (
                 <button className="btn" onClick={() => setPaying(true)}>
-                  💶 {inv.paymentMethod ? 'Modifier le paiement' : 'Noter le paiement'}
+                  💶 {inv.paymentMethod ? 'Editar pago' : 'Registrar pago'}
                 </button>
               )}
-              {inv.status === 'draft' && <button className="btn" onClick={() => nav(`/invoices/${id}/edit`)}>✏ Modifier</button>}
+              {inv.status === 'draft' && <button className="btn" onClick={() => nav(`/invoices/${id}/edit`)}>✏ Editar</button>}
               {canValidate && inv.status === 'draft' && (
                 <button className="btn btn-primary" onClick={validate}>
-                  {inv.paymentMethod ? 'Valider (payée)' : 'Valider (marquer envoyée)'}
+                  {inv.paymentMethod ? 'Validar (Pagada)' : 'Validar (marquer Enviada)'}
                 </button>
               )}
-              {!canValidate && inv.status === 'draft' && <span className="text-light" style={{ alignSelf: 'center' }}>En attente de validation par l'administrateur</span>}
-              {inv.status === 'sent' && <button className="btn btn-primary" onClick={() => setPaying(true)}>Marquer payée</button>}
+              {!canValidate && inv.status === 'draft' && <span className="text-light" style={{ alignSelf: 'center' }}>Pendiente de validation por el administrateur</span>}
+              {inv.status === 'sent' && <button className="btn btn-primary" onClick={() => setPaying(true)}>Marcar como pagada</button>}
               {/* Numéro définitif = plus de suppression (pas de trou), seulement l'annulation. */}
               {canValidate && !provisional && ['draft', 'sent'].includes(inv.status) && (
-                <button className="btn" onClick={() => confirm('Annuler cette facture ? Elle garde son numéro et sort du chiffre d\'affaires ; les produits sont remis en stock.') && setStatus('cancelled')}>Annuler facture</button>
+                <button className="btn" onClick={() => confirm('¿Anular esta factura? Conservará su número, se descontará de la facturación y los productos volverán al inventario.') && setStatus('cancelled')}>Cancelar factura</button>
               )}
-              {provisional && <button className="btn btn-danger" onClick={remove}>Supprimer</button>}
+              {provisional && <button className="btn btn-danger" onClick={remove}>Eliminar</button>}
             </>
           )}
         </div>
@@ -263,22 +263,22 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
           <div className="inv-cabinet">
             <img className="inv-logo" src="logo-invoice.png" alt="" onError={(e) => { e.target.style.display = 'none'; }} />
             <div>
-              <div className="inv-cabinet-name">{settings.clinicName || 'Cabinet vétérinaire'}</div>
+              <div className="inv-cabinet-name">{settings.clinicName || 'Clínica veterinaria'}</div>
               <div className="inv-cabinet-info">
                 {settings.clinicAddress && <div>{settings.clinicAddress}</div>}
                 {(settings.clinicPostalCode || settings.clinicCity) && <div>{settings.clinicPostalCode} {settings.clinicCity}</div>}
                 {settings.clinicPhone && <div>📞 {settings.clinicPhone}</div>}
                 {settings.clinicEmail && <div>✉ {settings.clinicEmail}</div>}
-                {settings.clinicVatNumber && <div className="inv-cabinet-tva">TVA : {settings.clinicVatNumber}</div>}
+                {settings.clinicVatNumber && <div className="inv-cabinet-tva">IVA: {settings.clinicVatNumber}</div>}
               </div>
             </div>
           </div>
           <div className="inv-meta">
             <div className="inv-title">{docLabel}</div>
             <div className="inv-number">N° <strong>{inv.number}</strong></div>
-            <div className="inv-meta-row"><span>Date</span><strong>{fmtDate(inv.date)}</strong></div>
-            {inv.dueDate && <div className="inv-meta-row"><span>Échéance</span><strong>{fmtDate(inv.dueDate)}</strong></div>}
-            {inv.validUntil && <div className="inv-meta-row"><span>Valable jusqu'au</span><strong>{fmtDate(inv.validUntil)}</strong></div>}
+            <div className="inv-meta-row"><span>Fecha</span><strong>{fmtDate(inv.date)}</strong></div>
+            {inv.dueDate && <div className="inv-meta-row"><span>Vencimiento</span><strong>{fmtDate(inv.dueDate)}</strong></div>}
+            {inv.validUntil && <div className="inv-meta-row"><span>Válido hasta el</span><strong>{fmtDate(inv.validUntil)}</strong></div>}
             <div className={'inv-status inv-status-' + inv.status}>
               {STATUS_LABELS[inv.status]}
               {!isQuote && ['paid', 'draft'].includes(inv.status) && PAYMENT_METHODS[inv.paymentMethod] && ` — ${PAYMENT_METHODS[inv.paymentMethod]}`}
@@ -288,27 +288,27 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
 
         <div className="inv-body">
         <section className="inv-client">
-          <div className="inv-client-label">Adressée à</div>
+          <div className="inv-client-label">Dirigida a</div>
           <div className="inv-client-name">{inv.ownerLastName} {inv.ownerFirstName}</div>
           <div className="inv-client-info">
             {inv.ownerAddress && <div>{inv.ownerAddress}</div>}
             {(inv.ownerPostalCode || inv.ownerCity) && <div>{inv.ownerPostalCode} {inv.ownerCity}</div>}
-            {inv.patientName && <div className="inv-patient">Concerne : <strong>{inv.patientName}</strong></div>}
+            {inv.patientName && <div className="inv-patient">Paciente: <strong>{inv.patientName}</strong></div>}
           </div>
         </section>
 
         {acts.length > 0 && (
           <section className="inv-section inv-section-act">
-            <h3 className="inv-section-title">Actes vétérinaires <span className="inv-tva-badge">TVA 17%</span></h3>
+            <h3 className="inv-section-title">Prestaciones veterinarias <span className="inv-tva-badge">IVA 17%</span></h3>
             <table className="inv-table">
               <thead>
                 <tr>
-                  <th style={{ width: '40%' }}>Description</th>
-                  <th className="ar">Qté</th>
-                  <th className="ar">P.U. HTVA</th>
-                  <th className="ar">P.U. TVAC</th>
-                  <th className="ar">Total HTVA</th>
-                  <th className="ar">Total TVAC</th>
+                  <th style={{ width: '40%' }}>Descripción</th>
+                  <th className="ar">Cant.</th>
+                  <th className="ar">P. unit. sin IVA</th>
+                  <th className="ar">P. unit. con IVA</th>
+                  <th className="ar">Total sin IVA</th>
+                  <th className="ar">Total con IVA</th>
                 </tr>
               </thead>
               <tbody>
@@ -324,10 +324,10 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
                           <div className="inv-lot">Animal : {it.patientName}</div>
                         )}
                         {it.discountPct > 0 && (
-                          <div className="inv-lot">Remise {Number(it.discountPct).toLocaleString('fr-LU')} % (prix normal {fmtMoney(it.listPriceHT)} HTVA)</div>
+                          <div className="inv-lot">Descuento {Number(it.discountPct).toLocaleString('es-AR')} % (precio normal {fmtMoney(it.listPriceHT)} sin IVA)</div>
                         )}
                       </td>
-                      <td className="ar">{Number(it.quantity).toLocaleString('fr-LU')}</td>
+                      <td className="ar">{Number(it.quantity).toLocaleString('es-AR')}</td>
                       <td className="ar">{fmtMoney(it.priceHT)}</td>
                       <td className="ar">{fmtMoney(puTtc)}</td>
                       <td className="ar">{fmtMoney(ht)}</td>
@@ -342,16 +342,16 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
 
         {products.length > 0 && (
           <section className="inv-section inv-section-product">
-            <h3 className="inv-section-title">Produits / Médicaments <span className="inv-tva-badge inv-tva-badge-green">TVA 3%</span></h3>
+            <h3 className="inv-section-title">Productos / Medicamentos <span className="inv-tva-badge inv-tva-badge-green">IVA 3%</span></h3>
             <table className="inv-table">
               <thead>
                 <tr>
-                  <th style={{ width: '40%' }}>Description</th>
-                  <th className="ar">Qté</th>
-                  <th className="ar">P.U. HTVA</th>
-                  <th className="ar">P.U. TVAC</th>
-                  <th className="ar">Total HTVA</th>
-                  <th className="ar">Total TVAC</th>
+                  <th style={{ width: '40%' }}>Descripción</th>
+                  <th className="ar">Cant.</th>
+                  <th className="ar">P. unit. sin IVA</th>
+                  <th className="ar">P. unit. con IVA</th>
+                  <th className="ar">Total sin IVA</th>
+                  <th className="ar">Total con IVA</th>
                 </tr>
               </thead>
               <tbody>
@@ -367,10 +367,10 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
                           <div className="inv-lot">Animal : {it.patientName}</div>
                         )}
                         {it.lotId && (
-                          <div className="inv-lot">Lot : <code>{it.lotId.slice(0, 8)}…</code></div>
+                          <div className="inv-lot">Lote : <code>{it.lotId.slice(0, 8)}…</code></div>
                         )}
                       </td>
-                      <td className="ar">{Number(it.quantity).toLocaleString('fr-LU')}</td>
+                      <td className="ar">{Number(it.quantity).toLocaleString('es-AR')}</td>
                       <td className="ar">{fmtMoney(it.priceHT)}</td>
                       <td className="ar">{fmtMoney(puTtc)}</td>
                       <td className="ar">{fmtMoney(ht)}</td>
@@ -388,20 +388,20 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
             <tbody>
               {discountTotal > 0.004 && (
                 <tr className="inv-vat-detail">
-                  <td>Remise de {discountPct.toLocaleString('fr-LU')} % sur les actes (HTVA)</td>
+                  <td>Descuento de {discountPct.toLocaleString('es-AR')} % sobre las prestaciones (sin IVA)</td>
                   <td className="ar">− {fmtMoney(discountTotal)}</td>
                 </tr>
               )}
-              <tr><td>Total HTVA</td><td className="ar">{fmtMoney(inv.totalHT)}</td></tr>
+              <tr><td>Total sin IVA</td><td className="ar">{fmtMoney(inv.totalHT)}</td></tr>
               {Object.keys(vatBreakdown).sort().map((rate) => (
                 <tr key={rate} className="inv-vat-detail">
-                  <td>dont TVA {Number(rate).toFixed(0)}% sur {fmtMoney(vatBreakdown[rate].ht)}</td>
+                  <td>IVA incluido {Number(rate).toFixed(0)}% sobre {fmtMoney(vatBreakdown[rate].ht)}</td>
                   <td className="ar">{fmtMoney(vatBreakdown[rate].vat)}</td>
                 </tr>
               ))}
-              <tr><td>TVA totale</td><td className="ar">{fmtMoney(inv.totalVAT)}</td></tr>
+              <tr><td>IVA total</td><td className="ar">{fmtMoney(inv.totalVAT)}</td></tr>
               <tr className="inv-total-row">
-                <td>{isQuote ? 'Total estimé (TVAC)' : 'Net à payer (TVAC)'}</td>
+                <td>{isQuote ? 'Total estimado (con IVA)' : 'Total a pagar (con IVA)'}</td>
                 <td className="ar">{fmtMoney(inv.totalTTC)}</td>
               </tr>
             </tbody>
@@ -410,30 +410,29 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
 
         {inv.notes && (
           <section className="inv-notes">
-            <div className="inv-notes-label">Notes</div>
+            <div className="inv-notes-label">Notas</div>
             <div>{inv.notes}</div>
           </section>
         )}
 
         </div>
         <footer className="inv-footer">
-          <div className="inv-footer-thanks">Merci de votre confiance 🐾</div>
+          <div className="inv-footer-thanks">Gracias por confiar en nosotros 🐾</div>
           {isQuote ? (
             <div>
-              Devis estimatif{inv.validUntil ? `, valable jusqu'au ${fmtDate(inv.validUntil)}` : ''}.
-              Le montant final peut varier selon les actes et produits réellement nécessaires.
+              Presupuesto estimativo{inv.validUntil ? `, válido hasta el ${fmtDate(inv.validUntil)}` : ''}. El importe final puede variar según las prestaciones y los productos necesarios.
             </div>
           ) : (<>
           {settings.clinicIban && (
             <div>
-              <strong>Coordonnées bancaires :</strong> IBAN {settings.clinicIban}
+              <strong>Datos bancarios :</strong> IBAN {settings.clinicIban}
               {settings.clinicBic && <> · BIC {settings.clinicBic}</>}
             </div>
           )}
           {settings.clinicPaymentTerms ? (
             <div>{settings.clinicPaymentTerms}</div>
           ) : (
-            <div>Paiement comptant à réception, sauf accord écrit.</div>
+            <div>Pago al recibir la factura, salvo acuerdo por escrito.</div>
           )}
           </>)}
           {settings.clinicLegalMentions && <div>{settings.clinicLegalMentions}</div>}
@@ -444,8 +443,8 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
         <PaymentMethodModal
           invoiceNumber={inv.number}
           onClose={() => setPaying(false)}
-          title={inv.status === 'draft' ? 'Paiement reçu' : undefined}
-          confirmLabel={inv.status === 'draft' ? 'Noter le paiement' : undefined}
+          title={inv.status === 'draft' ? 'Pago recibido' : undefined}
+          confirmLabel={inv.status === 'draft' ? 'Registrar pago' : undefined}
           initial={inv.paymentMethod || ''}
           onConfirm={async (method) => {
             if (inv.status === 'draft') await notePayment(method); else await setStatus('paid', method);
@@ -456,73 +455,71 @@ export default function InvoiceDetail({ mode = 'invoice' }) {
 
       {emailDraft && (
         <Modal
-          title={`Envoyer ${isQuote ? 'le devis' : 'la facture'} ${inv.number} par mail`}
+          title={`Enviar ${isQuote ? 'el presupuesto' : 'la factura'} ${inv.number} por correo`}
           onClose={() => !sending && setEmailDraft(null)}
           footer={
             <>
-              <button className="btn" disabled={sending} onClick={() => setEmailDraft(null)}>Annuler</button>
+              <button className="btn" disabled={sending} onClick={() => setEmailDraft(null)}>Cancelar</button>
               <button className="btn btn-primary" disabled={sending} onClick={sendEmail}>
-                {sending ? 'Envoi…' : '✉ Envoyer'}
+                {sending ? 'Envoi…' : '✉ Enviar'}
               </button>
             </>
           }
         >
           {!emailDraft.ownerHasEmail && (
             <div style={{ background: '#fef3c7', border: '1px solid #fcd34d', borderRadius: 6, padding: 10, marginBottom: 12, fontSize: 13 }}>
-              ⚠ Aucune adresse email enregistrée pour ce propriétaire. Renseigne-la ci-dessous (et complète la fiche client plus tard).
+              ⚠ Este propietario no tiene un correo registrado. Ingresalo abajo y completá la ficha del cliente más adelante.
             </div>
           )}
           <div className="form-group">
-            <label>Destinataire *</label>
+            <label>Destinatario *</label>
             <input className="input" type="email" value={emailDraft.to}
               onChange={(e) => setEmailDraft({ ...emailDraft, to: e.target.value })} />
           </div>
           <div className="form-group mt-2">
-            <label>Sujet</label>
+            <label>Asunto</label>
             <input className="input" value={emailDraft.subject}
               onChange={(e) => setEmailDraft({ ...emailDraft, subject: e.target.value })} />
           </div>
           <div className="form-group mt-2">
-            <label>Message</label>
+            <label>Mensaje</label>
             <textarea className="textarea" rows={12} value={emailDraft.body}
               onChange={(e) => setEmailDraft({ ...emailDraft, body: e.target.value })} />
           </div>
           <small className="text-light">
             {isQuote
-              ? <>Le devis PDF (devis-{inv.number}.pdf) sera joint automatiquement.</>
-              : <>La facture PDF (facture-{inv.number}.pdf) sera jointe automatiquement. Le modèle par défaut se configure dans Paramètres.</>}
+              ? <>El presupuesto en PDF (devis-{inv.number}.pdf) se adjuntará automáticamente.</>
+              : <>La factura en PDF (facture-{inv.number}.pdf) se adjuntará automáticamente. Podés cambiar la plantilla predeterminada en Configuración.</>}
           </small>
         </Modal>
       )}
 
       {protoDraft && (
         <Modal
-          title="Enregistrer comme protocole"
+          title="Guardar como protocolo"
           onClose={() => !savingProto && setProtoDraft(null)}
           footer={
             <>
-              <button className="btn" disabled={savingProto} onClick={() => setProtoDraft(null)}>Annuler</button>
+              <button className="btn" disabled={savingProto} onClick={() => setProtoDraft(null)}>Cancelar</button>
               <button className="btn btn-primary" disabled={savingProto} onClick={saveAsProtocol}>
-                {savingProto ? 'Enregistrement…' : 'Enregistrer'}
+                {savingProto ? 'Guardando…' : 'Guardar'}
               </button>
             </>
           }
         >
           <p style={{ marginTop: 0, color: '#475569', fontSize: '0.9rem' }}>
-            Les {(inv.items || []).length} ligne(s) {isQuote ? "de ce devis" : "de cette facture"} seront copiées dans un nouveau protocole
-            (les lots ne sont pas conservés — ils seront resélectionnés automatiquement à chaque application).
-            Vous pourrez ensuite convertir certaines lignes en dose au poids depuis l'onglet Protocoles.
+            Los {(inv.items || []).length} ítems {isQuote ? "de este presupuesto" : "de esta factura"} se copiarán en un protocolo nuevo. Los lotes se seleccionarán automáticamente en cada aplicación. En Protocolos podés adaptar las dosis al peso.
           </p>
           <div className="form-group">
-            <label>Nom du protocole *</label>
+            <label>Nombre del protocolo *</label>
             <input className="input" value={protoDraft.name}
               onChange={(e) => setProtoDraft({ ...protoDraft, name: e.target.value })} />
           </div>
           <div className="form-group mt-2">
-            <label>Description (optionnel)</label>
+            <label>Descripción (opcional)</label>
             <input className="input" value={protoDraft.description}
               onChange={(e) => setProtoDraft({ ...protoDraft, description: e.target.value })}
-              placeholder="ex: Anesthésie de courte durée pour chirurgie mineure" />
+              placeholder="Ejemplo: anestesia breve para cirugía menor" />
           </div>
         </Modal>
       )}

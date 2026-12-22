@@ -38,7 +38,7 @@ export default function Protocols() {
       setServices(svcs);
       setMedicines(meds);
     } catch (e) {
-      alert('Erreur de chargement : ' + e.message);
+      alert('Error de cargando : ' + e.message);
     } finally {
       setLoading(false);
     }
@@ -72,17 +72,17 @@ export default function Protocols() {
       }));
       setEditing({ ...full, items });
     } catch (e) {
-      alert('Erreur : ' + e.message);
+      alert('Error : ' + e.message);
     }
   }
 
   async function remove(p) {
-    if (!confirm(`Supprimer le protocole « ${p.name} » ?`)) return;
+    if (!confirm(`¿Eliminar el protocolo «${p.name}»?`)) return;
     try {
       await window.api.protocols.delete(p.id);
       load();
     } catch (e) {
-      alert('Erreur : ' + e.message);
+      alert('Error : ' + e.message);
     }
   }
 
@@ -102,38 +102,37 @@ export default function Protocols() {
   return (
     <div>
       <div className="page-header">
-        <h2>Protocoles</h2>
-        <button className="btn btn-primary" onClick={startNew}>+ Nouveau protocole</button>
+        <h2>Protocolos</h2>
+        <button className="btn btn-primary" onClick={startNew}>+ Nuevo protocolo</button>
       </div>
 
       <div className="card">
         <input
           className="input"
-          placeholder="Rechercher un protocole…"
+          placeholder="Buscar un protocolo…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
         <div style={{ marginTop: 8, fontSize: '0.85rem', color: '#6b7280' }}>
-          {filtered.length} protocole{filtered.length > 1 ? 's' : ''}
-          {protocols.length !== filtered.length ? ` (sur ${protocols.length})` : ''}
+          {filtered.length} protocolo{filtered.length > 1 ? 's' : ''}
+          {protocols.length !== filtered.length ? ` (sobre ${protocols.length})` : ''}
         </div>
       </div>
 
       <div className="card">
         {loading ? (
-          <div className="empty-state">Chargement…</div>
+          <div className="empty-state">Cargando…</div>
         ) : filtered.length === 0 ? (
           <div className="empty-state">
-            Aucun protocole. Créez-en un pour grouper des actes et médicaments
-            fréquemment facturés ensemble (ex: anesthésie, vaccination annuelle).
+            No hay protocolos. Creá uno para agrupar las prestaciones y los medicamentos que solés facturar juntos, como los de una anestesia o una vacunación anual.
           </div>
         ) : (
           <table className="table">
             <thead>
               <tr>
-                <th>Nom</th>
-                <th>Description</th>
-                <th style={{ textAlign: 'right' }}>Lignes</th>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th style={{ textAlign: 'right' }}>Renglones</th>
                 <th></th>
               </tr>
             </thead>
@@ -144,7 +143,7 @@ export default function Protocols() {
                   <td style={{ color: '#475569' }}>{p.description || '—'}</td>
                   <td style={{ textAlign: 'right' }}>{p.itemsCount}</td>
                   <td>
-                    <button className="btn btn-secondary" onClick={() => startEdit(p)}>Modifier</button>
+                    <button className="btn btn-secondary" onClick={() => startEdit(p)}>Editar</button>
                     <button className="btn" style={{ marginLeft: 6, color: '#dc2626' }} onClick={() => remove(p)}>×</button>
                   </td>
                 </tr>
@@ -228,13 +227,13 @@ function ProtocolEditor({ editing, setEditing, services, medicines, onCancel, on
   };
 
   async function save() {
-    if (!editing.name?.trim()) { alert('Donnez un nom au protocole.'); return; }
-    if (!editing.items.length) { alert('Ajoutez au moins une ligne.'); return; }
+    if (!editing.name?.trim()) { alert('Ingresá un nombre para el protocolo.'); return; }
+    if (!editing.items.length) { alert('Agregá al menos una línea.'); return; }
     for (const it of editing.items) {
-      if (!it.description?.trim()) { alert('Toutes les lignes doivent avoir une description.'); return; }
-      if (it.kind === 'product' && !it.medicineId) { alert('Sélectionnez un médicament pour chaque ligne produit.'); return; }
-      if (it.kind === 'product' && !it.saleUnitId) { alert('Sélectionnez une unité de vente pour chaque ligne produit.'); return; }
-      if (num(it.quantity) <= 0) { alert('Quantité (ou dose/kg) doit être > 0.'); return; }
+      if (!it.description?.trim()) { alert('Todas las líneas deben tener una descripción.'); return; }
+      if (it.kind === 'product' && !it.medicineId) { alert('Seleccioná un medicamento para cada renglón producto.'); return; }
+      if (it.kind === 'product' && !it.saleUnitId) { alert('Seleccioná una unidad de venta para cada línea de producto.'); return; }
+      if (num(it.quantity) <= 0) { alert('La cantidad o dosis por kg debe ser mayor que cero.'); return; }
     }
     const payload = {
       name: editing.name.trim(),
@@ -260,7 +259,7 @@ function ProtocolEditor({ editing, setEditing, services, medicines, onCancel, on
       else await window.api.protocols.create(payload);
       onSaved();
     } catch (e) {
-      alert('Erreur : ' + e.message);
+      alert('Error : ' + e.message);
     } finally {
       setSaving(false);
     }
@@ -269,11 +268,11 @@ function ProtocolEditor({ editing, setEditing, services, medicines, onCancel, on
   return (
     <div>
       <div className="page-header">
-        <h2>{editing.id ? 'Modifier le protocole' : 'Nouveau protocole'}</h2>
+        <h2>{editing.id ? 'Editar protocolo' : 'Nuevo protocolo'}</h2>
         <div style={{ display: 'flex', gap: 8 }}>
-          <button className="btn" onClick={onCancel} disabled={saving}>Annuler</button>
+          <button className="btn" onClick={onCancel} disabled={saving}>Cancelar</button>
           <button className="btn btn-primary" onClick={save} disabled={saving}>
-            {saving ? 'Enregistrement…' : (editing.id ? 'Enregistrer' : 'Créer')}
+            {saving ? 'Guardando…' : (editing.id ? 'Guardar' : 'Crear')}
           </button>
         </div>
       </div>
@@ -281,22 +280,22 @@ function ProtocolEditor({ editing, setEditing, services, medicines, onCancel, on
       <div className="card">
         <div className="form-row">
           <div className="form-group">
-            <label>Nom *</label>
+            <label>Nombre *</label>
             <input className="input" value={editing.name}
               onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
           </div>
         </div>
         <div className="form-row">
           <div className="form-group">
-            <label>Description (optionnel)</label>
+            <label>Descripción (opcional)</label>
             <input className="input" value={editing.description || ''}
               onChange={(e) => setEditing({ ...editing, description: e.target.value })}
-              placeholder="ex: Anesthésie de courte durée pour chirurgie mineure" />
+              placeholder="Ejemplo: anestesia breve para cirugía menor" />
           </div>
         </div>
         <div className="form-row">
           <div className="form-group">
-            <label>Notes internes (optionnel)</label>
+            <label>Notas internes (opcional)</label>
             <textarea className="textarea" value={editing.notes || ''}
               onChange={(e) => setEditing({ ...editing, notes: e.target.value })} />
           </div>
@@ -305,15 +304,15 @@ function ProtocolEditor({ editing, setEditing, services, medicines, onCancel, on
 
       <div className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <h3 style={{ margin: 0 }}>Lignes du protocole</h3>
+          <h3 style={{ margin: 0 }}>Renglones del protocolo</h3>
           <div style={{ display: 'flex', gap: 6 }}>
-            <button className="btn btn-secondary" onClick={addAct}>+ Acte</button>
-            <button className="btn btn-primary" onClick={addProduct}>+ Produit</button>
+            <button className="btn btn-secondary" onClick={addAct}>+ Prestación</button>
+            <button className="btn btn-primary" onClick={addProduct}>+ Producto</button>
           </div>
         </div>
 
         {editing.items.length === 0 && (
-          <div className="empty-state">Aucune ligne. Ajoutez des actes ou des produits.</div>
+          <div className="empty-state">No hay líneas. Agregá prestaciones o productos.</div>
         )}
 
         {editing.items.map((it, i) => (
@@ -327,13 +326,13 @@ function ProtocolEditor({ editing, setEditing, services, medicines, onCancel, on
                 background: it.kind === 'product' ? '#16a34a' : '#2563eb', color: 'white',
                 padding: '2px 8px', borderRadius: 6, fontSize: '0.75em', fontWeight: 600,
               }}>
-                {it.kind === 'product' ? 'PRODUIT' : 'ACTE'}
+                {it.kind === 'product' ? 'PRODUCTO' : 'PRESTACIÓN'}
               </span>
-              <span style={{ color: '#6b7280', fontSize: '0.85rem' }}>Ligne {i + 1}</span>
+              <span style={{ color: '#6b7280', fontSize: '0.85rem' }}>Renglón {i + 1}</span>
               <div style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
                 <button className="btn" title="Monter" onClick={() => moveItem(i, -1)} disabled={i === 0}>↑</button>
                 <button className="btn" title="Descendre" onClick={() => moveItem(i, +1)} disabled={i === editing.items.length - 1}>↓</button>
-                <button className="btn" style={{ color: '#dc2626' }} onClick={() => removeItem(i)}>× supprimer</button>
+                <button className="btn" style={{ color: '#dc2626' }} onClick={() => removeItem(i)}>× eliminar</button>
               </div>
             </div>
 
@@ -345,12 +344,12 @@ function ProtocolEditor({ editing, setEditing, services, medicines, onCancel, on
                   options={services.map((s) => ({
                     id: s.id,
                     label: `${s.code ? `[${s.code}] ` : ''}${s.name}`,
-                    sub: `${fmtEur(s.priceHT)} HT · ${fmtEur(ttcOf(s.priceHT, s.vatRate))} TTC`,
+                    sub: `${fmtEur(s.priceHT)} sin IVA · ${fmtEur(ttcOf(s.priceHT, s.vatRate))} con IVA`,
                     keywords: s.code || '',
                   }))}
-                  placeholder="Rechercher un acte…"
+                  placeholder="Buscar una prestación…"
                 />
-                <input className="input" placeholder="Description" value={it.description}
+                <input className="input" placeholder="Descripción" value={it.description}
                   onChange={(e) => updateItem(i, { description: e.target.value })} />
               </div>
             ) : (
@@ -364,15 +363,15 @@ function ProtocolEditor({ editing, setEditing, services, medicines, onCancel, on
                     sub: m.atcCode ? `ATC ${m.atcCode}` : null,
                     keywords: `${m.atcCode || ''} ${m.description || ''}`,
                   }))}
-                  placeholder="Rechercher un médicament…"
+                  placeholder="Buscar un medicamento…"
                 />
                 <select className="select" value={it.saleUnitId || ''}
                   onChange={(e) => pickSaleUnit(i, e.target.value)}
                   disabled={!(it._saleUnits || []).length}>
-                  <option value="">— Unité —</option>
+                  <option value="">— Unidad —</option>
                   {(it._saleUnits || []).map((u) => (
                     <option key={u.id} value={u.id}>
-                      {u.name} — {fmtEur(u.defaultPriceHT)} HT
+                      {u.name} — {fmtEur(u.defaultPriceHT)} Sin IVA
                     </option>
                   ))}
                 </select>
@@ -381,33 +380,33 @@ function ProtocolEditor({ editing, setEditing, services, medicines, onCancel, on
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 90px 100px 80px 110px', gap: 8, alignItems: 'end' }}>
               <div>
-                <label style={{ fontSize: '0.75rem' }}>Posologie</label>
+                <label style={{ fontSize: '0.75rem' }}>Posología</label>
                 <select className="select" value={it.quantityMode}
                   onChange={(e) => updateItem(i, { quantityMode: e.target.value })}>
-                  <option value="fixed">Quantité fixe</option>
-                  <option value="per_kg">Dose par kg (poids du patient)</option>
+                  <option value="fixed">Cantidad fija</option>
+                  <option value="per_kg">Dosis por kg (peso del Paciente)</option>
                 </select>
               </div>
               <div>
                 <label style={{ fontSize: '0.75rem' }}>
-                  {it.quantityMode === 'per_kg' ? 'Qté / kg' : 'Quantité'}
+                  {it.quantityMode === 'per_kg' ? 'Cant. / kg' : 'Cantidad'}
                 </label>
                 <input className="input" type="text" inputMode="decimal"
                   value={it.quantity}
                   onChange={(e) => updateItem(i, { quantity: e.target.value.replace(',', '.') })} />
               </div>
               <div>
-                <label style={{ fontSize: '0.75rem' }}>Prix unit. HTVA €</label>
+                <label style={{ fontSize: '0.75rem' }}>Precio unit. sin IVA €</label>
                 <input className="input" type="text" inputMode="decimal" value={it.priceHT}
                   onChange={(e) => updateItem(i, { priceHT: e.target.value.replace(',', '.') })} />
               </div>
               <div>
-                <label style={{ fontSize: '0.75rem' }}>TVA %</label>
+                <label style={{ fontSize: '0.75rem' }}>IVA %</label>
                 <input className="input" type="text" inputMode="decimal" value={it.vatRate}
                   onChange={(e) => updateItem(i, { vatRate: e.target.value.replace(',', '.') })} />
               </div>
               <div>
-                <label style={{ fontSize: '0.75rem' }}>Compte</label>
+                <label style={{ fontSize: '0.75rem' }}>Cuenta</label>
                 <input className="input" value={it.accountCode}
                   onChange={(e) => updateItem(i, { accountCode: e.target.value })} />
               </div>
@@ -415,9 +414,9 @@ function ProtocolEditor({ editing, setEditing, services, medicines, onCancel, on
 
             {it.quantityMode === 'per_kg' && (
               <div style={{ marginTop: 8, fontSize: '0.85rem', color: '#475569' }}>
-                💡 Pour un patient de 10 kg, cette ligne facturera{' '}
-                <strong>{Math.ceil(num(it.quantity) * 10) || 0}</strong> {it.kind === 'product' ? 'unité(s)' : 'fois'}{' '}
-                (arrondi à l'unité supérieure).
+                💡 Para un Paciente de 10 kg, esta renglón facturera{' '}
+                <strong>{Math.ceil(num(it.quantity) * 10) || 0}</strong> {it.kind === 'product' ? 'Unidad(s)' : 'fois'}{' '}
+                (arrondi al Unidad superior).
               </div>
             )}
           </div>

@@ -82,9 +82,9 @@ function startEmbeddedServer() {
   const expressApp = createServer({ db, userDataPath, distDir: path.join(__dirname, '..', 'dist') });
   httpServer = expressApp.listen(SERVER_PORT, '0.0.0.0', () => {
     const lanIp = getLanIp();
-    console.log(`✓ Serveur Colveto démarré`);
+    console.log(`✓ Servidor Colveto iniciado`);
     console.log(`  Local : http://localhost:${SERVER_PORT}`);
-    if (lanIp) console.log(`  Réseau : http://${lanIp}:${SERVER_PORT}/app/  (navigateur des autres postes du cabinet)`);
+    if (lanIp) console.log(`  Red: http://${lanIp}:${SERVER_PORT}/app/  (navigateur des autres postes du cabinet)`);
   });
 
   // Accès public seul (rendez-vous en ligne), activé dans Paramètres →
@@ -151,7 +151,7 @@ function registerIpcHandlers() {
   // invoice/dossier to emails, identical to what the user gets via the Print
   // dialog → "Save as PDF").
   ipcMain.handle('print-to-pdf', async () => {
-    if (!mainWindow) throw new Error('Aucune fenêtre active');
+    if (!mainWindow) throw new Error('No hay ninguna ventana activa');
     const buf = await mainWindow.webContents.printToPDF({
       pageSize: 'A4',
       printBackground: true,
@@ -167,7 +167,7 @@ function registerIpcHandlers() {
   // (e.g. a single medical record). The hidden window inherits the default
   // session so localStorage (auth token, apiUrl) is shared.
   ipcMain.handle('print-route-to-pdf', async (_event, relativeHashRoute) => {
-    if (!mainWindow) throw new Error('Aucune fenêtre active');
+    if (!mainWindow) throw new Error('No hay ninguna ventana activa');
     // Build full URL using the same base as the main window, only swap the hash.
     const baseUrl = mainWindow.webContents.getURL();
     let printUrl;
@@ -176,7 +176,7 @@ function registerIpcHandlers() {
       u.hash = relativeHashRoute.startsWith('#') ? relativeHashRoute : `#${relativeHashRoute}`;
       printUrl = u.toString();
     } catch (e) {
-      throw new Error('URL invalide pour l\'impression');
+      throw new Error('URL no válida para imprimir');
     }
 
     const printWin = new BrowserWindow({

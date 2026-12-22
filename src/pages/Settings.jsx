@@ -80,7 +80,7 @@ export default function Settings() {
   };
 
   const deleteApptType = async (id) => {
-    if (!confirm('Supprimer ce type de RDV ? Les RDV existants ne seront pas affectés mais perdront leur type.')) return;
+    if (!confirm('¿Eliminar este tipo de turno? Los turnos existentes se conservarán, pero quedarán sin tipo asignado.')) return;
     await window.api.appointmentTypes.delete(id);
     loadApptTypes();
   };
@@ -130,9 +130,9 @@ export default function Settings() {
         smtpFromName: settings.smtpFromName,
       });
       const result = await window.api.reminders.testEmail(testEmailRecipient || settings.smtpFromEmail);
-      showToast(`Email de test envoyé à ${result.sentTo} ✓`, 'success', 6000);
+      showToast(`Correo electrónico de prueba Enviado a ${result.sentTo} ✓`, 'success', 6000);
     } catch (e) {
-      showToast('Échec : ' + e.message, 'error', 8000);
+      showToast('Error : ' + e.message, 'error', 8000);
     }
     setEmailBusy(false);
   };
@@ -141,30 +141,30 @@ export default function Settings() {
     setBackupBusy(true);
     try {
       await window.api.backup.saveConfig(backupConfig);
-      showToast('Paramètres de sauvegarde enregistrés', 'success');
+      showToast('Se guardó la configuración de las copias de seguridad.', 'success');
       await loadBackup();
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     }
     setBackupBusy(false);
   };
 
   const runBackupNow = async () => {
     if (backupConfig.destinations.length === 0) {
-      showToast('Ajoutez d\'abord au moins une destination de sauvegarde', 'warning');
+      showToast('Primero agregá al menos un destino para las copias de seguridad.', 'warning');
       return;
     }
     setBackupBusy(true);
     try {
       const result = await window.api.backup.runNow();
       if (result.ok) {
-        showToast(`Sauvegarde effectuée vers ${result.written.length} destination(s)`, 'success');
+        showToast(`Copia de seguridad guardada en ${result.written.length} destino(s)`, 'success');
       } else {
-        showToast('Sauvegarde échouée : ' + (result.errors?.[0]?.error || 'erreur inconnue'), 'error');
+        showToast('Error al crear la copia de seguridad: ' + (result.errors?.[0]?.error || 'error desconocido'), 'error');
       }
       await loadBackup();
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     }
     setBackupBusy(false);
   };
@@ -173,7 +173,7 @@ export default function Settings() {
     const path = newDestination.trim();
     if (!path) return;
     if (backupConfig.destinations.includes(path)) {
-      showToast('Cette destination est déjà dans la liste', 'warning');
+      showToast('Esta destination es ya en la lista', 'warning');
       return;
     }
     setBackupConfig({
@@ -191,27 +191,27 @@ export default function Settings() {
   };
 
   const fmtSize = (bytes) => {
-    if (bytes < 1024) return `${bytes} o`;
-    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} Ko`;
-    return `${(bytes / (1024 * 1024)).toFixed(1)} Mo`;
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 
   const fmtRelativeTime = (iso) => {
-    if (!iso) return 'Jamais';
+    if (!iso) return 'Nunca';
     const diff = Date.now() - new Date(iso).getTime();
     const min = Math.floor(diff / 60000);
-    if (min < 1) return 'À l\'instant';
-    if (min < 60) return `Il y a ${min} min`;
+    if (min < 1) return 'ahora mismo';
+    if (min < 60) return `Hace ${min} min`;
     const h = Math.floor(min / 60);
-    if (h < 24) return `Il y a ${h}h`;
+    if (h < 24) return `Hace ${h} h`;
     const d = Math.floor(h / 24);
-    if (d < 7) return `Il y a ${d}j`;
-    return new Date(iso).toLocaleDateString('fr-FR');
+    if (d < 7) return `Hace ${d} día(s)`;
+    return new Date(iso).toLocaleDateString('es-AR');
   };
 
   const saveServerUrl = () => {
     setApiBase(serverUrl.replace(/\/+$/, ''));
-    if (confirm('URL du serveur enregistrée. Recharger l\'application maintenant ?')) {
+    if (confirm('Se guardó la URL del servidor. ¿Volver a cargar la aplicación ahora?')) {
       window.location.reload();
     }
   };
@@ -234,7 +234,7 @@ export default function Settings() {
   };
 
   const deleteService = async (id) => {
-    if (!confirm('Supprimer ce service ?')) return;
+    if (!confirm('¿Eliminar este servicio?')) return;
     await window.api.services.delete(id);
     window.api.services.list().then(setServices);
   };
@@ -244,22 +244,22 @@ export default function Settings() {
   return (
     <div>
       <div className="page-header">
-        <h2>Paramètres</h2>
+        <h2>Configuración</h2>
       </div>
 
       <div className="card" style={{ background: '#eef2ff' }}>
-        <h3 className="mt-2" style={{ marginTop: 0 }}>Serveur (multi-postes)</h3>
+        <h3 className="mt-2" style={{ marginTop: 0 }}>Servidor (varios equipos)</h3>
         <p className="text-light" style={{ marginTop: 0 }}>
-          Cette application peut fonctionner sur plusieurs ordinateurs du cabinet en se connectant tous au même serveur.
+          Podés usar Colveto en varias computadoras conectadas al mismo servidor.
         </p>
 
         {lanIp && (
           <div className="mb-4" style={{
             padding: 12, background: 'white', borderRadius: 6, fontSize: 13,
           }}>
-            <strong>📡 Ce PC peut servir de serveur pour les autres postes.</strong>
+            <strong>📡 Este PC puede servir de servidor para los otros postes.</strong>
             <div className="mt-2">
-              Sur les autres PC du cabinet, configurez l'URL du serveur sur :{' '}
+              En los demás equipos de la clínica, ingresá esta dirección del servidor:{' '}
               <code style={{ background: '#f3f4f6', padding: '2px 6px', borderRadius: 4 }}>
                 http://{lanIp}:{serverPort}
               </code>
@@ -268,49 +268,48 @@ export default function Settings() {
         )}
 
         <div className="form-group">
-          <label>URL du serveur</label>
+          <label>URL del servidor</label>
           <input className="input" value={serverUrl}
             onChange={(e) => setServerUrl(e.target.value)} />
           <small className="text-light">
-            {defaultServerUrl && <>Par défaut : <code>{defaultServerUrl}</code> (le serveur de ce PC).</>}
-            {' '}Pour utiliser le serveur d'un autre PC, entrez son URL (ex : <code>http://192.168.1.10:3737</code>).
+            {defaultServerUrl && <>Valor predeterminado: <code>{defaultServerUrl}</code> (el servidor de este PC).</>}
+            {' '}Para usar el servidor de otro equipo, ingresá su dirección (por ejemplo, <code>http://192.168.1.10:3737</code>).
           </small>
         </div>
         <div className="flex-row mt-2" style={{ justifyContent: 'flex-end' }}>
           <button className="btn" onClick={() => { setServerUrl(defaultServerUrl); }}>
-            Réinitialiser à ce PC
+            Restablecer este PC
           </button>
           <button className="btn btn-primary" onClick={saveServerUrl}>
-            Enregistrer et recharger
+            Guardar y volver a cargar
           </button>
         </div>
       </div>
 
       <div className="card" style={{ background: '#f0fdf4' }}>
-        <h3 className="mt-2" style={{ marginTop: 0 }}>✉️ Rappels automatiques par email</h3>
+        <h3 className="mt-2" style={{ marginTop: 0 }}>✉️ Recordatorios automatiques por correo electrónico</h3>
         <p className="text-light" style={{ marginTop: 0 }}>
-          Envoi d'un email de rappel aux propriétaires avant leur rendez-vous.
-          Configurez votre serveur d'email (SMTP) puis activez les rappels.
+          Enviá recordatorios por correo a los propietarios antes de cada turno. Configurá el servidor de correo (SMTP) y activá los recordatorios.
         </p>
 
-        <h4 style={{ margin: '16px 0 8px 0', fontSize: 14 }}>Serveur SMTP (envoi d'email)</h4>
+        <h4 style={{ margin: '16px 0 8px 0', fontSize: 14 }}>Servidor SMTP (envío de correos)</h4>
         <div className="form-row">
           <div className="form-group">
-            <label>Serveur SMTP *</label>
+            <label>Servidor SMTP *</label>
             <input className="input" value={settings.smtpHost || ''}
               onChange={(e) => set('smtpHost', e.target.value)}
               placeholder="ex : smtp.gmail.com, smtp.orange.fr, ssl0.ovh.net" />
           </div>
           <div className="form-group">
-            <label>Port</label>
+            <label>Puerto</label>
             <input className="input" type="number" value={settings.smtpPort || '587'}
               onChange={(e) => set('smtpPort', e.target.value)}
-              placeholder="587 (TLS) ou 465 (SSL)" />
+              placeholder="587 (TLS) o 465 (SSL)" />
           </div>
         </div>
         <div className="form-row">
           <div className="form-group">
-            <label>Connexion sécurisée</label>
+            <label>Conexión segura</label>
             <select className="select" value={settings.smtpSecure || '0'}
               onChange={(e) => set('smtpSecure', e.target.value)}>
               <option value="0">STARTTLS (port 587)</option>
@@ -318,7 +317,7 @@ export default function Settings() {
             </select>
           </div>
           <div className="form-group">
-            <label>Identifiant (souvent l'email)</label>
+            <label>Usuario (souvent el correo electrónico)</label>
             <input className="input" value={settings.smtpUser || ''}
               onChange={(e) => set('smtpUser', e.target.value)}
               placeholder="cabinet@example.fr" />
@@ -326,16 +325,16 @@ export default function Settings() {
         </div>
         <div className="form-row">
           <div className="form-group">
-            <label>Mot de passe</label>
+            <label>Contraseña</label>
             <input className="input" type="password" value={settings.smtpPass || ''}
               onChange={(e) => set('smtpPass', e.target.value)}
               placeholder="••••••••" />
             <small className="text-light">
-              Pour Gmail, créez un "mot de passe d'application" : compte Google → Sécurité → Mots de passe d'application.
+              Para Gmail, creá una contraseña de aplicación en tu cuenta de Google → Seguridad → Contraseñas de aplicaciones.
             </small>
           </div>
           <div className="form-group">
-            <label>Email expéditeur (visible)</label>
+            <label>Correo del remitente (visible)</label>
             <input className="input" value={settings.smtpFromEmail || ''}
               onChange={(e) => set('smtpFromEmail', e.target.value)}
               placeholder="cabinet@example.fr" />
@@ -343,153 +342,148 @@ export default function Settings() {
         </div>
         <div className="form-row">
           <div className="form-group">
-            <label>Nom expéditeur (visible)</label>
+            <label>Nombre del remitente (visible)</label>
             <input className="input" value={settings.smtpFromName || ''}
               onChange={(e) => set('smtpFromName', e.target.value)}
-              placeholder="Cabinet Colveto" />
+              placeholder="Clínica Colveto" />
           </div>
         </div>
 
         <div className="flex-row mt-2" style={{ alignItems: 'flex-end', gap: 8 }}>
           <div className="form-group" style={{ flex: 1 }}>
-            <label>Adresse pour test</label>
+            <label>Dirección para test</label>
             <input className="input" value={testEmailRecipient}
               onChange={(e) => setTestEmailRecipient(e.target.value)}
               placeholder={settings.smtpFromEmail || 'votre-email@example.fr'} />
           </div>
           <button className="btn" disabled={emailBusy || !settings.smtpHost} onClick={sendTestEmail}>
-            {emailBusy ? 'Envoi…' : '📧 Envoyer un email de test'}
+            {emailBusy ? 'Envoi…' : '📧 Enviar un correo electrónico de prueba'}
           </button>
         </div>
 
-        <h4 style={{ margin: '24px 0 8px 0', fontSize: 14 }}>Configuration des rappels</h4>
+        <h4 style={{ margin: '24px 0 8px 0', fontSize: 14 }}>Configuración de los recordatorios</h4>
         <div className="form-row">
           <div className="form-group">
-            <label>Activer les rappels automatiques</label>
+            <label>Activar los recordatorios automatiques</label>
             <select className="select" value={settings.reminderEnabled || '0'}
               onChange={(e) => set('reminderEnabled', e.target.value)}>
-              <option value="1">Oui</option>
-              <option value="0">Non</option>
+              <option value="1">Sí</option>
+              <option value="0">No</option>
             </select>
           </div>
           <div className="form-group">
-            <label>Délai avant le RDV (en heures)</label>
+            <label>Délai antes el Turno (en horas)</label>
             <input className="input" type="number" min="1" max="168"
               value={settings.reminderHoursBefore || '24'}
               onChange={(e) => set('reminderHoursBefore', e.target.value)} />
-            <small className="text-light">Standard : 24 (la veille). Maximum : 168 (une semaine).</small>
+            <small className="text-light">Standard : 24 (la veille). Máximo : 168 (una semana).</small>
           </div>
         </div>
 
         <div className="form-group mt-2">
-          <label>URL publique du serveur (pour les liens de confirmation/annulation)</label>
+          <label>Dirección pública del servidor para confirmar y cancelar turnos</label>
           <input className="input" value={settings.publicBaseUrl || ''}
             onChange={(e) => set('publicBaseUrl', e.target.value)}
             placeholder="ex : https://rdv.moncabinet.fr — laisser vide pour désactiver les liens" />
           <small className="text-light">
-            ⚠ Pour que les clients puissent cliquer sur "Confirmer" depuis chez eux, ce serveur doit être accessible
-            depuis Internet. Sans URL publique, l'email contient juste un rappel passif (pas de liens cliquables).
-            Solutions possibles : Tailscale (gratuit), Cloudflare Tunnel (gratuit), nom de domaine pointant
-            vers votre IP publique.
+            ⚠ Para que los clientes puedan confirmar el turno desde su casa, el servidor debe ser accesible desde internet. Sin una URL pública, el correo solo incluirá el recordatorio, sin enlaces. Podés usar Tailscale, Cloudflare Tunnel o un dominio que apunte a tu IP pública.
           </small>
         </div>
 
-        <h4 style={{ margin: '24px 0 8px 0', fontSize: 14 }}>📌 Modèle d'email pour rappels de suivi (vaccination, contrôle…)</h4>
+        <h4 style={{ margin: '24px 0 8px 0', fontSize: 14 }}>📌 Plantilla de correo electrónico para recordatorios de seguimiento (vacunación, control…)</h4>
         <p className="text-light" style={{ fontSize: 12, marginTop: 0 }}>
           Variables : <code>{'{{ownerFirstName}}'}</code>, <code>{'{{patientName}}'}</code>,
           <code>{'{{title}}'}</code>, <code>{'{{notes}}'}</code>, <code>{'{{type}}'}</code>,
           <code>{'{{cabinetName}}'}</code>, <code>{'{{cabinetPhone}}'}</code>.
         </p>
         <div className="form-group">
-          <label>Sujet (rappel de suivi)</label>
+          <label>Asunto (recordatorio de seguimiento)</label>
           <input className="input" value={settings.followUpEmailSubject || ''}
             onChange={(e) => set('followUpEmailSubject', e.target.value)}
-            placeholder="Rappel pour {{patientName}} : {{title}}" />
+            placeholder="Recordatorio para {{patientName}} : {{title}}" />
         </div>
         <div className="form-group mt-2">
-          <label>Corps (rappel de suivi)</label>
+          <label>Corps (recordatorio de seguimiento)</label>
           <textarea className="textarea" value={settings.followUpEmailBody || ''}
             onChange={(e) => set('followUpEmailBody', e.target.value)}
             rows={8}
-            placeholder="Laisser vide pour utiliser le modèle par défaut" />
+            placeholder="Dejá el campo vacío para usar la plantilla predeterminada" />
         </div>
 
-        <h4 style={{ margin: '24px 0 8px 0', fontSize: 14 }}>📩 Modèle d'email pour rappels de RDV</h4>
+        <h4 style={{ margin: '24px 0 8px 0', fontSize: 14 }}>📩 Plantilla de correo electrónico para recordatorios de Turno</h4>
         <p className="text-light" style={{ fontSize: 12, marginTop: 0 }}>
-          Variables disponibles : <code>{'{{ownerFirstName}}'}</code>, <code>{'{{ownerLastName}}'}</code>,
+          Variables disponibles: <code>{'{{ownerFirstName}}'}</code>, <code>{'{{ownerLastName}}'}</code>,
           <code>{'{{patientName}}'}</code>, <code>{'{{date}}'}</code>, <code>{'{{dayName}}'}</code>,
           <code>{'{{time}}'}</code>, <code>{'{{type}}'}</code>, <code>{'{{cabinetName}}'}</code>,
-          <code>{'{{cabinetPhone}}'}</code>, <code>{'{{confirmUrl}}'}</code>, <code>{'{{cancelUrl}}'}</code>.
-          Utilisez <code>{'{{#confirmUrl}}'}…{'{{/confirmUrl}}'}</code> pour n'afficher un bloc que si l'URL de confirmation est configurée.
+          <code>{'{{cabinetPhone}}'}</code>, <code>{'{{confirmUrl}}'}</code>, <code>{'{{cancelUrl}}'}</code>. Usá <code>{'{{#confirmUrl}}'}…{'{{/confirmUrl}}'}</code> para mostrar un bloque solo cuando esté configurada la URL de confirmación.
         </p>
         <div className="form-group">
-          <label>Sujet de l'email</label>
+          <label>Asunto del correo electrónico</label>
           <input className="input" value={settings.reminderEmailSubject || ''}
             onChange={(e) => set('reminderEmailSubject', e.target.value)}
-            placeholder="Rappel de votre RDV chez {{cabinetName}} le {{dayName}} {{date}}" />
+            placeholder="Recordatorio de turno en {{cabinetName}} para el {{dayName}} {{date}}" />
         </div>
         <div className="form-group mt-2">
-          <label>Corps de l'email</label>
+          <label>Cuerpo del correo</label>
           <textarea className="textarea" value={settings.reminderEmailBody || ''}
             onChange={(e) => set('reminderEmailBody', e.target.value)}
             rows={12}
-            placeholder="Laisser vide pour utiliser le modèle par défaut" />
+            placeholder="Dejá el campo vacío para usar la plantilla predeterminada" />
           <small className="text-light">
-            Astuce : si vous laissez vide, un modèle par défaut élégant est utilisé.
+            Si dejás este campo vacío, se usará la plantilla predeterminada.
           </small>
         </div>
 
-        <h4 style={{ margin: '24px 0 8px 0', fontSize: 14 }}>🧾 Modèle d'email pour l'envoi de facture</h4>
+        <h4 style={{ margin: '24px 0 8px 0', fontSize: 14 }}>🧾 Plantilla de correo electrónico para enviar facturas</h4>
         <p className="text-light" style={{ fontSize: 12, marginTop: 0 }}>
           Variables : <code>{'{{ownerFirstName}}'}</code>, <code>{'{{ownerLastName}}'}</code>,
           <code>{'{{patientName}}'}</code>, <code>{'{{invoiceNumber}}'}</code>,
           <code>{'{{invoiceDate}}'}</code>, <code>{'{{dueDate}}'}</code>,
           <code>{'{{invoiceTotal}}'}</code>, <code>{'{{invoiceTotalHT}}'}</code>,
           <code>{'{{cabinetName}}'}</code>, <code>{'{{cabinetPhone}}'}</code>,
-          <code>{'{{clinicIban}}'}</code>, <code>{'{{clinicBic}}'}</code>.
-          Vous pouvez aussi éditer le sujet/corps au cas par cas avant chaque envoi.
+          <code>{'{{clinicIban}}'}</code>, <code>{'{{clinicBic}}'}</code>. También podés editar el asunto y el cuerpo de cada correo antes de enviarlo.
         </p>
         <div className="form-group">
-          <label>Sujet de l'email</label>
+          <label>Asunto del correo electrónico</label>
           <input className="input" value={settings.invoiceEmailSubject || ''}
             onChange={(e) => set('invoiceEmailSubject', e.target.value)}
-            placeholder="Votre facture {{invoiceNumber}} — {{cabinetName}}" />
+            placeholder="Tu factura {{invoiceNumber}} — {{cabinetName}}" />
         </div>
         <div className="form-group mt-2">
-          <label>Corps de l'email</label>
+          <label>Cuerpo del correo</label>
           <textarea className="textarea" value={settings.invoiceEmailBody || ''}
             onChange={(e) => set('invoiceEmailBody', e.target.value)}
             rows={12}
-            placeholder="Laisser vide pour utiliser le modèle par défaut" />
+            placeholder="Dejá el campo vacío para usar la plantilla predeterminada" />
           <small className="text-light">
-            Le PDF de la facture est joint automatiquement à l'email.
+            La factura en PDF se adjunta automáticamente al correo.
           </small>
         </div>
 
-        <h4 style={{ margin: '24px 0 8px 0', fontSize: 14 }}>📋 Modèle d'email pour l'envoi d'un compte-rendu de consultation</h4>
+        <h4 style={{ margin: '24px 0 8px 0', fontSize: 14 }}>📋 Plantilla de correo electrónico para enviar informes de consulta</h4>
         <p className="text-light" style={{ fontSize: 12, marginTop: 0 }}>
           Variables : <code>{'{{patientName}}'}</code>, <code>{'{{ownerFirstName}}'}</code>, <code>{'{{ownerLastName}}'}</code>,
           <code>{'{{recordDate}}'}</code>, <code>{'{{recordType}}'}</code>, <code>{'{{recordTitle}}'}</code>,
           <code>{'{{cabinetName}}'}</code>, <code>{'{{cabinetPhone}}'}</code>.
         </p>
         <div className="form-group">
-          <label>Sujet de l'email</label>
+          <label>Asunto del correo electrónico</label>
           <input className="input" value={settings.medicalRecordEmailSubject || ''}
             onChange={(e) => set('medicalRecordEmailSubject', e.target.value)}
-            placeholder="Compte-rendu du {{recordDate}} pour {{patientName}} — {{cabinetName}}" />
+            placeholder="Informe del {{recordDate}} para {{patientName}} — {{cabinetName}}" />
         </div>
         <div className="form-group mt-2">
-          <label>Corps de l'email</label>
+          <label>Cuerpo del correo</label>
           <textarea className="textarea" value={settings.medicalRecordEmailBody || ''}
             onChange={(e) => set('medicalRecordEmailBody', e.target.value)}
             rows={10}
-            placeholder="Laisser vide pour utiliser le modèle par défaut" />
+            placeholder="Dejá el campo vacío para usar la plantilla predeterminada" />
           <small className="text-light">
-            Le PDF du compte-rendu (signalétique du patient + détails de l'acte) est joint automatiquement.
+            El informe en PDF se adjunta automáticamente con los datos del paciente y el detalle de la prestación.
           </small>
         </div>
 
-        <h4 style={{ margin: '24px 0 8px 0', fontSize: 14 }}>🐾 Modèle d'email pour l'envoi du dossier patient</h4>
+        <h4 style={{ margin: '24px 0 8px 0', fontSize: 14 }}>🐾 Plantilla de correo electrónico para enviar historias clínicas</h4>
         <p className="text-light" style={{ fontSize: 12, marginTop: 0 }}>
           Variables : <code>{'{{patientName}}'}</code>, <code>{'{{patientSpecies}}'}</code>,
           <code>{'{{ownerFirstName}}'}</code>, <code>{'{{ownerLastName}}'}</code>,
@@ -497,131 +491,122 @@ export default function Settings() {
           <code>{'{{cabinetEmail}}'}</code>.
         </p>
         <div className="form-group">
-          <label>Sujet de l'email</label>
+          <label>Asunto del correo electrónico</label>
           <input className="input" value={settings.patientRecordEmailSubject || ''}
             onChange={(e) => set('patientRecordEmailSubject', e.target.value)}
-            placeholder="Dossier médical de {{patientName}} — {{cabinetName}}" />
+            placeholder="Historia clínica de {{patientName}} — {{cabinetName}}" />
         </div>
         <div className="form-group mt-2">
-          <label>Corps de l'email</label>
+          <label>Cuerpo del correo</label>
           <textarea className="textarea" value={settings.patientRecordEmailBody || ''}
             onChange={(e) => set('patientRecordEmailBody', e.target.value)}
             rows={12}
-            placeholder="Laisser vide pour utiliser le modèle par défaut" />
+            placeholder="Dejá el campo vacío para usar la plantilla predeterminada" />
           <small className="text-light">
-            Le PDF du dossier complet est joint automatiquement à l'email.
+            La historia clínica completa en PDF se adjunta automáticamente al correo.
           </small>
         </div>
 
-        <h4 style={{ margin: '24px 0 8px 0', fontSize: 14 }}>🔬 Modèle d'email pour l'envoi des analyses</h4>
+        <h4 style={{ margin: '24px 0 8px 0', fontSize: 14 }}>🔬 Plantilla de correo electrónico para enviar análisis</h4>
         <p className="text-light" style={{ fontSize: 12, marginTop: 0 }}>
           Variables : <code>{'{{patientName}}'}</code>, <code>{'{{ownerFirstName}}'}</code>, <code>{'{{ownerLastName}}'}</code>,
           <code>{'{{runDate}}'}</code>, <code>{'{{instrument}}'}</code>,
           <code>{'{{cabinetName}}'}</code>, <code>{'{{cabinetPhone}}'}</code>.
         </p>
         <div className="form-group">
-          <label>Sujet de l'email</label>
+          <label>Asunto del correo electrónico</label>
           <input className="input" value={settings.labResultEmailSubject || ''}
             onChange={(e) => set('labResultEmailSubject', e.target.value)}
-            placeholder="Résultats d'analyses de {{patientName}} — {{cabinetName}}" />
+            placeholder="Resultados de análisis de {{patientName}} — {{cabinetName}}" />
         </div>
         <div className="form-group mt-2">
-          <label>Corps de l'email</label>
+          <label>Cuerpo del correo</label>
           <textarea className="textarea" value={settings.labResultEmailBody || ''}
             onChange={(e) => set('labResultEmailBody', e.target.value)}
             rows={10}
-            placeholder="Laisser vide pour utiliser le modèle par défaut" />
+            placeholder="Dejá el campo vacío para usar la plantilla predeterminada" />
           <small className="text-light">
-            Le rapport PDF du laboratoire de l'analyse est joint automatiquement à l'email.
+            El informe del laboratorio en PDF se adjunta automáticamente al correo.
           </small>
         </div>
       </div>
 
 
       <div className="card">
-        <h3 className="mt-2">📅 Horaires du cabinet</h3>
+        <h3 className="mt-2">📅 Horarios de la clínica</h3>
         <p className="text-light" style={{ marginTop: 0 }}>
-          Heures affichées dans l'agenda. Les RDV en dehors de ces heures restent visibles
-          mais l'agenda est plus compact si on se concentre sur les heures d'ouverture.
+          Este horario determina qué horas se muestran en la agenda. Los turnos fuera de ese horario siguen visibles. Si elegís solo las horas de atención, la agenda ocupa menos espacio.
         </p>
         <div className="form-row cols-3">
           <div className="form-group">
-            <label>Heure d'ouverture</label>
+            <label>Hora de apertura</label>
             <input className="input" type="number" min="0" max="23"
               value={settings.cabinetOpenHour || '9'}
               onChange={(e) => set('cabinetOpenHour', e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Heure de fermeture</label>
+            <label>Hora de cierre</label>
             <input className="input" type="number" min="1" max="24"
               value={settings.cabinetCloseHour || '18'}
               onChange={(e) => set('cabinetCloseHour', e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Granularité (min)</label>
+            <label>Intervalo (min)</label>
             <select className="select" value={settings.cabinetSlotMinutes || '15'}
               onChange={(e) => set('cabinetSlotMinutes', e.target.value)}>
-              <option value="15">15 minutes</option>
-              <option value="20">20 minutes</option>
-              <option value="30">30 minutes</option>
+              <option value="15">15 minutos</option>
+              <option value="20">20 minutos</option>
+              <option value="30">30 minutos</option>
             </select>
           </div>
         </div>
       </div>
 
       <div className="card">
-        <h3 className="mt-2">🌐 Réservation en ligne</h3>
+        <h3 className="mt-2">🌐 Reserva de turnos online</h3>
         <p className="text-light" style={{ marginTop: 0 }}>
-          Paramètres appliqués à la page publique de prise de rendez-vous.
+          Configuración de la página pública de reserva de turnos.
         </p>
         {publicAccess && (
           <div className="form-group" style={{ background: '#f0f9ff', padding: 12, borderRadius: 8 }}>
             <label style={{ display: 'flex', gap: 8, alignItems: 'center', cursor: 'pointer' }}>
               <input type="checkbox" checked={settings.publicAccessEnabled === '1'}
                 onChange={(e) => set('publicAccessEnabled', e.target.checked ? '1' : '0')} />
-              Activer l'accès public pour la prise de rendez-vous depuis Internet
+              Activar la reserva pública de turnos por internet
             </label>
             <small className="text-light">
-              Ouvre sur ce PC un accès limité à la page de rendez-vous et aux liens des emails
-              (port {publicAccess.port}) — jamais aux dossiers ni à l'application. Votre informaticien
-              le publie ensuite sur Internet (guide RENDEZ-VOUS-EN-LIGNE.md). Enregistrez puis
-              redémarrez Colveto pour appliquer.{' '}
-              <strong>État actuel : {publicAccess.running ? 'actif' : 'inactif'}.</strong>
+              Abre el puerto {publicAccess.port} de este equipo para la página de turnos y los enlaces de los correos. Las historias clínicas y la aplicación permanecen privadas. Consultá RENDEZ-VOUS-EN-LIGNE.md para publicar el servicio en internet. Guardá y reiniciá Colveto.{' '}
+              <strong>État actual : {publicAccess.running ? 'actif' : 'inactif'}.</strong>
             </small>
           </div>
         )}
         <div className="form-group">
-          <label>Délai minimum avant un RDV (heures)</label>
+          <label>Anticipación mínima para reservar (horas)</label>
           <input className="input" type="number" min="0" max="720" step="0.5"
             value={settings.publicBookingMinAdvanceHours || '1'}
             onChange={(e) => set('publicBookingMinAdvanceHours', e.target.value)}
             style={{ maxWidth: 160 }} />
           <small className="text-light">
-            Les créneaux trop proches sont masqués sur le site de réservation. Par défaut : 1 heure.
-            Mettez 0 pour autoriser la réservation jusqu'à la dernière minute, 24 pour interdire les RDV le jour même, etc.
+            La página de reservas oculta los turnos que no cumplen la anticipación mínima. El valor inicial es 1 hora. Usá 0 para permitir reservas hasta último momento o 24 para exigir un día de anticipación.
           </small>
         </div>
       </div>
 
       <div className="card">
-        <h3 className="mt-2">🏷️ Types de rendez-vous</h3>
+        <h3 className="mt-2">🏷️ Tipos de turno</h3>
         <p className="text-light" style={{ marginTop: 0 }}>
-          Chaque type a une couleur et une durée par défaut. Quand vous choisissez un type
-          dans l'agenda, la durée se règle automatiquement. La colonne <strong>« En ligne »</strong> contrôle
-          les motifs proposés sur la page publique de prise de rendez-vous ; <strong>« Ordre »</strong> règle
-          leur ordre d'affichage (du plus petit au plus grand).
+          Cada tipo de turno tiene un color y una duración que se aplica automáticamente en la agenda. La columna <strong>«En línea»</strong> controla
+          los motivos que aparecen en la página pública de turnos. <strong>«Orden»</strong> determina en qué orden se muestran, de menor a mayor.
         </p>
         <p className="text-light" style={{ marginTop: 0 }}>
-          La colonne <strong>« Référés »</strong> liste les seuls motifs qu'un client coché
-          « référé par un vétérinaire » peut prendre — en agenda comme en réservation en ligne.
-          Elle évite qu'un patient adressé par son vétérinaire traitant vienne en médecine générale.
+          La columna <strong>« Derivados »</strong> indica los motivos que puede elegir un cliente marcado como «Derivado por un veterinario», tanto en la agenda como en la reserva online. Así se evita que un paciente derivado reserve una consulta general.
           {referredIds().length === 0 && (
-            <strong> Aucune case cochée : la restriction est désactivée.</strong>
+            <strong> Si no marcás ninguna casilla, la restricción queda desactivada.</strong>
           )}
         </p>
         <table className="table">
           <thead>
-            <tr><th>Couleur</th><th>Nom</th><th>Durée (min)</th><th>Ordre</th><th>En ligne</th><th>Référés</th><th></th></tr>
+            <tr><th>Color</th><th>Nombre</th><th>Duración (min)</th><th>Orden</th><th>En línea</th><th>Derivados</th><th></th></tr>
           </thead>
           <tbody>
             {apptTypes.map((t) => (
@@ -648,17 +633,17 @@ export default function Settings() {
                 <td className="text-center">
                   <input type="checkbox" checked={isBookable(t.id)}
                     onChange={() => toggleBookable(t.id)}
-                    title="Proposer ce motif sur la page de réservation en ligne"
+                    title="Proposer este motif sobre la page de Reserva de turnos online"
                     style={{ width: 18, height: 18, cursor: 'pointer' }} />
                 </td>
                 <td className="text-center">
                   <input type="checkbox" checked={isReferredAllowed(t.id)}
                     onChange={() => toggleReferredAllowed(t.id)}
-                    title="Autoriser ce motif pour les clients référés par un vétérinaire"
+                    title="Permitir este motivo a los clientes derivados por un veterinario"
                     style={{ width: 18, height: 18, cursor: 'pointer' }} />
                 </td>
                 <td className="text-right">
-                  <button className="btn btn-sm btn-danger" onClick={() => deleteApptType(t.id)}>Supprimer</button>
+                  <button className="btn btn-sm btn-danger" onClick={() => deleteApptType(t.id)}>Eliminar</button>
                 </td>
               </tr>
             ))}
@@ -669,7 +654,7 @@ export default function Settings() {
                   style={{ width: 40, height: 30, border: 'none', cursor: 'pointer' }} />
               </td>
               <td>
-                <input className="input" placeholder="Nom (ex : Téléconsultation)" value={newType.name}
+                <input className="input" placeholder="Nombre (ex : Téléconsultation)" value={newType.name}
                   onChange={(e) => setNewType({ ...newType, name: e.target.value })} />
               </td>
               <td>
@@ -680,107 +665,107 @@ export default function Settings() {
               <td></td>
               <td></td>
               <td></td>
-              <td><button className="btn btn-sm btn-primary" onClick={addApptType}>+ Ajouter</button></td>
+              <td><button className="btn btn-sm btn-primary" onClick={addApptType}>+ Agregar</button></td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <div className="card">
-        <h3 className="mt-2">Cabinet</h3>
+        <h3 className="mt-2">Clínica</h3>
         <div className="form-row">
           <div className="form-group">
-            <label>Nom du cabinet</label>
+            <label>Nombre de la clínica</label>
             <input className="input" value={settings.clinicName || ''}
               onChange={(e) => set('clinicName', e.target.value)} />
           </div>
           <div className="form-group">
-            <label>N° d'entreprise (RCS / SIRET)</label>
+            <label>N.º de empresa (RCS / SIRET)</label>
             <input className="input" value={settings.clinicSiret || ''}
               onChange={(e) => set('clinicSiret', e.target.value)} />
           </div>
         </div>
         <div className="form-row cols-1">
           <div className="form-group">
-            <label>Adresse</label>
+            <label>Dirección</label>
             <input className="input" value={settings.clinicAddress || ''}
               onChange={(e) => set('clinicAddress', e.target.value)} />
           </div>
         </div>
         <div className="form-row cols-3">
           <div className="form-group">
-            <label>Code postal</label>
+            <label>Código postal</label>
             <input className="input" value={settings.clinicPostalCode || ''}
               onChange={(e) => set('clinicPostalCode', e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Ville</label>
+            <label>Ciudad</label>
             <input className="input" value={settings.clinicCity || ''}
               onChange={(e) => set('clinicCity', e.target.value)} />
           </div>
           <div className="form-group">
-            <label>N° TVA</label>
+            <label>N.º de IVA</label>
             <input className="input" value={settings.clinicVatNumber || ''}
               onChange={(e) => set('clinicVatNumber', e.target.value)} />
           </div>
         </div>
         <div className="form-row cols-3">
           <div className="form-group">
-            <label>Téléphone</label>
+            <label>Teléfono</label>
             <input className="input" value={settings.clinicPhone || ''}
               onChange={(e) => set('clinicPhone', e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Email</label>
+            <label>Correo electrónico</label>
             <input className="input" type="email" value={settings.clinicEmail || ''}
               onChange={(e) => set('clinicEmail', e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Site web</label>
+            <label>Sitio web</label>
             <input className="input" value={settings.clinicWebsite || ''}
               onChange={(e) => set('clinicWebsite', e.target.value)}
               placeholder="https://www.moncabinet.lu" />
           </div>
         </div>
         <div className="form-group">
-          <label>Signature des emails</label>
+          <label>Firma de los correos</label>
           <textarea className="input" rows={4} value={settings.emailSignature || ''}
             onChange={(e) => set('emailSignature', e.target.value)}
-            placeholder={'Laisser vide pour : nom du cabinet, site web, téléphone'} />
+            placeholder={'Laisser vacío para : Nombre de la clínica, site web, téléphone'} />
         </div>
       </div>
 
       <div className="card">
-        <h3 className="mt-2">Facturation</h3>
+        <h3 className="mt-2">Facturación</h3>
         <div className="form-row">
           <div className="form-group">
-            <label>Préfixe N° facture</label>
+            <label>Prefijo de factura</label>
             <input className="input" value={settings.invoicePrefix || ''}
               onChange={(e) => set('invoicePrefix', e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Compteur (prochain numéro)</label>
+            <label>Próximo número</label>
             <input className="input" type="number" value={settings.invoiceCounter || '1'}
               onChange={(e) => set('invoiceCounter', e.target.value)} />
           </div>
         </div>
         <div className="form-group">
-          <label>Copie comptable des factures payées (email)</label>
+          <label>Correo para la copia contable de facturas pagadas</label>
           <input className="input" type="email" value={settings.invoiceCopyEmail || ''}
             onChange={(e) => set('invoiceCopyEmail', e.target.value)}
-            placeholder="ex : adresse de dépôt de votre fiduciaire — laisser vide pour désactiver" />
-          <small className="text-light">Chaque facture qui passe en « payée » y est envoyée en PDF.</small>
+            placeholder="Correo del estudio contable. Dejá el campo vacío para desactivar." />
+          <small className="text-light">Cuando marcás una factura como pagada, se envía una copia en PDF a esa dirección.</small>
         </div>
       </div>
 
       <UpdatesCard settings={settings} set={set} />
 
       <div className="card">
-        <h3 className="mt-2" style={{ marginTop: 0 }}>📜 Conditions d'utilisation</h3>
+        <h3 className="mt-2" style={{ marginTop: 0 }}>📜 Condiciones de uso</h3>
         <p className="text-light" style={{ marginTop: 0 }}>
           {settings.termsAcceptedAt
-            ? <>Acceptées le {new Date(settings.termsAcceptedAt).toLocaleDateString('fr-FR')}{settings.termsAcceptedBy ? ` par ${settings.termsAcceptedBy}` : ''}.</>
-            : 'Pas encore acceptées.'}
+            ? <>Aceptadas el {new Date(settings.termsAcceptedAt).toLocaleDateString('es-AR')}{settings.termsAcceptedBy ? ` por ${settings.termsAcceptedBy}` : ''}.</>
+            : 'Pendientes de aceptación.'}
         </p>
         <TermsText />
       </div>
@@ -788,38 +773,36 @@ export default function Settings() {
       <DataExportCard showToast={showToast} />
 
       <div className="card">
-        <h3 className="mt-2">📥 Importer des données</h3>
+        <h3 className="mt-2">📥 Importar datos</h3>
         <p className="text-light" style={{ marginTop: 0 }}>
-          Reprenez les clients et les animaux de votre ancien logiciel à partir d'un export Excel
-          ou CSV. Aperçu avant import, doublons évités, annulation possible.
+          Importá clientes y animales desde Excel o CSV. Podés ver una vista previa, evitar duplicados y deshacer la importación.
         </p>
-        <a className="btn btn-primary" href="#/import">Ouvrir l'assistant d'import</a>
+        <a className="btn btn-primary" href="#/import">Abrir el assistant de importación</a>
       </div>
 
       <div className="card">
         <h3 className="mt-2">🇧🇪 VAMREG — antibiotiques (Belgique)</h3>
         <p className="text-light" style={{ marginTop: 0 }}>
-          Pour les cabinets belges titulaires d'un dépôt vétérinaire : déclaration automatique au registre
-          VAMREG de l'AFMPS des antibiotiques reçus et délivrés. Inactif tant que vous ne l'activez pas.
+          Las clínicas belgas con depósito veterinario pueden declarar automáticamente los antibióticos recibidos y dispensados en VAMREG. Esta opción está desactivada de forma predeterminada.
         </p>
-        <a className="btn btn-primary" href="#/vamreg">Configurer VAMREG</a>
+        <a className="btn btn-primary" href="#/vamreg">Configurar VAMREG</a>
       </div>
 
       <div className="card">
-        <h3 className="mt-2">Comptabilité Sage</h3>
+        <h3 className="mt-2">Contabilidad Sage</h3>
         <div className="form-row cols-3">
           <div className="form-group">
-            <label>Code journal</label>
+            <label>Código de diario</label>
             <input className="input" value={settings.sageJournalCode || ''}
               onChange={(e) => set('sageJournalCode', e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Compte TVA collectée</label>
+            <label>Cuenta de IVA cobrado</label>
             <input className="input" value={settings.sageVatAccount || ''}
               onChange={(e) => set('sageVatAccount', e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Compte clients</label>
+            <label>Cuenta de clientes</label>
             <input className="input" value={settings.sageClientAccount || ''}
               onChange={(e) => set('sageClientAccount', e.target.value)} />
           </div>
@@ -827,53 +810,51 @@ export default function Settings() {
       </div>
 
       <div className="flex-row mb-4" style={{ justifyContent: 'flex-end' }}>
-        {saved && <span style={{ color: 'var(--success)' }}>✓ Enregistré</span>}
-        <button className="btn btn-primary" onClick={save}>Enregistrer les paramètres</button>
+        {saved && <span style={{ color: 'var(--success)' }}>✓ Guardado</span>}
+        <button className="btn btn-primary" onClick={save}>Guardar configuración</button>
       </div>
 
       <div className="card" style={{ background: '#fefce8' }}>
-        <h3 className="mt-2" style={{ marginTop: 0 }}>💾 Sauvegarde de la base de données</h3>
+        <h3 className="mt-2" style={{ marginTop: 0 }}>💾 Copia de seguridad de la base de datos</h3>
         <p className="text-light" style={{ marginTop: 0 }}>
-          Sauvegarde automatique de tous vos dossiers patients, propriétaires, RDV et factures.
-          Configurez une ou plusieurs destinations (clé USB, dossier iCloud Drive, OneDrive…).
+          Copias automáticas de pacientes, propietarios, turnos y facturas. Elegí uno o varios destinos (memoria USB, iCloud Drive, OneDrive…).
         </p>
 
         <div className="form-row">
           <div className="form-group">
-            <label>Activer la sauvegarde automatique</label>
+            <label>Activar copias automáticas</label>
             <select className="select" value={backupConfig.enabled ? '1' : '0'}
               onChange={(e) => setBackupConfig({ ...backupConfig, enabled: e.target.value === '1' })}>
-              <option value="1">Oui</option>
-              <option value="0">Non</option>
+              <option value="1">Sí</option>
+              <option value="0">No</option>
             </select>
           </div>
           <div className="form-group">
-            <label>Heure de sauvegarde quotidienne</label>
+            <label>Hora de la copia diaria</label>
             <input className="input" type="time" value={backupConfig.time}
               onChange={(e) => setBackupConfig({ ...backupConfig, time: e.target.value })} />
           </div>
         </div>
 
         <div className="form-group mt-2">
-          <label>Destinations de sauvegarde</label>
+          <label>Destinos de las copias de seguridad</label>
           <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
             <input className="input" value={newDestination}
               onChange={(e) => setNewDestination(e.target.value)}
-              placeholder="Ex : E:\Sauvegarde   ou   C:\Users\VotreNom\iCloudDrive\Cabinet"
+              placeholder="Ex : E:\Sauvegarde   ou   C:\Users\VotreNom\iCloudDrive\Clínica"
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addDestination(); } }} />
-            <button className="btn btn-primary" onClick={addDestination} type="button">+ Ajouter</button>
+            <button className="btn btn-primary" onClick={addDestination} type="button">+ Agregar</button>
           </div>
           <small className="text-light">
-            Astuce : pour la clé USB, branchez-la et regardez sa lettre dans l'Explorateur (ex : <code>E:</code>).
-            Pour iCloud Drive, le chemin est habituellement <code>C:\Users\VotreNom\iCloudDrive</code>.
+            Para usar una memoria USB, conectala y buscá la letra de la unidad en el Explorador de archivos (por ejemplo, <code>E:</code>). Para iCloud Drive, el Ruta es habituellement <code>C:\Users\VotreNom\iCloudDrive</code>.
           </small>
 
           {backupConfig.destinations.length === 0 ? (
-            <div className="empty-state" style={{ padding: 16 }}>Aucune destination configurée.</div>
+            <div className="empty-state" style={{ padding: 16 }}>No hay ningún destino configurado.</div>
           ) : (
             <table className="table" style={{ background: 'white', marginTop: 8 }}>
               <thead>
-                <tr><th>Chemin</th><th></th></tr>
+                <tr><th>Ruta</th><th></th></tr>
               </thead>
               <tbody>
                 {backupConfig.destinations.map((d) => (
@@ -881,7 +862,7 @@ export default function Settings() {
                     <td><code>{d}</code></td>
                     <td className="text-right">
                       <button className="btn btn-sm btn-danger" type="button"
-                        onClick={() => removeDestination(d)}>Retirer</button>
+                        onClick={() => removeDestination(d)}>Quitar</button>
                     </td>
                   </tr>
                 ))}
@@ -892,42 +873,42 @@ export default function Settings() {
 
         <div className="flex-row mt-4" style={{ justifyContent: 'space-between' }}>
           <div className="text-light" style={{ fontSize: 13 }}>
-            <strong>Dernière sauvegarde : </strong>
+            <strong>Última copia de seguridad : </strong>
             {backupStatus?.lastBackupAt ? (
               <>
                 {fmtRelativeTime(backupStatus.lastBackupAt)}
                 {backupStatus.lastBackupResult?.ok === false && (
-                  <span style={{ color: 'var(--danger)' }}> ⚠ Échec</span>
+                  <span style={{ color: 'var(--danger)' }}> ⚠ Error</span>
                 )}
               </>
-            ) : 'Jamais'}
+            ) : 'Nunca'}
           </div>
           <div className="flex-row">
             <button className="btn" onClick={runBackupNow} disabled={backupBusy}>
-              {backupBusy ? 'En cours…' : '💾 Sauvegarder maintenant'}
+              {backupBusy ? 'En cours…' : '💾 Sauvegarder ahora'}
             </button>
             <button className="btn btn-primary" onClick={saveBackupConfig} disabled={backupBusy}>
-              Enregistrer la config
+              Guardar la config
             </button>
           </div>
         </div>
 
         {backupList.length > 0 && (
           <div className="mt-4">
-            <strong style={{ fontSize: 13 }}>Historique des sauvegardes ({backupList.length})</strong>
+            <strong style={{ fontSize: 13 }}>Historial de los copias de seguridad ({backupList.length})</strong>
             <table className="table" style={{ background: 'white', marginTop: 8, fontSize: 13 }}>
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Destination</th>
-                  <th>Taille</th>
-                  <th>Fichier</th>
+                  <th>Fecha</th>
+                  <th>Destino</th>
+                  <th>Tamaño</th>
+                  <th>Archivo</th>
                 </tr>
               </thead>
               <tbody>
                 {backupList.slice(0, 10).map((b) => (
                   <tr key={b.path}>
-                    <td>{new Date(b.createdAt).toLocaleString('fr-FR')}</td>
+                    <td>{new Date(b.createdAt).toLocaleString('es-AR')}</td>
                     <td><code style={{ fontSize: 11 }}>{b.destination}</code></td>
                     <td>{fmtSize(b.size)}</td>
                     <td style={{ fontSize: 11 }}><code>{b.filename}</code></td>
@@ -936,11 +917,10 @@ export default function Settings() {
               </tbody>
             </table>
             {backupList.length > 10 && (
-              <small className="text-light">… et {backupList.length - 10} sauvegarde(s) plus ancienne(s).</small>
+              <small className="text-light">… y {backupList.length - 10} copia(s) de seguridad anteriores.</small>
             )}
             <small className="text-light" style={{ display: 'block', marginTop: 8 }}>
-              Politique de rétention : 30 dernières sauvegardes quotidiennes + 1 par mois pendant 5 ans.
-              Les fichiers plus anciens sont supprimés automatiquement.
+              Se conservan las últimas 30 copias diarias y una por mes durante 5 años. Las anteriores se eliminan automáticamente.
             </small>
           </div>
         )}
@@ -948,26 +928,26 @@ export default function Settings() {
         <div className="mt-4" style={{
           padding: 12, background: '#eff6ff', borderRadius: 6, fontSize: 12,
         }}>
-          <strong>Comment restaurer une sauvegarde ?</strong>
+          <strong>¿Cómo restauro una copia de seguridad?</strong>
           <ol style={{ marginBottom: 0 }}>
-            <li>Fermez l'application complètement</li>
-            <li>Récupérez le fichier <code>.db</code> de la sauvegarde voulue (sur la clé USB ou dans iCloud)</li>
-            <li>Ouvrez le dossier de données de Colveto :
-              <br />Windows : touches Windows + R, puis <code>%APPDATA%\Colveto</code>
-              <br />Mac : Finder → Aller → Aller au dossier, puis <code>~/Library/Application Support/Colveto</code>
-              <br />Serveur (VPS) : <code>/var/lib/vet-clinic</code></li>
-            <li>Renommez le fichier <code>vet-clinic.db</code> existant en <code>vet-clinic.db.old</code></li>
-            <li>Copiez le fichier de sauvegarde dans ce dossier et renommez-le en <code>vet-clinic.db</code></li>
-            <li>Relancez l'application</li>
+            <li>Cerrá la aplicación por completo</li>
+            <li>Recupera el archivo <code>.db</code> de la Copia de seguridad voulue (sobre la clave USB o en iCloud)</li>
+            <li>Abrí la carpeta de datos de Colveto ES.
+              <br />En Windows, presioná Windows + R y escribí <code>%APPDATA%\Colveto ES</code>
+              <br />En Mac, abrí Finder → Ir → Ir a la carpeta y escribí <code>~/Library/Application Support/Colveto ES</code>
+              <br />Servidor (VPS) : <code>/var/lib/vet-clinic</code></li>
+            <li>Cambiá el nombre del archivo <code>vet-clinic.db</code> existente a <code>vet-clinic.db.old</code></li>
+            <li>Copiá el archivo de la copia de seguridad en esta carpeta y cambiale el nombre a <code>vet-clinic.db</code></li>
+            <li>Volvé a abrir la aplicación</li>
           </ol>
         </div>
       </div>
 
       <div className="card">
-        <h3 className="mt-2">Catalogue de services</h3>
+        <h3 className="mt-2">Catalogo de servicios</h3>
         <table className="table">
           <thead>
-            <tr><th>Code</th><th>Nom</th><th>Prix HT</th><th>TVA</th><th>Compte</th><th></th></tr>
+            <tr><th>Código</th><th>Nombre</th><th>Precio sin IVA</th><th>IVA</th><th>Cuenta</th><th></th></tr>
           </thead>
           <tbody>
             {services.map((s) => (
@@ -978,14 +958,14 @@ export default function Settings() {
                 <td>{s.vatRate} %</td>
                 <td>{s.accountCode}</td>
                 <td className="text-right">
-                  <button className="btn btn-sm btn-danger" onClick={() => deleteService(s.id)}>Supprimer</button>
+                  <button className="btn btn-sm btn-danger" onClick={() => deleteService(s.id)}>Eliminar</button>
                 </td>
               </tr>
             ))}
             <tr style={{ background: '#f9fafb' }}>
               <td><input className="input" placeholder="Code" value={newService.code}
                 onChange={(e) => setNewService({ ...newService, code: e.target.value })} /></td>
-              <td><input className="input" placeholder="Nom du service *" value={newService.name}
+              <td><input className="input" placeholder="Nombre del service *" value={newService.name}
                 onChange={(e) => setNewService({ ...newService, name: e.target.value })} /></td>
               <td><input className="input" type="number" step="0.01" placeholder="0.00" value={newService.priceHT}
                 onChange={(e) => setNewService({ ...newService, priceHT: e.target.value })} /></td>
@@ -993,7 +973,7 @@ export default function Settings() {
                 onChange={(e) => setNewService({ ...newService, vatRate: e.target.value })} /></td>
               <td><input className="input" value={newService.accountCode}
                 onChange={(e) => setNewService({ ...newService, accountCode: e.target.value })} /></td>
-              <td><button className="btn btn-sm btn-primary" onClick={addService}>+ Ajouter</button></td>
+              <td><button className="btn btn-sm btn-primary" onClick={addService}>+ Agregar</button></td>
             </tr>
           </tbody>
         </table>
@@ -1016,7 +996,7 @@ function DataExportCard({ showToast }) {
       setTable(Object.keys(d.tables)[0] || '');
       return d;
     } catch (e) {
-      showToast('Export impossible : ' + e.message, 'error');
+      showToast('Exportación no se puede : ' + e.message, 'error');
       return null;
     } finally {
       setLoading(false);
@@ -1034,22 +1014,20 @@ function DataExportCard({ showToast }) {
 
   return (
     <div className="card">
-      <h3 className="mt-2">📤 Exporter mes données</h3>
+      <h3 className="mt-2">📤 Exportar los datos</h3>
       <p className="text-light" style={{ marginTop: 0 }}>
-        Toutes les données du cabinet (clients, animaux, dossiers, rendez-vous, factures, stock…),
-        lisibles sans Colveto. Les mots de passe et secrets ne sont pas exportés.
-        Les pièces jointes (radios, photos) restent dans le dossier de données du serveur.
+        Exportá los datos de la clínica (clientes, animales, historias clínicas, turnos, facturas e inventario) en un formato que podés leer sin Colveto. Se excluyen las contraseñas y claves secretas. Las radiografías, fotos y otros adjuntos permanecen en la carpeta de datos del servidor.
       </p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
         <button className="btn btn-primary" onClick={downloadJSON} disabled={loading}>
-          {loading ? 'Préparation…' : 'Tout télécharger (JSON)'}
+          {loading ? 'Preparación…' : 'Todo descargar (JSON)'}
         </button>
         <button className="btn" onClick={downloadClientsAnimals} disabled={loading}
-          title="Un seul fichier, une ligne par animal — se réimporte tel quel dans un autre Colveto">
-          Clients et animaux (CSV)
+          title="Un archivo con una fila por animal. Podés volver a importarlo en otra instalación de Colveto.">
+          Clientes y animales (CSV)
         </button>
         {!data ? (
-          <button className="btn btn-secondary" onClick={load} disabled={loading}>Exporter une table en CSV…</button>
+          <button className="btn btn-secondary" onClick={load} disabled={loading}>Exportar una table en CSV…</button>
         ) : (
           <>
             <select className="input" style={{ width: 'auto' }} value={table} onChange={(e) => setTable(e.target.value)}>
@@ -1058,7 +1036,7 @@ function DataExportCard({ showToast }) {
               ))}
             </select>
             <button className="btn btn-secondary" onClick={() => window.api.dataExport.downloadCSV(data, table)} disabled={!table}>
-              Télécharger en CSV
+              Descargar en CSV
             </button>
           </>
         )}
@@ -1077,31 +1055,31 @@ function UpdatesCard({ settings, set }) {
     try { setSt(await window.electronApi.checkForUpdates()); } finally { setBusy(false); }
   };
   const label = {
-    idle: '', checking: 'Recherche en cours…', 'up-to-date': 'Vous avez la dernière version.',
-    available: `Version ${st.latest} disponible.`, downloading: `Téléchargement de la version ${st.latest}…`,
-    ready: `Version ${st.latest} prête à installer (voir le bandeau en haut).`,
-    unconfigured: 'Mises à jour non configurées dans cette version.', error: `Erreur : ${st.error}`,
+    idle: '', checking: 'Buscando…', 'up-to-date': 'Tenés la última versión.',
+    available: `Versión ${st.latest} disponible.`, downloading: `Téléchargement de la versión ${st.latest}…`,
+    ready: `Versión ${st.latest} lista para instalar (ver el aviso superior).`,
+    unconfigured: 'Las actualizaciones no están configuradas en esta versión.', error: `Error : ${st.error}`,
   }[st.status] || '';
   return (
     <div className="card">
-      <h3 className="mt-2" style={{ marginTop: 0 }}>🔄 Mises à jour</h3>
+      <h3 className="mt-2" style={{ marginTop: 0 }}>🔄 Actualizaciones</h3>
       <p className="text-light" style={{ marginTop: 0 }}>
-        Version installée : <strong>{st.current}</strong>. {label}
+        Versión instalada : <strong>{st.current}</strong>. {label}
       </p>
       <label style={{ display: 'flex', gap: 8, alignItems: 'center', marginBottom: 10 }}>
         <input type="checkbox" checked={settings.updateCheckEnabled !== '0'}
           onChange={(e) => set('updateCheckEnabled', e.target.checked ? '1' : '0')} />
-        Rechercher automatiquement les nouvelles versions (au démarrage puis toutes les 6 heures)
+        Buscar actualizaciones al iniciar la aplicación y cada 6 horas
       </label>
       <small className="text-light" style={{ display: 'block', marginBottom: 10 }}>
-        Colveto consulte la liste des versions publiées sur GitHub ; aucune donnée du cabinet n'est envoyée.
+        Colveto consulta las versiones publicadas en GitHub sin enviar datos de la clínica.
         {st.platform === 'win32'
-          ? ' Sur Windows, la nouvelle version se télécharge seule et s’installe quand vous cliquez sur « Redémarrer et installer ».'
-          : ' Sur Mac, un lien permet de télécharger la nouvelle version, à glisser dans le dossier Applications.'}
-        {' '}Une copie de la base est faite avant chaque installation.
+          ? ' En Windows, la nueva versión se descarga automáticamente y se instala cuando hacés clic en « Reiniciar e instalar ».'
+          : ' En Mac, descargá la nueva versión desde el enlace y arrastrala a la carpeta Aplicaciones.'}
+        {' '}Antes de cada instalación se guarda una copia de la base de datos.
       </small>
       <button className="btn" onClick={check} disabled={busy || !st.configured}>
-        {busy ? 'Recherche…' : 'Rechercher maintenant'}
+        {busy ? 'Recherche…' : 'Buscar ahora'}
       </button>
     </div>
   );

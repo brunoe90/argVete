@@ -47,7 +47,7 @@ function AppRoutes() {
   const location = useLocation();
 
   if (loading) {
-    return <div style={{ padding: 40, textAlign: 'center' }}>Chargement…</div>;
+    return <div style={{ padding: 40, textAlign: 'center' }}>Cargando…</div>;
   }
   if (serverError) return <ServerError />;
   if (needsSetup) return <FirstRun />;
@@ -72,7 +72,7 @@ function SetupGate({ user, children }) {
       })
       .catch(() => setNeeded(false));
   }, [user.id, user.role]);
-  if (needed === null) return <div style={{ padding: 40, textAlign: 'center' }}>Chargement…</div>;
+  if (needed === null) return <div style={{ padding: 40, textAlign: 'center' }}>Cargando…</div>;
   if (termsNeeded) return <TermsGate onDone={() => setTermsNeeded(false)} />;
   if (needed) return <SetupWizard onDone={() => setNeeded(false)} />;
   return children;
@@ -90,16 +90,16 @@ function TermsGate({ onDone }) {
   return (
     <div className="auth-page">
       <div className="auth-card" style={{ maxWidth: 560 }}>
-        <h1>Conditions d'utilisation</h1>
+        <h1>Condiciones de uso</h1>
         <p className="text-light text-center mb-4">
-          À lire et accepter une fois par l'administrateur du cabinet.
+          El administrador de la clínica debe leer y aceptar estas condiciones una sola vez.
         </p>
         <TermsText />
         <TermsCheckbox checked={accepted} onChange={setAccepted} />
         {error && <div className="auth-error">{error}</div>}
         <button className="btn btn-primary" onClick={accept} disabled={!accepted || busy}
           style={{ width: '100%', marginTop: 16, justifyContent: 'center' }}>
-          {busy ? 'Enregistrement…' : 'Accepter et continuer'}
+          {busy ? 'Guardando…' : 'Aceptar y continuar'}
         </button>
       </div>
     </div>

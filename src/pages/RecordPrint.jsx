@@ -1,3 +1,5 @@
+import { speciesLabel } from '../lib/species.js';
+import { recordTypeLabel } from '../lib/recordTypes.js';
 import React, { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 
@@ -5,13 +7,13 @@ function fmtDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
   if (isNaN(d)) return iso;
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 function ageString(birthDate) {
   if (!birthDate) return '—';
   const years = (Date.now() - new Date(birthDate)) / (1000 * 60 * 60 * 24 * 365.25);
-  return years >= 1 ? `${Math.floor(years)} an(s)` : `${Math.floor(years * 12)} mois`;
+  return years >= 1 ? `${Math.floor(years)} año(s)` : `${Math.floor(years * 12)} meses`;
 }
 
 // Print-only view of a single medical record. The layout/styling mirrors the
@@ -40,11 +42,11 @@ export default function RecordPrint() {
     })();
   }, [id]);
 
-  if (error) return <div style={{ padding: 40 }}>Erreur : {error}</div>;
-  if (!data) return <div style={{ padding: 40 }}>Chargement…</div>;
+  if (error) return <div style={{ padding: 40 }}>Error : {error}</div>;
+  if (!data) return <div style={{ padding: 40 }}>Cargando…</div>;
 
   const { record, patient, owner, settings } = data;
-  const sex = patient?.sex === 'M' ? 'Mâle' : patient?.sex === 'F' ? 'Femelle' : '—';
+  const sex = patient?.sex === 'M' ? 'macho' : patient?.sex === 'F' ? 'Hembra' : '—';
 
   return (
     <div className="invoice-page">
@@ -54,7 +56,7 @@ export default function RecordPrint() {
           <div className="inv-cabinet">
             <img className="inv-logo" src="logo-invoice.png" alt="" onError={(e) => { e.target.style.display = 'none'; }} />
             <div>
-              <div className="inv-cabinet-name">{settings?.clinicName || 'Cabinet vétérinaire'}</div>
+              <div className="inv-cabinet-name">{settings?.clinicName || 'Clínica veterinaria'}</div>
               <div className="inv-cabinet-info">
                 {settings?.clinicAddress && <div>{settings.clinicAddress}</div>}
                 {(settings?.clinicPostalCode || settings?.clinicCity) && (
@@ -62,43 +64,43 @@ export default function RecordPrint() {
                 )}
                 {settings?.clinicPhone && <div>📞 {settings.clinicPhone}</div>}
                 {settings?.clinicEmail && <div>✉ {settings.clinicEmail}</div>}
-                {settings?.clinicVatNumber && <div className="inv-cabinet-tva">TVA : {settings.clinicVatNumber}</div>}
+                {settings?.clinicVatNumber && <div className="inv-cabinet-tva">IVA: {settings.clinicVatNumber}</div>}
               </div>
             </div>
           </div>
           <div className="inv-meta">
-            <div className="inv-title">Compte-rendu</div>
-            <div className="inv-number">Du <strong>{fmtDate(record?.date)}</strong></div>
-            <div className="inv-meta-row"><strong>{record?.type}</strong></div>
+            <div className="inv-title">Informe</div>
+            <div className="inv-number">Desde <strong>{fmtDate(record?.date)}</strong></div>
+            <div className="inv-meta-row"><strong>{recordTypeLabel(record?.type)}</strong></div>
           </div>
         </header>
 
         <div className="inv-body">
           {/* Patient block */}
           <section className="inv-client">
-            <div className="inv-client-label">Patient</div>
+            <div className="inv-client-label">Paciente</div>
             <div className="inv-client-name">{patient?.name || '—'}</div>
             <div className="inv-client-info">
               <div>
-                {patient?.species || '—'}
+                {speciesLabel(patient?.species) || '—'}
                 {patient?.breed ? ` · ${patient.breed}` : ''}
                 {' · '}{sex}
-                {patient?.birthDate ? ` · ${ageString(patient.birthDate)} (né(e) le ${fmtDate(patient.birthDate)})` : ''}
+                {patient?.birthDate ? ` · ${ageString(patient.birthDate)} (nacimiento: ${fmtDate(patient.birthDate)})` : ''}
               </div>
               <div>
-                {patient?.weight ? `Poids : ${patient.weight} kg · ` : ''}
-                {patient?.color ? `Couleur : ${patient.color} · ` : ''}
-                Stérilisé(e) : {patient?.sterilized ? 'Oui' : 'Non'}
+                {patient?.weight ? `Peso : ${patient.weight} kg · ` : ''}
+                {patient?.color ? `Color : ${patient.color} · ` : ''}
+                Esterilizado(e) : {patient?.sterilized ? 'Sí' : 'No'}
               </div>
-              {patient?.microchipId && <div>N° puce : {patient.microchipId}</div>}
-              {patient?.allergies && <div>Allergies : <strong>{patient.allergies}</strong></div>}
+              {patient?.microchipId && <div>N.º de microchip: {patient.microchipId}</div>}
+              {patient?.allergies && <div>Alergias : <strong>{patient.allergies}</strong></div>}
             </div>
           </section>
 
           {/* Owner block (green tint) */}
           {owner && (
             <section className="inv-client inv-client-owner">
-              <div className="inv-client-label">Propriétaire</div>
+              <div className="inv-client-label">Propietario</div>
               <div className="inv-client-name">{owner.firstName} {owner.lastName}</div>
               <div className="inv-client-info">
                 {(owner.address || owner.postalCode || owner.city) && (
@@ -118,23 +120,23 @@ export default function RecordPrint() {
           {/* Record section */}
           <section className="inv-section inv-section-act">
             <h3 className="inv-section-title">
-              {record?.title || record?.type || 'Consultation'}
+              {record?.title || recordTypeLabel(record?.type) || 'Consulta'}
             </h3>
             <div className="rec-body">
               <div className="rec-meta">
-                {record?.veterinarian && <div><strong>Vétérinaire :</strong> {record.veterinarian}</div>}
-                {record?.weight && <div><strong>Poids :</strong> {record.weight} kg</div>}
-                {record?.temperature && <div><strong>Température :</strong> {record.temperature}°C</div>}
+                {record?.veterinarian && <div><strong>Veterinario :</strong> {record.veterinarian}</div>}
+                {record?.weight && <div><strong>Peso :</strong> {record.weight} kg</div>}
+                {record?.temperature && <div><strong>Temperatura :</strong> {record.temperature}°C</div>}
               </div>
               {record?.description && (
                 <div className="rec-block">
-                  <div className="rec-block-label">Description / examen clinique</div>
+                  <div className="rec-block-label">Descripción / examen clínico</div>
                   <div className="rec-block-content">{record.description}</div>
                 </div>
               )}
               {record?.treatment && (
                 <div className="rec-block">
-                  <div className="rec-block-label">Traitement / prescription</div>
+                  <div className="rec-block-label">Tratamiento / receta</div>
                   <div className="rec-block-content">{record.treatment}</div>
                 </div>
               )}
@@ -143,7 +145,7 @@ export default function RecordPrint() {
         </div>
 
         <footer className="inv-footer">
-          <div className="inv-footer-thanks">Document confidentiel — {patient?.name || ''}</div>
+          <div className="inv-footer-thanks">Documento confidencial — {patient?.name || ''}</div>
           {settings?.clinicLegalMentions && <div>{settings.clinicLegalMentions}</div>}
         </footer>
       </div>

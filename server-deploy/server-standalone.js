@@ -34,7 +34,7 @@ const httpServer = app.listen(port, host, () => {
   console.log(`[server] Ready.`);
 });
 
-// Accès public seul (optionnel) : PUBLIC_PORT=3738 → n'expose que la prise de
+// Accès public seul (opcional) : PUBLIC_PORT=3738 → n'expose que la prise de
 // rendez-vous, l'adressage et les liens des emails. À utiliser pour publier la
 // prise de RDV sur Internet depuis l'ordinateur central (tunnel, reverse proxy).
 let publicServer = null;
@@ -58,7 +58,7 @@ startBackupScheduler({
 // Désactivé en mode démo : inutile puisque tout envoi d'email est verrouillé
 // (email.js), et ça évite une erreur toutes les 5 minutes dans le journal.
 if (process.env.DEMO_MODE === '1') {
-  console.log('[server] MODE DÉMO — envoi d\'emails verrouillé, rappels désactivés');
+  console.log('[server] Modo de demostración. El envío de correos y los recordatorios están desactivados.');
 } else {
   const secretPath = path.join(dataDir, 'jwt-secret.txt');
   const secret = fs.readFileSync(secretPath, 'utf-8').trim();

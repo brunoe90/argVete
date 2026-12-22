@@ -57,7 +57,7 @@ async function fetchLatestRelease() {
   // GitHub exige un User-Agent ; lecture anonyme (60 requêtes/heure, on en fait 4 par jour).
   const res = await fetch(`${apiBase()}/repos/${r}/releases/latest`, { headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Colveto-updater' } });
   if (res.status === 404) return null; // aucune release publiée
-  if (!res.ok) throw new Error(`Serveur des mises à jour : HTTP ${res.status}`);
+  if (!res.ok) throw new Error(`Servidor de actualizaciones : HTTP ${res.status}`);
   return res.json();
 }
 
@@ -98,7 +98,7 @@ async function downloadWindows(rel) {
   autoUpdater.removeAllListeners();
   autoUpdater.on('download-progress', (p) => setState({ status: 'downloading', progress: Math.round(p.percent) }));
   autoUpdater.on('update-downloaded', () => setState({ status: 'ready', progress: 100 }));
-  autoUpdater.on('error', (e) => setState({ status: 'available', error: `Téléchargement impossible : ${e.message}` }));
+  autoUpdater.on('error', (e) => setState({ status: 'available', error: `No se pudo descargar : ${e.message}` }));
   setState({ status: 'downloading', progress: 0 });
   await autoUpdater.checkForUpdates();
 }

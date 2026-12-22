@@ -45,7 +45,7 @@ function diskPath(userDataPath, subdir, ownerId, storedFilename) {
 }
 
 function streamFile(res, absPath, { originalName, mimeType }) {
-  if (!fs.existsSync(absPath)) return res.status(404).json({ error: 'Fichier introuvable.' });
+  if (!fs.existsSync(absPath)) return res.status(404).json({ error: 'No se encontró el archivo.' });
   res.setHeader('Content-Type', mimeType || 'application/octet-stream');
   res.setHeader('Content-Disposition', `inline; filename="${sanitizeFilename(originalName)}"`);
   fs.createReadStream(absPath).pipe(res);
@@ -56,7 +56,7 @@ function streamFile(res, absPath, { originalName, mimeType }) {
 function uploadMiddleware(fields, {
   mimeWhitelist = FILE_MIME_WHITELIST,
   maxFileSize = 25 * 1024 * 1024,
-  rejectMessage = 'Type de fichier non autorisé (PDF, JPEG, PNG ou WEBP uniquement).',
+  rejectMessage = 'Formato de archivo no permitido. Se admiten PDF, JPEG, PNG y WEBP.',
 } = {}) {
   const upload = multer({
     storage: multer.memoryStorage(),
@@ -70,7 +70,7 @@ function uploadMiddleware(fields, {
   }).fields(fields);
   return (req, res, next) => {
     upload(req, res, (err) => {
-      if (err) return res.status(err.status || 400).json({ error: err.message || 'Erreur de téléversement.' });
+      if (err) return res.status(err.status || 400).json({ error: err.message || 'Error de téléversement.' });
       next();
     });
   };
@@ -92,91 +92,70 @@ function makeLimiter({ windowMs, maxHits, blockMs, message }) {
     if (rec && rec.blockedUntil > now) {
       const retry = Math.ceil((rec.blockedUntil - now) / 1000);
       res.set('Retry-After', String(retry));
-      return res.status(429).json({ error: `${message} Réessayez dans ${Math.ceil(retry / 60)} min.` });
+      return res.status(429).json({ error: `${message} Volvé a intentarlo en ${Math.ceil(retry / 60)} min.` });
     }
     if (!rec || (now - rec.windowStart) > windowMs) rec = { count: 0, windowStart: now, blockedUntil: 0 };
     rec.count += 1;
     if (rec.count > maxHits) rec.blockedUntil = now + blockMs;
     hits.set(req.ip, rec);
     if (rec.blockedUntil > now) {
-      return res.status(429).json({ error: `${message} Réessayez plus tard.` });
+      return res.status(429).json({ error: `${message} Volvé a intentarlo más tarde.` });
     }
     next();
   };
 }
 
 // ----- Email templates -----
-const ACK_SUBJECT = '{{patientName}} ({{ownerLastName}}) — dossier bien reçu — {{cabinetName}}';
-const ACK_BODY = `Bonjour Dr {{referringVetName}},
+const ACK_SUBJECT = '{{patientName}} ({{ownerLastName}}) — Caso recibido — {{cabinetName}}';
+const ACK_BODY = `Hola Dr {{referringVetName}}, Gracias por derivar a {{patientName}} a {{cabinetName}}. Puede consultar su evolución en este enlace seguro:\n{{viewUrl}}\n\nEl equipo de {{cabinetName}}`;
 
-Nous vous remercions d'avoir référé {{patientName}} chez {{cabinetName}}.
+const STATUS_SUBJECT = '{{patientName}} ({{ownerLastName}}) — Actualización del caso — {{cabinetName}}';
+const STATUS_BODY = `Hola Dr {{referringVetName}},
 
-Afin que vous puissiez suivre au mieux l'évolution de votre patient pendant son passage chez nous, voici un lien sécurisé vous permettant de consulter son dossier à tout moment :
-{{viewUrl}}
-
-Nous reviendrons vers vous dès que possible.
-
-À très bientôt,
-L'équipe {{cabinetName}}`;
-
-const STATUS_SUBJECT = '{{patientName}} ({{ownerLastName}}) — mise à jour du dossier — {{cabinetName}}';
-const STATUS_BODY = `Bonjour Dr {{referringVetName}},
-
-Le statut du dossier de {{patientName}} (réf. {{reference}}) a été mis à jour : {{statusLabel}}.
+El estado del caso de {{patientName}} (ref. {{reference}}) cambió a {{statusLabel}}.
 {{#note}}
 {{note}}
 {{/note}}
 
-Vous pouvez consulter le détail du dossier ici :
+Puede consultar los detalles aquí:
 {{viewUrl}}
 
-À très bientôt,
-L'équipe {{cabinetName}}`;
+¡Hasta pronto!
+El equipo de {{cabinetName}}`;
 
-const RESEND_SUBJECT = '{{patientName}} ({{ownerLastName}}) — votre lien de suivi — {{cabinetName}}';
-const RESEND_BODY = `Bonjour Dr {{referringVetName}},
+const RESEND_SUBJECT = '{{patientName}} ({{ownerLastName}}) — Enlace de seguimiento — {{cabinetName}}';
+const RESEND_BODY = `Hola Dr {{referringVetName}}, Puede seguir el caso {{reference}} de {{patientName}} en este enlace:\n{{viewUrl}}\n\nEl equipo de {{cabinetName}}`;
 
-Voici votre lien de suivi pour le dossier {{reference}} ({{patientName}}) :
-{{viewUrl}}
+const STAFF_NOTIFY_SUBJECT = 'Nuevo paciente derivado: {{patientName}} ({{ownerLastName}}) — {{referringVetName}}';
+const STAFF_NOTIFY_BODY = `Se recibió un caso nuevo desde el portal de derivaciones.
 
-À très bientôt,
-L'équipe {{cabinetName}}`;
+Referencia: {{reference}}
+Paciente: {{patientName}}{{#species}} ({{species}}){{/species}}
+Propietario: {{ownerLastName}}
+Veterinario derivante: Dr. {{referringVetName}}{{#referringVetClinic}} — {{referringVetClinic}}{{/referringVetClinic}}
+Contacto: {{referringVetEmail}}{{#referringVetPhone}} · {{referringVetPhone}}{{/referringVetPhone}}
 
-const STAFF_NOTIFY_SUBJECT = 'Nouveau patient référé : {{patientName}} ({{ownerLastName}}) — {{referringVetName}}';
-const STAFF_NOTIFY_BODY = `Nouveau dossier reçu via le portail vétérinaires référents.
+Motivo: {{reasonForReferral}}
 
-Référence : {{reference}}
-Patient : {{patientName}}{{#species}} ({{species}}){{/species}}
-Propriétaire : {{ownerLastName}}
-Vétérinaire référent : Dr {{referringVetName}}{{#referringVetClinic}} — {{referringVetClinic}}{{/referringVetClinic}}
-Contact : {{referringVetEmail}}{{#referringVetPhone}} · {{referringVetPhone}}{{/referringVetPhone}}
-
-Motif : {{reasonForReferral}}
-
-Voir le dossier dans Colveto :
+Ver el caso en Colveto:
 {{staffUrl}}`;
 
 const STATUS_LABELS = {
-  submitted: 'Dossier reçu',
-  under_review: 'En cours d’évaluation',
-  scheduled: 'Rendez-vous programmé',
-  in_treatment: 'Prise en charge en cours',
-  completed: 'Soins terminés',
-  declined: 'Dossier non retenu',
+  submitted: 'Expediente recibido',
+  under_review: 'En evaluación',
+  scheduled: 'Turno programado',
+  in_treatment: 'Atención en curso',
+  completed: 'Tratamiento finalizado',
+  declined: 'Expediente no aceptado',
 };
 
 // ----- Sending an attachment (radio/photo/document) to the owner by email -----
 // "Mme/Mr" kept literally (not resolved per-owner): owners have no stored
 // civility field.
 const ATTACHMENT_EMAIL_TEMPLATES = {
-  fr: {
-    subject: 'Document pour {{patientName}} — {{cabinetName}}',
-    body: `Bonjour Mme/Mr {{ownerLastName}},
-
-Vous trouverez en pièce jointe les documents concernant votre animal.
-
-Bien à vous,
-{{cabinetSignature}}`,
+  es: {
+    subject: 'Documento para {{patientName}} — {{cabinetName}}',
+    body: `Hola {{ownerLastName}},\n\nTe adjuntamos los documentos de tu mascota.\n\nSaludos,\n{{cabinetSignature}}`,
   },
   en: {
     subject: 'Document for {{patientName}} — {{cabinetName}}',
@@ -193,9 +172,9 @@ function buildAttachmentVars(attachment, patient, owner, settings) {
   return {
     ownerFirstName: owner?.firstName || '',
     ownerLastName: owner?.lastName || '',
-    patientName: patient?.name || 'votre animal',
+    patientName: patient?.name || 'tu mascota',
     originalName: attachment.originalName,
-    cabinetName: settings.clinicName || 'votre cabinet vétérinaire',
+    cabinetName: settings.clinicName || 'tu veterinaria',
     cabinetPhone: settings.clinicPhone || '',
     cabinetSignature: emailSignature(settings),
   };
@@ -239,7 +218,7 @@ async function sendReferralEmail(settings, { to, subject, body, vars }) {
   } catch (e) {
     // Never let a missing/broken SMTP config break a referral submission or
     // a staff status update — log and continue (mirrors reminders.js's pattern).
-    console.error('[referrals] envoi email échoué:', e.message);
+    console.error('[referrals] Error al enviar el correo:', e.message);
     return { ok: false, error: e.message };
   }
 }
@@ -303,15 +282,15 @@ function buildReferrerCaseView(db, kase) {
 function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRole, wrap }) {
   const submitLimiter = makeLimiter({
     windowMs: 60 * 60 * 1000, maxHits: 10, blockMs: 60 * 60 * 1000,
-    message: 'Trop de soumissions depuis cette adresse.',
+    message: 'Demasiados envíos desde esta dirección.',
   });
   const resendLimiter = makeLimiter({
     windowMs: 15 * 60 * 1000, maxHits: 5, blockMs: 30 * 60 * 1000,
-    message: 'Trop de demandes de renvoi de lien.',
+    message: 'Demasiadas solicitudes de reenvío del enlace.',
   });
   const fileLimiter = makeLimiter({
     windowMs: 15 * 60 * 1000, maxHits: 60, blockMs: 15 * 60 * 1000,
-    message: 'Trop de requêtes.',
+    message: 'Demasiadas solicitudes.',
   });
 
   // ===== Public =====
@@ -321,16 +300,16 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
       const b = req.body || {};
       for (const f of ['referringVetName', 'referringVetEmail', 'patientName', 'ownerLastName']) {
         if (!b[f] || !String(b[f]).trim()) {
-          return res.status(400).json({ error: `Champ requis manquant : ${f}` });
+          return res.status(400).json({ error: `Campo requerido faltante : ${f}` });
         }
       }
       // Ces champs sont recopiés dans l'accusé de réception envoyé à l'adresse saisie.
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.referringVetEmail).trim())) {
-        return res.status(400).json({ error: 'Adresse e-mail invalide.' });
+        return res.status(400).json({ error: 'Dirección e-correo no válido.' });
       }
       if (['referringVetName', 'referringVetClinic', 'patientName', 'ownerLastName', 'ownerFirstName', 'species', 'breed']
         .some((f) => looksLikeLink(b[f]))) {
-        return res.status(400).json({ error: 'Les noms ne peuvent pas contenir d\'adresse web ni d\'e-mail.' });
+        return res.status(400).json({ error: 'Los nombres no pueden contener direcciones web ni de correo electrónico.' });
       }
       const settings = db.getSettings();
       const kase = db.createReferralCase(b);
@@ -361,7 +340,7 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
           referringVetName: kase.referringVetName, patientName: kase.patientName,
           ownerLastName: kase.ownerLastName || '',
           reference: kase.reference, viewUrl: referralViewUrl(settings, rawToken),
-          cabinetName: settings.clinicName || 'notre cabinet',
+          cabinetName: settings.clinicName || 'nuestra clínica',
         },
       });
 
@@ -384,17 +363,17 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
 
   app.get('/api/public/referrals/case', fileLimiter, wrap((req, res) => {
     const tokenRow = resolveReferralToken(db, req.query.token);
-    if (!tokenRow) return res.status(404).json({ error: 'Lien invalide ou expiré.' });
+    if (!tokenRow) return res.status(404).json({ error: 'Enlace no válido o vencido.' });
     const kase = db.getReferralCase(tokenRow.caseId);
-    if (!kase) return res.status(404).json({ error: 'Dossier introuvable.' });
+    if (!kase) return res.status(404).json({ error: 'Expediente no encontrado.' });
     res.json(buildReferrerCaseView(db, kase));
   }));
 
   app.get('/api/public/referrals/file/:fileId', fileLimiter, wrap((req, res) => {
     const tokenRow = resolveReferralToken(db, req.query.token);
-    if (!tokenRow) return res.status(404).json({ error: 'Lien invalide ou expiré.' });
+    if (!tokenRow) return res.status(404).json({ error: 'Enlace no válido o vencido.' });
     const kase = db.getReferralCase(tokenRow.caseId);
-    if (!kase) return res.status(404).json({ error: 'Dossier introuvable.' });
+    if (!kase) return res.status(404).json({ error: 'Expediente no encontrado.' });
 
     const intake = db.getReferralIntakeFile(req.params.fileId);
     if (intake && intake.caseId === kase.id) {
@@ -406,12 +385,12 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
       const abs = diskPath(userDataPath, 'attachments', attachment.patientId, attachment.storedFilename);
       return streamFile(res, abs, attachment);
     }
-    return res.status(404).json({ error: 'Fichier introuvable.' });
+    return res.status(404).json({ error: 'No se encontró el archivo.' });
   }));
 
   app.post('/api/public/referrals/resend', resendLimiter, wrap(async (req, res) => {
     const { reference, email } = req.body || {};
-    const generic = { ok: true, message: 'Si les informations correspondent à un dossier, un e-mail a été envoyé.' };
+    const generic = { ok: true, message: 'Si los datos coinciden con un caso, recibirás un correo electrónico.' };
     if (!reference || !email) return res.json(generic);
     const kase = db.getReferralCaseByReference(String(reference).trim());
     if (!kase || kase.referringVetEmail.toLowerCase() !== String(email).trim().toLowerCase()) {
@@ -427,7 +406,7 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
         referringVetName: kase.referringVetName, patientName: kase.patientName,
         ownerLastName: kase.ownerLastName || '',
         reference: kase.reference, viewUrl: referralViewUrl(settings, rawToken),
-        cabinetName: settings.clinicName || 'notre cabinet',
+        cabinetName: settings.clinicName || 'nuestra clínica',
       },
     });
     res.json(generic);
@@ -442,7 +421,7 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
 
   app.get('/api/referring-vets/:id', authRequired, wrap((req, res) => {
     const vet = db.getReferringVet(req.params.id);
-    if (!vet) return res.status(404).json({ error: 'Vétérinaire introuvable.' });
+    if (!vet) return res.status(404).json({ error: 'Veterinario no encontrado.' });
     res.json({
       ...vet,
       patients: db.listReferringVetPatients(vet.id),
@@ -455,7 +434,7 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
     const email = (req.body.email || '').trim();
     if (email) {
       const existing = db.getReferringVetByEmail(email);
-      if (existing) return res.status(409).json({ error: `Un vétérinaire avec cet email existe déjà : ${existing.name}.` });
+      if (existing) return res.status(409).json({ error: `Ya hay un veterinario registrado con ese correo: ${existing.name}.` });
     }
     res.json(db.createReferringVet(req.body));
   }));
@@ -465,7 +444,7 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
     if (email) {
       const existing = db.getReferringVetByEmail(email);
       if (existing && existing.id !== req.params.id) {
-        return res.status(409).json({ error: `Un autre vétérinaire utilise déjà cet email : ${existing.name}.` });
+        return res.status(409).json({ error: `Un otro veterinario utilise ya este correo electrónico : ${existing.name}.` });
       }
     }
     res.json(db.updateReferringVet(req.params.id, req.body));
@@ -473,7 +452,7 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
 
   app.delete('/api/referring-vets/:id', authRequired, requireRole('admin', 'veterinarian'), wrap((req, res) => {
     const vet = db.getReferringVet(req.params.id);
-    if (!vet) return res.status(404).json({ error: 'Vétérinaire introuvable.' });
+    if (!vet) return res.status(404).json({ error: 'Veterinario no encontrado.' });
     res.json(db.deleteReferringVet(req.params.id));
   }));
 
@@ -484,7 +463,7 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
 
   app.get('/api/referrals/:id', authRequired, wrap((req, res) => {
     const kase = db.getReferralCase(req.params.id);
-    if (!kase) return res.status(404).json({ error: 'Dossier introuvable.' });
+    if (!kase) return res.status(404).json({ error: 'Expediente no encontrado.' });
     res.json({
       ...kase,
       emailTrust: db.referralEmailTrust(kase),
@@ -495,7 +474,7 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
 
   app.post('/api/referrals/:id/link', authRequired, wrap((req, res) => {
     const kase = db.getReferralCase(req.params.id);
-    if (!kase) return res.status(404).json({ error: 'Dossier introuvable.' });
+    if (!kase) return res.status(404).json({ error: 'Expediente no encontrado.' });
     let { patientId, createPatient } = req.body || {};
     let ownerId;
     if (createPatient) {
@@ -505,17 +484,17 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
       patientId = patient.id;
     } else if (patientId) {
       const patient = db.getPatient(patientId);
-      if (!patient) return res.status(404).json({ error: 'Patient introuvable.' });
-      // Patient existant + adresse jamais validée : confirmation explicite exigée.
+      if (!patient) return res.status(404).json({ error: 'Paciente no encontrado.' });
+      // Patient existant + adresse nunca validée : confirmation explicite exigée.
       if (!db.referralEmailTrust(kase).known && req.body.confirmUnknownEmail !== true) {
         return res.status(409).json({
-          error: `L'adresse ${kase.referringVetEmail} n'est pas encore connue du cabinet. Vérifiez-la auprès du confrère avant de lui ouvrir le dossier de ${patient.name}.`,
+          error: `La clínica aún no conoce la dirección ${kase.referringVetEmail}. Confirmala con el veterinario derivante antes de darle acceso a la historia clínica de ${patient.name}.`,
           needsConfirmation: true,
         });
       }
       ownerId = patient.ownerId;
     } else {
-      return res.status(400).json({ error: 'patientId ou createPatient requis.' });
+      return res.status(400).json({ error: 'patientId o createPatient requerido.' });
     }
     const updated = db.linkReferralCase(kase.id, { patientId, ownerId, linkedBy: req.user.id });
     // Le client hérite du référent du dossier : sa fiche est cochée « référé par
@@ -532,9 +511,9 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
 
   app.put('/api/referrals/:id/status', authRequired, wrap(async (req, res) => {
     const kase = db.getReferralCase(req.params.id);
-    if (!kase) return res.status(404).json({ error: 'Dossier introuvable.' });
+    if (!kase) return res.status(404).json({ error: 'Expediente no encontrado.' });
     const { status, note, visibleToReferrer, notifyVet } = req.body || {};
-    if (!VALID_STATUSES.includes(status)) return res.status(400).json({ error: 'Statut invalide.' });
+    if (!VALID_STATUSES.includes(status)) return res.status(400).json({ error: 'Estado no válido.' });
     const fromStatus = kase.status;
     const updated = db.updateReferralCaseStatus(kase.id, status);
     db.createReferralEvent({
@@ -551,7 +530,7 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
           ownerLastName: kase.ownerLastName || '',
           reference: kase.reference, statusLabel: STATUS_LABELS[status] || status,
           note: note || '', viewUrl: referralViewUrl(settings, rawToken),
-          cabinetName: settings.clinicName || 'notre cabinet',
+          cabinetName: settings.clinicName || 'nuestra clínica',
         },
       });
     }
@@ -560,7 +539,7 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
 
   app.post('/api/referrals/:id/resend-link', authRequired, wrap(async (req, res) => {
     const kase = db.getReferralCase(req.params.id);
-    if (!kase) return res.status(404).json({ error: 'Dossier introuvable.' });
+    if (!kase) return res.status(404).json({ error: 'Expediente no encontrado.' });
     const settings = db.getSettings();
     db.revokeReferralTokens(kase.id);
     const rawToken = issueReferralToken(db, kase.id, { settings, createdReason: 'staff-regenerated' });
@@ -571,7 +550,7 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
         referringVetName: kase.referringVetName, patientName: kase.patientName,
         ownerLastName: kase.ownerLastName || '',
         reference: kase.reference, viewUrl: referralViewUrl(settings, rawToken),
-        cabinetName: settings.clinicName || 'notre cabinet',
+        cabinetName: settings.clinicName || 'nuestra clínica',
       },
     });
     res.json({ ok: true });
@@ -584,7 +563,7 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
 
   app.delete('/api/referrals/:id', authRequired, wrap((req, res) => {
     const kase = db.getReferralCase(req.params.id);
-    if (!kase) return res.status(404).json({ error: 'Dossier introuvable.' });
+    if (!kase) return res.status(404).json({ error: 'Expediente no encontrado.' });
     db.deleteReferralCase(kase.id);
     // DB rows (intake files, tokens, events) cascade; the files themselves
     // live on disk and need their own cleanup.
@@ -595,7 +574,7 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
 
   app.get('/api/referrals/:caseId/files/:fileId', authRequired, wrap((req, res) => {
     const file = db.getReferralIntakeFile(req.params.fileId);
-    if (!file || file.caseId !== req.params.caseId) return res.status(404).json({ error: 'Fichier introuvable.' });
+    if (!file || file.caseId !== req.params.caseId) return res.status(404).json({ error: 'No se encontró el archivo.' });
     streamFile(res, diskPath(userDataPath, 'referral-intake', file.caseId, file.storedFilename), file);
   }));
 
@@ -609,11 +588,11 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
     uploadMiddleware([{ name: 'files', maxCount: 8 }], {
       mimeWhitelist: ATTACHMENT_MIME_WHITELIST,
       maxFileSize: 300 * 1024 * 1024, // vidéos (boiterie, etc.) bien plus lourdes qu'une radio/photo
-      rejectMessage: 'Type de fichier non autorisé (PDF, JPEG, PNG, WEBP, MP4, MOV ou WEBM uniquement).',
+      rejectMessage: 'Formato de archivo no permitido. Se admiten PDF, JPEG, PNG, WEBP, MP4, MOV y WEBM.',
     }),
     wrap((req, res) => {
       const patient = db.getPatient(req.params.patientId);
-      if (!patient) return res.status(404).json({ error: 'Patient introuvable.' });
+      if (!patient) return res.status(404).json({ error: 'Paciente no encontrado.' });
       const category = req.body?.category || 'other';
       const created = [];
       for (const f of ((req.files || {}).files || [])) {
@@ -638,18 +617,18 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
 
   app.get('/api/attachments/:id/file', authRequired, wrap((req, res) => {
     const attachment = db.getAttachment(req.params.id);
-    if (!attachment) return res.status(404).json({ error: 'Fichier introuvable.' });
+    if (!attachment) return res.status(404).json({ error: 'No se encontró el archivo.' });
     streamFile(res, diskPath(userDataPath, 'attachments', attachment.patientId, attachment.storedFilename), attachment);
   }));
 
   app.get('/api/attachments/:id/email-preview', authRequired, wrap((req, res) => {
     const attachment = db.getAttachment(req.params.id);
-    if (!attachment) return res.status(404).json({ error: 'Fichier introuvable.' });
+    if (!attachment) return res.status(404).json({ error: 'No se encontró el archivo.' });
     const patient = db.getPatient(attachment.patientId);
     const owner = patient ? db.getOwner(patient.ownerId) : null;
     const settings = db.getSettings();
     const vars = buildAttachmentVars(attachment, patient, owner, settings);
-    const lang = ATTACHMENT_EMAIL_TEMPLATES[req.query.lang] ? req.query.lang : 'fr';
+    const lang = ATTACHMENT_EMAIL_TEMPLATES[req.query.lang] ? req.query.lang : 'es';
     const tpl = ATTACHMENT_EMAIL_TEMPLATES[lang];
     res.json({
       to: owner?.email || '',
@@ -663,20 +642,20 @@ function registerReferralRoutes(app, { db, userDataPath, authRequired, requireRo
 
   app.post('/api/attachments/:id/send', authRequired, requireRole('admin', 'veterinarian'), wrap(async (req, res) => {
     const attachment = db.getAttachment(req.params.id);
-    if (!attachment) return res.status(404).json({ error: 'Fichier introuvable.' });
+    if (!attachment) return res.status(404).json({ error: 'No se encontró el archivo.' });
     const patient = db.getPatient(attachment.patientId);
-    if (!patient) return res.status(404).json({ error: 'Patient introuvable.' });
+    if (!patient) return res.status(404).json({ error: 'Paciente no encontrado.' });
     const owner = db.getOwner(patient.ownerId);
     const settings = db.getSettings();
     const to = (req.body.to || owner?.email || '').trim();
-    if (!to) return res.status(400).json({ error: 'Aucun email destinataire.' });
-    if (!settings.smtpHost) return res.status(400).json({ error: 'SMTP non configuré (voir Paramètres).' });
+    if (!to) return res.status(400).json({ error: 'Falta el correo del destinatario.' });
+    if (!settings.smtpHost) return res.status(400).json({ error: 'SMTP no configurado (ver Configuración).' });
 
     const filePath = diskPath(userDataPath, 'attachments', attachment.patientId, attachment.storedFilename);
-    if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'Fichier introuvable sur le serveur.' });
+    if (!fs.existsSync(filePath)) return res.status(404).json({ error: 'No se encontró el archivo en el servidor.' });
 
     const vars = buildAttachmentVars(attachment, patient, owner, settings);
-    const lang = ATTACHMENT_EMAIL_TEMPLATES[req.body.lang] ? req.body.lang : 'fr';
+    const lang = ATTACHMENT_EMAIL_TEMPLATES[req.body.lang] ? req.body.lang : 'es';
     const tpl = ATTACHMENT_EMAIL_TEMPLATES[lang];
     const subject = (req.body.subject && req.body.subject.trim()) || renderTemplate(tpl.subject, vars);
     const text = (req.body.body && req.body.body.trim()) || renderTemplate(tpl.body, vars);

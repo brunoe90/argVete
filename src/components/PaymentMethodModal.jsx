@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import Modal from './Modal.jsx';
 
 export const PAYMENT_METHODS = {
-  cash: 'Espèces', card: 'Carte bancaire', transfer: 'Virement', payconiq: 'Payconiq', cheque: 'Chèque',
+  cash: 'Efectivo', card: 'Tarjeta', transfer: 'Transferencia', payconiq: 'Payconiq', cheque: 'Cheque',
 };
 
 // Demande le mode de paiement avant de marquer une facture payée.
-export default function PaymentMethodModal({ invoiceNumber, onConfirm, onClose, title, confirmLabel = 'Marquer payée', initial = '' }) {
+export default function PaymentMethodModal({ invoiceNumber, onConfirm, onClose, title, confirmLabel = 'Marcar como pagada', initial = '' }) {
   const [method, setMethod] = useState(initial);
   const [saving, setSaving] = useState(false);
 
@@ -21,19 +21,19 @@ export default function PaymentMethodModal({ invoiceNumber, onConfirm, onClose, 
 
   return (
     <Modal
-      title={title || `Facture ${invoiceNumber} payée`}
+      title={title || `Factura ${invoiceNumber} Pagada`}
       onClose={() => !saving && onClose()}
       footer={
         <>
-          <button className="btn" disabled={saving} onClick={onClose}>Annuler</button>
+          <button className="btn" disabled={saving} onClick={onClose}>Cancelar</button>
           <button className="btn btn-primary" disabled={!method || saving} onClick={confirm}>
-            {saving ? 'Enregistrement…' : confirmLabel}
+            {saving ? 'Guardando…' : confirmLabel}
           </button>
         </>
       }
     >
       <div className="form-group">
-        <label>Mode de paiement *</label>
+        <label>Medio de pago *</label>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           {Object.entries(PAYMENT_METHODS).map(([key, label]) => (
             <button key={key} type="button"

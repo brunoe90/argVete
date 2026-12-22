@@ -1,43 +1,44 @@
+const { appointmentLabel, recordTypeLabel } = require('./labels');
 const crypto = require('crypto');
 const { sendEmail } = require('./email');
 
-const DEFAULT_SUBJECT = 'Rappel de votre RDV chez {{cabinetName}} le {{dayName}} {{date}}';
+const DEFAULT_SUBJECT = 'Recordatorio de turno en {{cabinetName}} para el {{dayName}} {{date}}';
 
-const DEFAULT_BODY = `Bonjour {{ownerFirstName}},
+const DEFAULT_BODY = `Hola {{ownerFirstName}},
 
-Nous vous rappelons votre rendez-vous au cabinet {{cabinetName}} :
+Te recordamos tu turno en {{cabinetName}}.
 
-🐾 Patient : {{patientName}}
-📅 Date : {{dayName}} {{date}} à {{time}}
-🩺 Motif : {{type}}
+🐾 Paciente: {{patientName}}
+📅 Fecha: {{dayName}} {{date}} a las {{time}}
+🩺 Motivo: {{type}}
 
 {{#confirmUrl}}
-Pour confirmer votre rendez-vous : {{confirmUrl}}
-Pour le reporter : {{rescheduleUrl}}
-Pour l'annuler : {{cancelUrl}}
+Confirmar turno: {{confirmUrl}}
+Cambiar turno: {{rescheduleUrl}}
+Cancelar turno: {{cancelUrl}}
 {{/confirmUrl}}
 {{^confirmUrl}}
-Si vous ne pouvez pas venir, merci de nous prévenir au {{cabinetPhone}}.
+Si no podés venir, avisanos al {{cabinetPhone}}.
 {{/confirmUrl}}
 
-À très bientôt,
-L'équipe {{cabinetName}}`;
+¡Hasta pronto!
+El equipo de {{cabinetName}}`;
 
-const DEFAULT_FOLLOWUP_SUBJECT = 'Rappel pour {{patientName}} : {{title}}';
+const DEFAULT_FOLLOWUP_SUBJECT = 'Recordatorio para {{patientName}} : {{title}}';
 
-const DEFAULT_FOLLOWUP_BODY = `Bonjour {{ownerFirstName}},
+const DEFAULT_FOLLOWUP_BODY = `Hola {{ownerFirstName}},
 
-C'est le moment du rappel pour {{patientName}} :
+Te enviamos este recordatorio para {{patientName}}.
 
 📌 {{title}}
 {{#notes}}
 ℹ️ {{notes}}
 {{/notes}}
 
-Merci de prendre rendez-vous au cabinet {{cabinetName}}{{#cabinetPhone}} au {{cabinetPhone}}{{/cabinetPhone}}{{#publicBaseUrl}} ou en ligne sur {{publicBaseUrl}}{{/publicBaseUrl}}.
+Pedí un turno en {{cabinetName}}{{#cabinetPhone}} al {{cabinetPhone}}{{/cabinetPhone}}{{#publicBaseUrl}} o por internet en {{publicBaseUrl}}{{/publicBaseUrl}}.
 
-À très bientôt,
-L'équipe {{cabinetName}}`;
+¡Hasta pronto!
+El equipo de {{cabinetName}}`;
 
 function makeToken(secret, appointmentId, action) {
   const hmac = crypto.createHmac('sha256', secret);
@@ -72,23 +73,23 @@ function renderTemplate(template, vars) {
 }
 
 const DAY_NAMES = {
-  fr: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
+  es: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
   en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
 };
 const MONTH_NAMES = {
-  fr: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
+  es: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
 };
 
 function buildVars(appointment, settings, secret, lang) {
-  const L = (lang === 'en') ? 'en' : 'fr';
+  const L = (lang === 'en') ? 'en' : 'es';
   const start = new Date(appointment.startTime);
   const dayNames = DAY_NAMES[L];
   const monthNames = MONTH_NAMES[L];
-  const timeSep = (L === 'en') ? ':' : 'h';
+  const timeSep = ':';
   const dateStr = (L === 'en')
     ? `${monthNames[start.getMonth()]} ${start.getDate()}`
-    : `${start.getDate()} ${monthNames[start.getMonth()]}`;
+    : `${start.getDate()} de ${monthNames[start.getMonth()]}`;
 
   const publicBase = (settings.publicBaseUrl || '').replace(/\/+$/, '');
   const confirmUrl = publicBase ? `${publicBase}/r/confirm/${appointment.id}/${makeToken(secret, appointment.id, 'confirm')}` : '';
@@ -98,12 +99,13 @@ function buildVars(appointment, settings, secret, lang) {
   return {
     ownerFirstName: appointment.ownerFirstName || '',
     ownerLastName: appointment.ownerLastName || '',
-    patientName: appointment.patientName || (L === 'en' ? 'your pet' : 'votre animal'),
+    patientName: appointment.patientName || (L === 'en' ? 'your pet' : 'tu mascota'),
     date: dateStr,
     dayName: dayNames[start.getDay()],
     time: `${String(start.getHours()).padStart(2, '0')}${timeSep}${String(start.getMinutes()).padStart(2, '0')}`,
-    type: appointment.typeName || appointment.title || (L === 'en' ? 'appointment' : 'rendez-vous'),
-    cabinetName: settings.clinicName || (L === 'en' ? 'your veterinary clinic' : 'votre cabinet vétérinaire'),
+    type: L === 'en' ? (appointment.typeName || appointment.title || 'appointment')
+      : appointmentLabel(appointment.typeName || appointment.title || 'Turno'),
+    cabinetName: settings.clinicName || (L === 'en' ? 'your veterinary clinic' : 'tu veterinaria'),
     cabinetPhone: settings.clinicPhone || '',
     cabinetAddress: settings.clinicAddress || '',
     confirmUrl,
@@ -136,11 +138,11 @@ async function sendFollowUpReminder(deps, followUp) {
   const vars = {
     ownerFirstName: followUp.ownerFirstName || '',
     ownerLastName: followUp.ownerLastName || '',
-    patientName: followUp.patientName || 'votre animal',
+    patientName: followUp.patientName || 'tu mascota',
     title: followUp.title || '',
     notes: followUp.notes || '',
-    type: followUp.type || '',
-    cabinetName: settings.clinicName || 'votre cabinet vétérinaire',
+    type: recordTypeLabel(followUp.type) || '',
+    cabinetName: settings.clinicName || 'tu veterinaria',
     cabinetPhone: settings.clinicPhone || '',
     cabinetAddress: settings.clinicAddress || '',
     publicBaseUrl: settings.publicBaseUrl || '',
@@ -178,12 +180,12 @@ async function sendBookingConfirmation(deps, appointment, lang, { selfService = 
   const contactLine = !selfService
     ? (isEn
       ? `To change this appointment, please call us${vars.cabinetPhone ? ' at ' + vars.cabinetPhone : ''}.\n\n`
-      : `Pour toute modification, merci de nous contacter${vars.cabinetPhone ? ' au ' + vars.cabinetPhone : ''}.\n\n`)
+      : `Para cambiar el turno, llamanos${vars.cabinetPhone ? ' al ' + vars.cabinetPhone : ''}.\n\n`)
     : '';
 
   const subject = isEn
     ? `Booking confirmation — ${vars.cabinetName}`
-    : `Confirmation de votre rendez-vous — ${vars.cabinetName}`;
+    : `Confirmación de tu turno — ${vars.cabinetName}`;
 
   const text = isEn
     ? `Hello ${vars.ownerFirstName},
@@ -197,17 +199,7 @@ Your appointment is confirmed:
 
 ${vars.cancelUrl ? 'To reschedule this appointment: ' + vars.rescheduleUrl + '\nTo cancel it: ' + vars.cancelUrl + '\n(up to 2 hours before)\n\n' : ''}${contactLine}See you soon,
 The ${vars.cabinetName} team`
-    : `Bonjour ${vars.ownerFirstName},
-
-Votre rendez-vous est confirmé :
-
-🐾 Patient : ${vars.patientName}
-📅 Date : ${vars.dayName} ${vars.date} à ${vars.time}
-🩺 Motif : ${vars.type}
-📍 ${vars.cabinetName}${vars.cabinetAddress ? '\n   ' + vars.cabinetAddress : ''}${vars.cabinetPhone ? '\n📞 ' + vars.cabinetPhone : ''}
-
-${vars.cancelUrl ? 'Pour reporter ce rendez-vous : ' + vars.rescheduleUrl + '\nPour l\'annuler : ' + vars.cancelUrl + '\n(jusqu\'à 2h avant)\n\n' : ''}${contactLine}À très bientôt,
-L'équipe ${vars.cabinetName}`;
+    : `Hola ${vars.ownerFirstName},\n\nConfirmamos tu turno.\n\n🐾 Paciente: ${vars.patientName}\n📅 Fecha: ${vars.dayName} ${vars.date} a las ${vars.time}\n🩺 Motivo: ${vars.type}\n📍 ${vars.cabinetName}${vars.cabinetAddress ? "\n   " + vars.cabinetAddress : ""}${vars.cabinetPhone ? "\n📞 " + vars.cabinetPhone : ""}\n\n${vars.cancelUrl ? "Podés cambiar o cancelar el turno hasta 2 horas antes.\nCambiar: " + vars.rescheduleUrl + "\nCancelar: " + vars.cancelUrl + "\n\n" : ""}${contactLine}¡Hasta pronto!\nEl equipo de ${vars.cabinetName}`;
 
   const html = renderHtml(text);
 
@@ -220,7 +212,7 @@ L'équipe ${vars.cabinetName}`;
     });
     return { ok: true };
   } catch (e) {
-    console.error('Booking confirmation email failed:', e.message);
+    console.error('Booking confirmación correo electrónico failed:', e.message);
     return { ok: false, error: e.message };
   }
 }

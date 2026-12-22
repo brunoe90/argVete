@@ -5,11 +5,11 @@ import React, { useEffect, useState } from 'react';
 // modifiable ensuite dans Paramètres.
 
 const DAYS = [
-  { v: '1', l: 'Lun' }, { v: '2', l: 'Mar' }, { v: '3', l: 'Mer' }, { v: '4', l: 'Jeu' },
-  { v: '5', l: 'Ven' }, { v: '6', l: 'Sam' }, { v: '0', l: 'Dim' },
+  { v: '1', l: 'Lun' }, { v: '2', l: 'Mar' }, { v: '3', l: 'Mié' }, { v: '4', l: 'Jue' },
+  { v: '5', l: 'Vie' }, { v: '6', l: 'Sáb' }, { v: '0', l: 'Dom' },
 ];
 
-const STEPS = ['Cabinet', 'Horaires', 'Emails', 'Facturation'];
+const STEPS = ['Clínica', 'Horarios', 'Correo electrónico', 'Facturación'];
 
 const WIZARD_KEYS = [
   'clinicName', 'clinicAddress', 'clinicPostalCode', 'clinicCity', 'clinicPhone', 'clinicEmail',
@@ -48,7 +48,7 @@ export default function SetupWizard({ onDone }) {
   }, []);
 
   if (!s) {
-    return <div className="auth-page"><div className="auth-card">{error || 'Chargement…'}</div></div>;
+    return <div className="auth-page"><div className="auth-card">{error || 'Cargando…'}</div></div>;
   }
 
   const set = (k, v) => setS((p) => ({ ...p, [k]: v }));
@@ -76,7 +76,7 @@ export default function SetupWizard({ onDone }) {
 
   const next = async () => {
     setError(null);
-    if (step === 0 && !s.clinicName.trim()) { setError('Indiquez le nom du cabinet.'); return; }
+    if (step === 0 && !s.clinicName.trim()) { setError('Indicá el Nombre de la clínica.'); return; }
     setBusy(true);
     try {
       if (step < STEPS.length - 1) {
@@ -108,7 +108,7 @@ export default function SetupWizard({ onDone }) {
     try {
       await save();
       const r = await window.api.reminders.testEmail(s.smtpFromEmail);
-      setTestMsg(`✓ Email de test envoyé à ${r.sentTo}`);
+      setTestMsg(`✓ Correo electrónico de prueba Enviado a ${r.sentTo}`);
     } catch (e) {
       setTestMsg('✗ ' + e.message);
     }
@@ -117,9 +117,9 @@ export default function SetupWizard({ onDone }) {
   return (
     <div className="auth-page">
       <div className="auth-card" style={{ maxWidth: 560 }}>
-        <h1>Paramétrage rapide</h1>
+        <h1>Configuración inicial</h1>
         <p className="text-light text-center" style={{ marginTop: 0 }}>
-          Étape {step + 1} sur {STEPS.length} — {STEPS[step]}. Tout reste modifiable plus tard dans Paramètres.
+          Paso {step + 1} de {STEPS.length} — {STEPS[step]}. Podés cambiar estos datos más adelante en Configuración.
         </p>
         <div style={{ display: 'flex', gap: 6, margin: '12px 0 8px' }}>
           {STEPS.map((label, i) => (
@@ -132,44 +132,43 @@ export default function SetupWizard({ onDone }) {
 
         {step === 0 && (
           <>
-            {field('clinicName', 'Nom du cabinet *', { autoFocus: true, placeholder: 'Ex : Cabinet vétérinaire des Tilleuls' })}
-            {field('clinicAddress', 'Adresse')}
+            {field('clinicName', 'Nombre de la clínica *', { autoFocus: true, placeholder: 'Ex : Clínica veterinaria de los Tilleuls' })}
+            {field('clinicAddress', 'Dirección')}
             <div className="form-row">
-              <div style={{ flex: 1 }}>{field('clinicPostalCode', 'Code postal')}</div>
-              <div style={{ flex: 2 }}>{field('clinicCity', 'Ville')}</div>
+              <div style={{ flex: 1 }}>{field('clinicPostalCode', 'Código postal')}</div>
+              <div style={{ flex: 2 }}>{field('clinicCity', 'Ciudad')}</div>
             </div>
             <div className="form-row">
-              <div style={{ flex: 1 }}>{field('clinicPhone', 'Téléphone')}</div>
-              <div style={{ flex: 1 }}>{field('clinicEmail', 'Email', { type: 'email' })}</div>
+              <div style={{ flex: 1 }}>{field('clinicPhone', 'Teléfono')}</div>
+              <div style={{ flex: 1 }}>{field('clinicEmail', 'Correo electrónico', { type: 'email' })}</div>
             </div>
-            {field('clinicWebsite', 'Site web', { placeholder: 'https://www.moncabinet.lu' })}
-            {field('clinicVatNumber', 'N° de TVA')}
+            {field('clinicWebsite', 'Sitio web', { placeholder: 'https://www.moncabinet.lu' })}
+            {field('clinicVatNumber', 'N.º de IVA')}
           </>
         )}
 
         {step === 1 && (
           <>
             <div className="form-row">
-              <div style={{ flex: 1 }}>{field('cabinetOpenHour', "Heure d'ouverture", { type: 'number', min: 0, max: 23 })}</div>
-              <div style={{ flex: 1 }}>{field('cabinetCloseHour', 'Heure de fermeture', { type: 'number', min: 1, max: 24 })}</div>
+              <div style={{ flex: 1 }}>{field('cabinetOpenHour', "Hora de apertura", { type: 'number', min: 0, max: 23 })}</div>
+              <div style={{ flex: 1 }}>{field('cabinetCloseHour', 'Hora de cierre', { type: 'number', min: 1, max: 24 })}</div>
             </div>
             <div className="form-group mt-2">
-              <label>Jours d'ouverture</label>
+              <label>Días de atención</label>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                 {DAYS.map((d) => (
                   <button key={d.v} type="button"
                     className={closed.has(d.v) ? 'btn' : 'btn btn-primary'}
                     style={closed.has(d.v) ? { textDecoration: 'line-through', opacity: 0.6 } : {}}
-                    title={closed.has(d.v) ? 'Fermé' : 'Ouvert'}
+                    title={closed.has(d.v) ? 'Cerrado' : 'Abierto'}
                     onClick={() => toggleDay(d.v)}>{d.l}</button>
                 ))}
               </div>
-              <small className="text-light">En bleu : jours d'ouverture. Cliquez sur un jour pour l'ouvrir ou le fermer.</small>
+              <small className="text-light">Los días de atención se muestran en azul. Hacé clic en un día para cambiarlo.</small>
             </div>
-            {field('publicBaseUrl', 'Adresse publique de Colveto', { placeholder: 'https://rdv.moncabinet.lu' })}
+            {field('publicBaseUrl', 'Dirección pública de Colveto', { placeholder: 'https://rdv.moncabinet.lu' })}
             <small className="text-light">
-              Sert aux liens de confirmation et d'annulation dans les emails, et à la page de prise de
-              rendez-vous en ligne. Laissez vide si Colveto n'est pas accessible depuis Internet.
+              Se usa para los enlaces de confirmación y cancelación y para la reserva de turnos online. Dejá este campo vacío si Colveto no está disponible en internet.
             </small>
           </>
         )}
@@ -177,38 +176,36 @@ export default function SetupWizard({ onDone }) {
         {step === 2 && (
           <>
             <p className="text-light" style={{ marginTop: 0 }}>
-              Pour envoyer les rappels de rendez-vous et les factures, indiquez le serveur d'envoi
-              (SMTP) de votre messagerie. Votre fournisseur d'email donne ces informations.
-              Vous pouvez passer cette étape.
+              Para enviar recordatorios de turnos y facturas, ingresá los datos del servidor SMTP de tu proveedor de correo. Podés omitir este paso.
             </p>
             <div className="form-row">
-              <div style={{ flex: 2 }}>{field('smtpHost', 'Serveur SMTP', { placeholder: 'ex : smtp.monfournisseur.lu' })}</div>
-              <div style={{ flex: 1 }}>{field('smtpPort', 'Port', { type: 'number' })}</div>
+              <div style={{ flex: 2 }}>{field('smtpHost', 'Servidor SMTP', { placeholder: 'ex : smtp.monfournisseur.lu' })}</div>
+              <div style={{ flex: 1 }}>{field('smtpPort', 'Puerto', { type: 'number' })}</div>
             </div>
             <div className="form-group mt-2">
-              <label>Sécurité</label>
+              <label>Seguridad</label>
               <select className="select" value={s.smtpSecure} onChange={(e) => set('smtpSecure', e.target.value)}>
                 <option value="0">STARTTLS (port 587)</option>
                 <option value="1">SSL/TLS (port 465)</option>
               </select>
             </div>
             <div className="form-row">
-              <div style={{ flex: 1 }}>{field('smtpUser', 'Identifiant')}</div>
+              <div style={{ flex: 1 }}>{field('smtpUser', 'Usuario')}</div>
               <div style={{ flex: 1 }}>
                 <div className="form-group mt-2">
-                  <label>Mot de passe</label>
+                  <label>Contraseña</label>
                   <input className="input" type="password" value={s.smtpPass || ''}
                     onChange={(e) => set('smtpPass', e.target.value)} autoComplete="new-password" />
                 </div>
               </div>
             </div>
             <div className="form-row">
-              <div style={{ flex: 1 }}>{field('smtpFromEmail', "Adresse d'envoi", { type: 'email' })}</div>
-              <div style={{ flex: 1 }}>{field('smtpFromName', "Nom d'expéditeur", { placeholder: s.clinicName })}</div>
+              <div style={{ flex: 1 }}>{field('smtpFromEmail', "Correo del remitente", { type: 'email' })}</div>
+              <div style={{ flex: 1 }}>{field('smtpFromName', "Nombre del remitente", { placeholder: s.clinicName })}</div>
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10 }}>
               <button type="button" className="btn" onClick={testEmail} disabled={!s.smtpHost || !s.smtpFromEmail}>
-                Envoyer un email de test
+                Enviar un correo electrónico de prueba
               </button>
               {testMsg && <small>{testMsg}</small>}
             </div>
@@ -217,14 +214,13 @@ export default function SetupWizard({ onDone }) {
 
         {step === 3 && (
           <>
-            {field('invoicePrefix', 'Préfixe des numéros de facture', { placeholder: 'F' })}
-            {field('invoiceCounter', 'Prochain numéro de facture', { type: 'number', min: 1 })}
-            {field('invoiceCopyEmail', 'Copie des factures payées à votre fiduciaire (email)', {
-              type: 'email', placeholder: 'Laisser vide pour ne pas envoyer de copie',
+            {field('invoicePrefix', 'Prefijo de la numeración de facturas', { placeholder: 'F' })}
+            {field('invoiceCounter', 'Próximo Número de factura', { type: 'number', min: 1 })}
+            {field('invoiceCopyEmail', 'Correo del estudio contable para recibir copias de las facturas pagadas', {
+              type: 'email', placeholder: 'Dejá el campo vacío para no enviar copias',
             })}
             <p className="text-light" style={{ marginTop: 12 }}>
-              Pensez ensuite à : ajouter vos collaborateurs (Utilisateurs), compléter le catalogue
-              d'actes et de médicaments, activer la sauvegarde automatique (Paramètres).
+              Luego podés agregar colaboradores en Usuarios, completar los catálogos de prestaciones y medicamentos, y activar las copias de seguridad automáticas en Configuración.
             </p>
           </>
         )}
@@ -232,11 +228,11 @@ export default function SetupWizard({ onDone }) {
         {error && <div className="auth-error">{error}</div>}
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 20, gap: 8 }}>
-          <button type="button" className="btn" onClick={later} disabled={busy}>Plus tard</button>
+          <button type="button" className="btn" onClick={later} disabled={busy}>Más tarde</button>
           <div style={{ display: 'flex', gap: 8 }}>
-            {step > 0 && <button type="button" className="btn" onClick={() => setStep(step - 1)} disabled={busy}>Retour</button>}
+            {step > 0 && <button type="button" className="btn" onClick={() => setStep(step - 1)} disabled={busy}>Volver</button>}
             <button type="button" className="btn btn-primary" onClick={next} disabled={busy}>
-              {busy ? '…' : step < STEPS.length - 1 ? 'Suivant' : 'Terminer'}
+              {busy ? '…' : step < STEPS.length - 1 ? 'Siguiente' : 'Finalizar'}
             </button>
           </div>
         </div>

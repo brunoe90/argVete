@@ -21,7 +21,7 @@ export default function Login() {
         setError(null);
       }
     } catch (err) {
-      setError(err.message || 'Erreur de connexion');
+      setError(err.message || 'Error de conexión');
     }
     setBusy(false);
   };
@@ -47,14 +47,14 @@ export default function Login() {
 
         {!needTotp ? (
           <>
-            <p className="text-light text-center mb-4">Connectez-vous pour continuer</p>
+            <p className="text-light text-center mb-4">Iniciá sesión para continuar</p>
             <div className="form-group">
-              <label>Identifiant</label>
+              <label>Usuario</label>
               <input className="input" autoFocus value={username}
                 onChange={(e) => setUsername(e.target.value)} required />
             </div>
             <div className="form-group mt-2">
-              <label>Mot de passe</label>
+              <label>Contraseña</label>
               <input className="input" type="password" value={password}
                 onChange={(e) => setPassword(e.target.value)} required />
             </div>
@@ -62,11 +62,11 @@ export default function Login() {
         ) : (
           <>
             <p className="text-light text-center mb-4">
-              Saisissez le code à 6 chiffres de votre application d’authentification
-              <br />(ou un code de secours).
+              Ingresá el código de 6 dígitos de tu aplicación de autenticación
+              <br />(o un código de recuperación).
             </p>
             <div className="form-group">
-              <label>Code de vérification</label>
+              <label>Código de verificación</label>
               <input className="input" autoFocus value={code} inputMode="numeric"
                 placeholder="123456"
                 onChange={(e) => setCode(e.target.value)} required
@@ -81,13 +81,13 @@ export default function Login() {
 
         <button className="btn btn-primary" type="submit" disabled={busy}
           style={{ width: '100%', marginTop: 16, justifyContent: 'center' }}>
-          {busy ? 'Connexion…' : (needTotp ? 'Vérifier' : 'Se connecter')}
+          {busy ? 'Conexión…' : (needTotp ? 'Verificar' : 'Iniciar sesión')}
         </button>
 
         {needTotp && (
           <button type="button" className="btn btn-secondary" onClick={resetToLogin}
             style={{ width: '100%', marginTop: 8, justifyContent: 'center' }}>
-            ← Retour
+            ← Volver
           </button>
         )}
       </form>

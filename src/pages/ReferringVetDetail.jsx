@@ -7,14 +7,14 @@ function fmtDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
   if (isNaN(d)) return iso;
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 function fmtDateTime(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
   if (isNaN(d)) return iso;
-  return d.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 export default function ReferringVetDetail() {
@@ -25,10 +25,10 @@ export default function ReferringVetDetail() {
   useEffect(() => {
     window.api.referringVets.get(id)
       .then(setVet)
-      .catch((e) => showToast('Erreur : ' + e.message, 'error'));
+      .catch((e) => showToast('Error : ' + e.message, 'error'));
   }, [id]);
 
-  if (!vet) return <div>Chargement…</div>;
+  if (!vet) return <div>Cargando…</div>;
 
   const address = [vet.address, [vet.postalCode, vet.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
 
@@ -36,44 +36,42 @@ export default function ReferringVetDetail() {
     <div>
       <div className="page-header">
         <div>
-          <Link to="/referring-vets" className="text-light">← Vétérinaires référents</Link>
+          <Link to="/referring-vets" className="text-light">← Veterinarios derivantes</Link>
           <h2>Dr {vet.name}</h2>
           {vet.clinic && <div className="text-light">{vet.clinic}</div>}
         </div>
       </div>
 
       <div className="card">
-        <h3 className="mt-2">Coordonnées</h3>
+        <h3 className="mt-2">Datos de contacto</h3>
         <div className="form-row">
-          <div><strong>Email:</strong> {vet.email || '—'}</div>
+          <div><strong>Correo electrónico:</strong> {vet.email || '—'}</div>
           <div><strong>Téléphone:</strong> {vet.phone || '—'}</div>
         </div>
         <div className="form-row cols-1">
-          <div><strong>Adresse:</strong> {address || '—'}</div>
+          <div><strong>Dirección:</strong> {address || '—'}</div>
         </div>
-        {vet.notes && <div className="mt-2"><strong>Notes:</strong> {vet.notes}</div>}
+        {vet.notes && <div className="mt-2"><strong>Notas:</strong> {vet.notes}</div>}
         {!vet.active && (
-          <div className="mt-2 text-light">Fiche marquée inactive.</div>
+          <div className="mt-2 text-light">Ficha inactiva.</div>
         )}
       </div>
 
       <div className="card">
-        <h3 className="mt-2">Patients référés ({vet.patients.length})</h3>
+        <h3 className="mt-2">Pacientes derivados ({vet.patients.length})</h3>
         {vet.patients.length === 0 ? (
           <div className="empty-state">
-            Aucun patient rattaché. Un patient apparaît ici dès que sa fiche client est
-            cochée « référé par un vétérinaire » avec ce confrère, ou qu'un dossier du
-            portail lui est lié.
+            No hay pacientes vinculados. Aparecerán aquí cuando registres una derivación en la ficha del cliente o vincules un caso del portal.
           </div>
         ) : (
           <table className="table">
             <thead>
               <tr>
                 <th>Animal</th>
-                <th>Espèce</th>
-                <th>Propriétaire</th>
-                <th>Dossier</th>
-                <th>Dernier envoi</th>
+                <th>Especie</th>
+                <th>Propietario</th>
+                <th>Expediente</th>
+                <th>Último envío</th>
                 <th></th>
               </tr>
             </thead>
@@ -86,10 +84,10 @@ export default function ReferringVetDetail() {
                     <Link to={`/owners/${p.ownerId}`}>{p.ownerLastName} {p.ownerFirstName}</Link>
                   </td>
                   <td>{p.reference || '—'}</td>
-                  <td>{p.lastSentAt ? fmtDate(p.lastSentAt) : <span className="text-light">jamais</span>}</td>
+                  <td>{p.lastSentAt ? fmtDate(p.lastSentAt) : <span className="text-light">nunca</span>}</td>
                   <td className="text-right">
                     <Link className="btn btn-sm" to={`/patients/${p.id}?sendTo=${vet.id}`}>
-                      ✉ Envoyer le dossier
+                      ✉ Enviar el Expediente
                     </Link>
                   </td>
                 </tr>
@@ -101,10 +99,10 @@ export default function ReferringVetDetail() {
 
       {vet.cases.length > 0 && (
         <div className="card">
-          <h3 className="mt-2">Dossiers reçus par le portail ({vet.cases.length})</h3>
+          <h3 className="mt-2">Casos recibidos por el portal ({vet.cases.length})</h3>
           <table className="table">
             <thead>
-              <tr><th>Référence</th><th>Reçu le</th><th>Animal</th><th>Motif</th><th>Statut</th></tr>
+              <tr><th>Referencia</th><th>Recibido el</th><th>Animal</th><th>Motivo</th><th>Estado</th></tr>
             </thead>
             <tbody>
               {vet.cases.map((c) => (
@@ -122,17 +120,15 @@ export default function ReferringVetDetail() {
       )}
 
       <div className="card">
-        <h3 className="mt-2">Dossiers et radios envoyés ({vet.sends.length})</h3>
+        <h3 className="mt-2">Historias clínicas y radiografías enviadas ({vet.sends.length})</h3>
         {vet.sends.length === 0 ? (
           <div className="empty-state">
-            Rien n'a encore été envoyé à ce confrère. Utilisez « ✉ Envoyer le dossier »
-            en face d'un de ses patients ci-dessus : le dossier PDF part vers lui, avec
-            les radios et analyses que vous cochez.
+            Todavía no le enviaste documentos a este profesional. Elegí «Enviar historia clínica» junto al paciente para enviarle el PDF con las radiografías y los análisis que selecciones.
           </div>
         ) : (
           <table className="table">
             <thead>
-              <tr><th>Date</th><th>Animal</th><th>Destinataire</th><th>Contenu</th><th>Objet</th></tr>
+              <tr><th>Fecha</th><th>Animal</th><th>Destinatario</th><th>Contenido</th><th>Objet</th></tr>
             </thead>
             <tbody>
               {vet.sends.map((sd) => (

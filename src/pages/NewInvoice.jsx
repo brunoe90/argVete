@@ -1,3 +1,4 @@
+import { speciesLabel } from '../lib/species.js';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams, useParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -95,21 +96,21 @@ export default function NewInvoice({ mode = 'invoice' }) {
           items: items.length ? items : [newActItem()],
         });
       } catch (e) {
-        alert(`Impossible de charger ${isQuote ? 'le devis' : 'la facture'} : ` + e.message);
+        alert(`No se puede de cargar ${isQuote ? 'el presupuesto' : 'la factura'} : ` + e.message);
         nav(base);
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editId]);
 
-  // Facture depuis un devis : mêmes lignes et prix, lots choisis maintenant (FIFO).
+  // Facture depuis un devis : mêmes lignes et prix, lots choisis ahora (FIFO).
   useEffect(() => {
     if (!fromQuoteId || editId) return;
     (async () => {
       try {
         const q = await window.api.quotes.get(fromQuoteId);
         if (q.invoiceId) {
-          alert(`Le devis ${q.number} a déjà été transformé en facture.`);
+          alert(`El presupuesto ${q.number} a ya sido transformé en factura.`);
           nav(`/invoices/${q.invoiceId}`);
           return;
         }
@@ -125,7 +126,7 @@ export default function NewInvoice({ mode = 'invoice' }) {
           items: items.length ? items : [newActItem()],
         });
       } catch (e) {
-        alert('Impossible de charger le devis : ' + e.message);
+        alert('No se puede de cargar el presupuesto : ' + e.message);
         nav('/quotes');
       }
     })();
@@ -146,19 +147,19 @@ export default function NewInvoice({ mode = 'invoice' }) {
   const ownerPatients = patients.filter((p) => !form.ownerId || p.ownerId === form.ownerId);
 
   const save = async () => {
-    if (!form.ownerId) { alert('Sélectionnez un propriétaire'); return; }
-    if (form.items.length === 0) { alert('Ajoutez au moins une ligne'); return; }
-    if (form.items.some((i) => !i.description)) { alert('Renseignez la description de toutes les lignes'); return; }
+    if (!form.ownerId) { alert('Seleccioná un Propietario'); return; }
+    if (form.items.length === 0) { alert('Agregá al menos una línea'); return; }
+    if (form.items.some((i) => !i.description)) { alert('Completá la descripción de todas las líneas'); return; }
 
     // Check products have an animal, lot & sale unit (a quote touches no stock).
     for (const it of form.items) {
       if (it.kind === 'product' && isQuote) {
-        if (!it.medicineId || !it.saleUnitId) { alert('Produit ou unité de vente manquant sur la ligne "' + it.description + '".'); return; }
+        if (!it.medicineId || !it.saleUnitId) { alert('Falta el producto o la unidad de venta en la línea "' + it.description + '".'); return; }
       } else if (it.kind === 'product') {
-        if (!(it.patientId || form.patientId)) { alert('Un animal est requis sur la ligne produit "' + it.description + '" (traçabilité).'); return; }
-        if (!it.medicineId) { alert('Médicament manquant sur une ligne produit.'); return; }
-        if (!it.saleUnitId) { alert('Unité de vente manquante.'); return; }
-        if (!it.lotId) { alert('Stock insuffisant (tous lots confondus) pour la quantité demandée de "' + it.description + '".'); return; }
+        if (!(it.patientId || form.patientId)) { alert('Indicá el animal para el producto "' + it.description + '" (trazabilidad).'); return; }
+        if (!it.medicineId) { alert('Medicamento faltante sobre una renglón producto.'); return; }
+        if (!it.saleUnitId) { alert('Unidad de venta faltante.'); return; }
+        if (!it.lotId) { alert('Las existencias de todos los lotes son insuficientes para la cantidad solicitada de "' + it.description + '".'); return; }
       }
     }
 
@@ -190,7 +191,7 @@ export default function NewInvoice({ mode = 'invoice' }) {
       const saved = editId ? await api.update(editId, data) : await api.create(data);
       nav(`${base}/${saved.id}`);
     } catch (e) {
-      alert('Erreur: ' + e.message);
+      alert('Error: ' + e.message);
     }
   };
 
@@ -199,22 +200,21 @@ export default function NewInvoice({ mode = 'invoice' }) {
       <div className="page-header">
         <h2>
           {isQuote
-            ? (editId ? `Modifier le devis ${invoiceNumber || ''}` : 'Nouveau devis')
-            : (editId ? `Modifier la facture ${invoiceNumber || ''}` : 'Nouvelle facture')}
+            ? (editId ? `Editar el presupuesto ${invoiceNumber || ''}` : 'Nuevo presupuesto')
+            : (editId ? `Editar la factura ${invoiceNumber || ''}` : 'Nueva factura')}
         </h2>
       </div>
 
       {sourceQuote && (
         <div className="card" style={{ background: '#eff6ff', border: '1px solid #bfdbfe' }}>
-          Facture créée à partir du devis <strong>{sourceQuote.number}</strong> — vérifiez les lignes et les lots
-          avant d'enregistrer. Le stock n'est déduit qu'à la création de la facture.
+          Factura creada a partir del presupuesto <strong>{sourceQuote.number}</strong> — Revisá las líneas y los lotes antes de guardar. Las cantidades se descuentan del inventario al crear la factura.
         </div>
       )}
 
       <div className="card">
         <div className="form-row">
           <div className="form-group">
-            <label>Propriétaire *</label>
+            <label>Propietario *</label>
             <SearchSelect
               value={form.ownerId}
               onChange={(id) => setForm({ ...form, ownerId: id, patientId: '' })}
@@ -224,36 +224,36 @@ export default function NewInvoice({ mode = 'invoice' }) {
                 sub: [o.email, o.phone].filter(Boolean).join(' · ') || null,
                 keywords: `${o.email || ''} ${o.phone || ''} ${o.city || ''}`,
               }))}
-              placeholder="Rechercher un propriétaire…"
+              placeholder="Buscar un propietario…"
             />
           </div>
           <div className="form-group">
-            <label>Animal par défaut {!isQuote && form.items.some((i) => i.kind === 'product') && '*'}</label>
+            <label>Animal predeterminado {!isQuote && form.items.some((i) => i.kind === 'product') && '*'}</label>
             <SearchSelect
               value={form.patientId}
               onChange={(id) => setForm({ ...form, patientId: id })}
               options={ownerPatients.map((p) => ({
                 id: p.id,
-                label: `${p.name} (${p.species})`,
+                label: `${p.name} (${speciesLabel(p.species)})`,
                 sub: p.breed || null,
-                keywords: `${p.breed || ''} ${p.species}`,
+                keywords: `${p.breed || ''} ${speciesLabel(p.species)}`,
               }))}
-              placeholder={form.ownerId ? 'Rechercher un patient…' : 'Choisir d\'abord un propriétaire'}
+              placeholder={form.ownerId ? 'Buscar un Paciente…' : 'Elegí primero un propietario'}
               disabled={!form.ownerId}
             />
             {ownerPatients.length > 1 && (
-              <small style={{ color: '#6b7280' }}>Utilisé pour les nouvelles lignes — modifiable par ligne si le propriétaire a plusieurs animaux.</small>
+              <small style={{ color: '#6b7280' }}>Se usa en las líneas nuevas. Si el propietario tiene más de un animal, podés elegir otro paciente en cada línea.</small>
             )}
           </div>
         </div>
         <div className="form-row">
           <div className="form-group">
-            <label>Date *</label>
+            <label>Fecha *</label>
             <input className="input" type="date" value={form.date}
               onChange={(e) => setForm({ ...form, date: e.target.value })} />
           </div>
           <div className="form-group">
-            <label>{isQuote ? 'Valable jusqu\'au' : 'Échéance'}</label>
+            <label>{isQuote ? 'Válido hasta el' : 'Vencimiento'}</label>
             <input className="input" type="date" value={form.dueDate}
               onChange={(e) => setForm({ ...form, dueDate: e.target.value })} />
           </div>
@@ -261,7 +261,7 @@ export default function NewInvoice({ mode = 'invoice' }) {
       </div>
 
       <div className="card">
-        <h3 style={{ marginTop: 0 }}>{isQuote ? 'Lignes du devis' : 'Lignes de facturation'}</h3>
+        <h3 style={{ marginTop: 0 }}>{isQuote ? 'Renglones del presupuesto' : 'Renglones de facturación'}</h3>
 
         <InvoiceLineEditor
           items={form.items}
@@ -277,35 +277,35 @@ export default function NewInvoice({ mode = 'invoice' }) {
         <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-start', gap: 32, marginTop: 16, flexWrap: 'wrap' }}>
           {hasActs && (
             <div className="form-group" style={{ margin: 0 }}>
-              <label>Remise sur les actes (%)</label>
+              <label>Descuento sobre las prestaciones (%)</label>
               <input className="input" type="number" min="0" max="100" step="0.5" style={{ width: 120 }}
                 value={form.discountPct} placeholder="0"
                 onChange={(e) => setForm({ ...form, discountPct: e.target.value })} />
-              <small style={{ display: 'block', color: '#6b7280' }}>Appliquée à toutes les lignes d'actes, pas aux produits.</small>
+              <small style={{ display: 'block', color: '#6b7280' }}>Se aplica a todas las prestaciones. Los productos quedan excluidos.</small>
             </div>
           )}
           <table style={{ minWidth: 280 }}>
             <tbody>
               {totals.discount > 0.004 && (
-                <tr><td>Remise actes ({discountPct.toLocaleString('fr-LU')} %)</td><td className="text-right font-bold">− {fmtEur(totals.discount)}</td></tr>
+                <tr><td>Descuento prestaciones ({discountPct.toLocaleString('es-AR')} %)</td><td className="text-right font-bold">− {fmtEur(totals.discount)}</td></tr>
               )}
-              <tr><td>Total HTVA</td><td className="text-right font-bold">{fmtEur(totals.ht)}</td></tr>
-              <tr><td>TVA</td><td className="text-right font-bold">{fmtEur(totals.tva)}</td></tr>
-              <tr><td className="text-lg font-bold">Total TVAC</td><td className="text-right text-lg font-bold">{fmtEur(ttc)}</td></tr>
+              <tr><td>Total sin IVA</td><td className="text-right font-bold">{fmtEur(totals.ht)}</td></tr>
+              <tr><td>IVA</td><td className="text-right font-bold">{fmtEur(totals.tva)}</td></tr>
+              <tr><td className="text-lg font-bold">Total con IVA</td><td className="text-right text-lg font-bold">{fmtEur(ttc)}</td></tr>
             </tbody>
           </table>
         </div>
 
         <div className="form-group mt-4">
-          <label>Notes</label>
+          <label>Notas</label>
           <textarea className="textarea" value={form.notes}
             onChange={(e) => setForm({ ...form, notes: e.target.value })} />
         </div>
 
         <div className="flex-row mt-4" style={{ justifyContent: 'flex-end', display: 'flex', gap: 10 }}>
-          <button className="btn" onClick={() => nav(editId ? `${base}/${editId}` : (sourceQuote ? `/quotes/${sourceQuote.id}` : base))}>Annuler</button>
+          <button className="btn" onClick={() => nav(editId ? `${base}/${editId}` : (sourceQuote ? `/quotes/${sourceQuote.id}` : base))}>Cancelar</button>
           <button className="btn btn-primary" onClick={save}>
-            {editId ? 'Enregistrer les modifications' : (isQuote ? 'Créer le devis' : 'Créer la facture')}
+            {editId ? 'Guardar cambios' : (isQuote ? 'Crear presupuesto' : 'Crear factura')}
           </button>
         </div>
       </div>

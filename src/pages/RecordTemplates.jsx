@@ -1,8 +1,8 @@
+import { RECORD_TYPES, recordTypeLabel } from '../lib/recordTypes.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { TEMPLATE_VARIABLES, placeholderTabHandler } from '../lib/recordTemplates.js';
 
-const RECORD_TYPES = ['Consultation', 'Vaccination', 'Chirurgie', 'Examen', 'Prescription', 'Autre'];
 
 const blankTemplate = () => ({ name: '', recordType: 'Consultation', title: '', description: '', treatment: '' });
 
@@ -19,7 +19,7 @@ export default function RecordTemplates() {
     try {
       setTemplates(await window.api.recordTemplates.list());
     } catch (e) {
-      alert('Erreur de chargement : ' + e.message);
+      alert('Error de cargando : ' + e.message);
     } finally {
       setLoading(false);
     }
@@ -34,12 +34,12 @@ export default function RecordTemplates() {
   }, [templates, search]);
 
   async function remove(t) {
-    if (!confirm(`Supprimer le modèle « ${t.name} » ?`)) return;
+    if (!confirm(`¿Eliminar la plantilla «${t.name}»?`)) return;
     try {
       await window.api.recordTemplates.delete(t.id);
       load();
     } catch (e) {
-      alert('Erreur : ' + e.message);
+      alert('Error : ' + e.message);
     }
   }
 
@@ -57,38 +57,38 @@ export default function RecordTemplates() {
   return (
     <div>
       <div className="page-header">
-        <h2>Modèles de rapports</h2>
-        {canEdit && <button className="btn btn-primary" onClick={() => setEditing(blankTemplate())}>+ Nouveau modèle</button>}
+        <h2>Plantillas de informes</h2>
+        {canEdit && <button className="btn btn-primary" onClick={() => setEditing(blankTemplate())}>+ Nueva plantilla</button>}
       </div>
 
       <div className="card">
         <input
           className="input"
-          placeholder="Rechercher un modèle…"
+          placeholder="Buscar una plantilla…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
         <div style={{ marginTop: 8, fontSize: '0.85rem', color: '#6b7280' }}>
-          {filtered.length} modèle{filtered.length > 1 ? 's' : ''}
-          {templates.length !== filtered.length ? ` (sur ${templates.length})` : ''}
-          {' '}— utilisables depuis « + Nouvel acte » dans la fiche d'un animal.
+          {filtered.length} plantilla{filtered.length > 1 ? 's' : ''}
+          {templates.length !== filtered.length ? ` (sobre ${templates.length})` : ''}
+          {' '}— Podés usarlas desde «+ Nueva prestación» en la ficha del animal.
         </div>
       </div>
 
       <div className="card">
         {loading ? (
-          <div className="empty-state">Chargement…</div>
+          <div className="empty-state">Cargando…</div>
         ) : filtered.length === 0 ? (
           <div className="empty-state">
-            Aucun modèle. Créez-en un pour pré-rédiger un compte-rendu que vous n'aurez plus qu'à compléter.
+            Todavía no hay plantillas. Creá una con el texto base del informe y completá los datos de cada paciente cuando la uses.
           </div>
         ) : (
           <table className="table">
             <thead>
               <tr>
-                <th>Nom</th>
-                <th>Type d'acte</th>
-                <th>Titre</th>
+                <th>Nombre</th>
+                <th>Type de prestación</th>
+                <th>Título</th>
                 <th></th>
               </tr>
             </thead>
@@ -96,14 +96,14 @@ export default function RecordTemplates() {
               {filtered.map((t) => (
                 <tr key={t.id}>
                   <td><strong>{t.name}</strong></td>
-                  <td>{t.recordType || '—'}</td>
+                  <td>{recordTypeLabel(t.recordType) || '—'}</td>
                   <td style={{ color: '#475569' }}>{t.title || '—'}</td>
                   <td style={{ whiteSpace: 'nowrap' }}>
                     {canEdit && (
                       <>
-                        <button className="btn btn-secondary" onClick={() => setEditing({ ...t })}>Modifier</button>
+                        <button className="btn btn-secondary" onClick={() => setEditing({ ...t })}>Editar</button>
                         <button className="btn" style={{ marginLeft: 6 }}
-                          onClick={() => setEditing({ ...t, id: undefined, name: `${t.name} (copie)` })}>Dupliquer</button>
+                          onClick={() => setEditing({ ...t, id: undefined, name: `${t.name} (copia)` })}>Duplicar</button>
                         <button className="btn" style={{ marginLeft: 6, color: '#dc2626' }} onClick={() => remove(t)}>×</button>
                       </>
                     )}
@@ -124,7 +124,7 @@ function TemplateEditor({ editing, setEditing, onCancel, onSaved }) {
   const rowsFor = (text, min) => Math.min(24, Math.max(min, String(text || '').split('\n').length + 1));
 
   async function save() {
-    if (!editing.name?.trim()) { alert('Donnez un nom au modèle.'); return; }
+    if (!editing.name?.trim()) { alert('Ingresá un nombre para la plantilla.'); return; }
     const payload = {
       name: editing.name.trim(),
       recordType: editing.recordType,
@@ -138,7 +138,7 @@ function TemplateEditor({ editing, setEditing, onCancel, onSaved }) {
       else await window.api.recordTemplates.create(payload);
       onSaved();
     } catch (e) {
-      alert('Erreur : ' + e.message);
+      alert('Error : ' + e.message);
     } finally {
       setSaving(false);
     }
@@ -147,53 +147,52 @@ function TemplateEditor({ editing, setEditing, onCancel, onSaved }) {
   return (
     <div>
       <div className="page-header">
-        <h2>{editing.id ? 'Modifier le modèle' : 'Nouveau modèle'}</h2>
+        <h2>{editing.id ? 'Editar plantilla' : 'Nueva plantilla'}</h2>
         <div>
-          <button className="btn" onClick={onCancel} disabled={saving}>Annuler</button>
+          <button className="btn" onClick={onCancel} disabled={saving}>Cancelar</button>
           <button className="btn btn-primary" style={{ marginLeft: 6 }} onClick={save} disabled={saving}>
-            {saving ? 'Enregistrement…' : 'Enregistrer'}
+            {saving ? 'Guardando…' : 'Guardar'}
           </button>
         </div>
       </div>
 
       <div className="card" style={{ fontSize: '0.85rem', color: '#475569', lineHeight: 1.6 }}>
-        <strong>Champs à compléter :</strong> écrivez-les entre crochets, ex. <code>[gauche/droit]</code> ou <code>[..]</code>.
-        Dans l'acte, <kbd>Tab</kbd> sélectionne le champ suivant (<kbd>Maj</kbd>+<kbd>Tab</kbd> le précédent) : il suffit de taper pour le remplacer.
+        <strong>Campos para completar:</strong> escribilos entre corchetes, por ejemplo <code>[izquierdo/derecho]</code> o <code>[..]</code>. En la prestación, <kbd>Tab</kbd> selecciona el campo siguiente (<kbd>Mayús</kbd>+<kbd>Tab</kbd> el anterior). Escribí para reemplazar el texto seleccionado.
         <br />
-        <strong>Remplis automatiquement depuis la fiche :</strong>{' '}
+        <strong>Se completan automáticamente con los datos de la ficha:</strong>{' '}
         {TEMPLATE_VARIABLES.map((v, i) => (
           <span key={v.key}>{i > 0 && ', '}<code>{`{{${v.key}}}`}</code> ({v.label})</span>
         ))}
-        . Une valeur absente de la fiche devient <code>[..]</code>.
+        . Si falta un dato en la ficha, se muestra <code>[..]</code>.
       </div>
 
       <div className="card">
         <div className="form-row">
           <div className="form-group">
-            <label>Nom du modèle *</label>
+            <label>Nombre de la plantilla *</label>
             <input className="input" value={editing.name} onChange={(e) => set('name', e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Type d'acte</label>
+            <label>Type de prestación</label>
             <select className="select" value={editing.recordType || ''} onChange={(e) => set('recordType', e.target.value)}>
-              {RECORD_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+              {RECORD_TYPES.map((t) => <option key={t} value={t}>{recordTypeLabel(t)}</option>)}
             </select>
           </div>
         </div>
         <div className="form-row cols-1">
           <div className="form-group">
-            <label>Titre de l'acte</label>
+            <label>Título del prestación</label>
             <input className="input" value={editing.title || ''} onKeyDown={(e) => placeholderTabHandler(e)}
               onChange={(e) => set('title', e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Description / examen clinique</label>
+            <label>Descripción / examen clínico</label>
             <textarea className="textarea" value={editing.description || ''} rows={rowsFor(editing.description, 8)}
               onKeyDown={(e) => placeholderTabHandler(e)} onChange={(e) => set('description', e.target.value)}
               style={{ fontFamily: 'inherit' }} />
           </div>
           <div className="form-group">
-            <label>Traitement / prescription</label>
+            <label>Tratamiento / receta</label>
             <textarea className="textarea" value={editing.treatment || ''} rows={rowsFor(editing.treatment, 5)}
               onKeyDown={(e) => placeholderTabHandler(e)} onChange={(e) => set('treatment', e.target.value)}
               style={{ fontFamily: 'inherit' }} />

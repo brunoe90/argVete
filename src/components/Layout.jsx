@@ -4,24 +4,24 @@ import { useAuth, ROLES } from '../context/AuthContext.jsx';
 import UpdateBanner from './UpdateBanner.jsx';
 
 const NAV = [
-  { to: '/dashboard', label: 'Tableau de bord', icon: '🏠', permission: null },
+  { to: '/dashboard', label: 'Panel principal', icon: '🏠', permission: null },
   { to: '/calendar', label: 'Agenda', icon: '📅', permission: 'agenda' },
-  { to: '/owners', label: 'Propriétaires', icon: '👥', permission: 'owners' },
-  { to: '/patients', label: 'Patients', icon: '🐾', permission: 'patients' },
-  { to: '/services', label: 'Actes', icon: '🩺', permission: 'invoices' },
-  { to: '/protocols', label: 'Protocoles', icon: '🧪', permission: 'invoices' },
-  { to: '/record-templates', label: 'Modèles de rapports', icon: '📋', permission: 'patients' },
-  { to: '/medicines', label: 'Médicaments', icon: '💊', permission: 'patients' },
-  { to: '/stock', label: 'Stock', icon: '📦', permission: 'patients' },
-  { to: '/reports', label: 'Rapports', icon: '📈', permission: 'reports' },
-  { to: '/referrals', label: 'Dossiers référés', icon: '🔗', permission: null },
-  { to: '/referring-vets', label: 'Vétérinaires référents', icon: '🩻', permission: null },
-  { to: '/invoices', label: 'Facturation', icon: '🧾', permission: 'invoices' },
-  { to: '/quotes', label: 'Devis', icon: '📝', permission: 'invoices' },
-  { to: '/sage', label: 'Export Sage', icon: '📊', permission: 'sage' },
-  { to: '/users', label: 'Utilisateurs', icon: '👤', permission: 'users' },
-  { to: '/security', label: 'Sécurité', icon: '🔒', permission: null },
-  { to: '/settings', label: 'Paramètres', icon: '⚙️', permission: 'settings' },
+  { to: '/owners', label: 'Propietarios', icon: '👥', permission: 'owners' },
+  { to: '/patients', label: 'Pacientes', icon: '🐾', permission: 'patients' },
+  { to: '/services', label: 'Prestaciones', icon: '🩺', permission: 'invoices' },
+  { to: '/protocols', label: 'Protocolos', icon: '🧪', permission: 'invoices' },
+  { to: '/record-templates', label: 'Plantillas de informes', icon: '📋', permission: 'patients' },
+  { to: '/medicines', label: 'Medicamentos', icon: '💊', permission: 'patients' },
+  { to: '/stock', label: 'Inventario', icon: '📦', permission: 'patients' },
+  { to: '/reports', label: 'Informes', icon: '📈', permission: 'reports' },
+  { to: '/referrals', label: 'Casos derivados', icon: '🔗', permission: null },
+  { to: '/referring-vets', label: 'Veterinarios derivantes', icon: '🩻', permission: null },
+  { to: '/invoices', label: 'Facturación', icon: '🧾', permission: 'invoices' },
+  { to: '/quotes', label: 'Presupuestos', icon: '📝', permission: 'invoices' },
+  { to: '/sage', label: 'Exportar a Sage', icon: '📊', permission: 'sage' },
+  { to: '/users', label: 'Usuarios', icon: '👤', permission: 'users' },
+  { to: '/security', label: 'Seguridad', icon: '🔒', permission: null },
+  { to: '/settings', label: 'Configuración', icon: '⚙️', permission: 'settings' },
 ];
 
 export default function Layout({ children }) {
@@ -41,7 +41,7 @@ export default function Layout({ children }) {
   return (
     <div className="layout">
       <div className="mobile-topbar">
-        <button className="mobile-menu-btn" onClick={() => setMobileOpen(true)} aria-label="Ouvrir le menu">☰</button>
+        <button className="mobile-menu-btn" onClick={() => setMobileOpen(true)} aria-label="Abrir el menú">☰</button>
         <img
           src="colveto-logo.png"
           alt="Colveto"
@@ -64,7 +64,7 @@ export default function Layout({ children }) {
             />
             <span style={{ display: 'none', fontFamily: "'DM Serif Display', serif", fontSize: '1.4rem', color: '#2563eb' }}>Colveto</span>
           </div>
-          <button className="sidebar-close-btn" onClick={() => setMobileOpen(false)} aria-label="Fermer le menu">✕</button>
+          <button className="sidebar-close-btn" onClick={() => setMobileOpen(false)} aria-label="Cerrar el menú">✕</button>
         </div>
         <nav className="sidebar-nav" onClick={() => setMobileOpen(false)}>
           {visibleNav.map((item) => (
@@ -81,7 +81,7 @@ export default function Layout({ children }) {
               <div style={{ fontSize: '0.75rem', color: '#6b7280', marginBottom: 8 }}>
                 {ROLES?.[user.role]?.label || user.role}
               </div>
-              <button className="btn btn-secondary" style={{ width: '100%' }} onClick={logout}>Déconnexion</button>
+              <button className="btn btn-secondary" style={{ width: '100%' }} onClick={logout}>Cerrar sesión</button>
             </div>
           )}
         </div>

@@ -1,3 +1,4 @@
+const { speciesLabel, recordTypeLabel } = require('./labels');
 const PDFDocument = require('pdfkit');
 const fs = require('fs');
 const path = require('path');
@@ -6,13 +7,13 @@ function fmtDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
   if (isNaN(d)) return iso;
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 function ageString(birthDate) {
   if (!birthDate) return '—';
   const years = (Date.now() - new Date(birthDate)) / (1000 * 60 * 60 * 24 * 365.25);
-  return years >= 1 ? `${Math.floor(years)} an(s)` : `${Math.floor(years * 12)} mois`;
+  return years >= 1 ? `${Math.floor(years)} año(s)` : `${Math.floor(years * 12)} meses`;
 }
 
 const C = {
@@ -55,7 +56,7 @@ function drawPaw(doc, cx, cy, s) {
   }
 }
 
-function renderPatientPdf({ patient, owner, records, followUps, dispensings, labResults, title = 'Dossier médical', recordsSectionTitle }, settings) {
+function renderPatientPdf({ patient, owner, records, followUps, dispensings, labResults, title = 'Historia clínica', recordsSectionTitle }, settings) {
   return new Promise((resolve, reject) => {
     try {
       const doc = new PDFDocument({ size: 'A4', margin: 48, bufferPages: true });
@@ -109,7 +110,7 @@ function renderPatientPdf({ patient, owner, records, followUps, dispensings, lab
       const cabinetW = metaX - cabinetTextX - 14;
 
       doc.fillColor(C.blue).font('Helvetica-Bold').fontSize(18)
-        .text(settings.clinicName || 'Cabinet vétérinaire', cabinetTextX, headerTop + 2, { width: cabinetW });
+        .text(settings.clinicName || 'Clínica veterinaria', cabinetTextX, headerTop + 2, { width: cabinetW });
       doc.fillColor(C.textMid).font('Helvetica').fontSize(9);
       if (settings.clinicAddress) doc.text(settings.clinicAddress, cabinetTextX, doc.y + 2, { width: cabinetW });
       if (settings.clinicPostalCode || settings.clinicCity) {
@@ -118,7 +119,7 @@ function renderPatientPdf({ patient, owner, records, followUps, dispensings, lab
       if (settings.clinicPhone) doc.text(`Tél : ${settings.clinicPhone}`, cabinetTextX, doc.y);
       if (settings.clinicEmail) doc.text(settings.clinicEmail, cabinetTextX, doc.y);
       if (settings.clinicVatNumber) {
-        doc.fillColor(C.text).font('Helvetica-Bold').text(`TVA : ${settings.clinicVatNumber}`, cabinetTextX, doc.y + 3);
+        doc.fillColor(C.text).font('Helvetica-Bold').text(`IVA: ${settings.clinicVatNumber}`, cabinetTextX, doc.y + 3);
       }
 
       // Title (right) — large italic green, auto-shrunk to fit its column on one line
@@ -129,7 +130,7 @@ function renderPatientPdf({ patient, owner, records, followUps, dispensings, lab
         .text(title, metaX, headerTop + 2, { width: metaW, align: 'right' });
       doc.rect(rightX - 50, headerTop + 50, 50, 3).fill(C.green);
       doc.fillColor(C.textMid).font('Helvetica').fontSize(9)
-        .text(`Édité le ${fmtDate(new Date().toISOString())}`, metaX, headerTop + 62, { width: metaW, align: 'right' });
+        .text(`Emitido el ${fmtDate(new Date().toISOString())}`, metaX, headerTop + 62, { width: metaW, align: 'right' });
 
       doc.y = 8 + headerH + 18;
 
@@ -140,20 +141,20 @@ function renderPatientPdf({ patient, owner, records, followUps, dispensings, lab
       doc.rect(ml, cardY, 5, cardH).fill(C.blue);
 
       doc.fillColor(C.textLabel).font('Helvetica-Bold').fontSize(7.5)
-        .text('PATIENT', ml + 16, cardY + 12, { width: contentW - 32, characterSpacing: 1 });
+        .text('Paciente', ml + 16, cardY + 12, { width: contentW - 32, characterSpacing: 1 });
       doc.fillColor(C.text).font('Helvetica-Bold').fontSize(16)
         .text(patient.name || '—', ml + 16, cardY + 24);
 
       // Grid of signalement
       const sigItems = [
-        ['Espèce', patient.species || '—'],
-        ['Race', patient.breed || '—'],
-        ['Sexe', patient.sex === 'M' ? 'Mâle' : patient.sex === 'F' ? 'Femelle' : '—'],
-        ['Né(e) le', fmtDate(patient.birthDate)],
-        ['Âge', ageString(patient.birthDate)],
-        ['Poids', patient.weight ? `${patient.weight} kg` : '—'],
-        ['Couleur', patient.color || '—'],
-        ['Stérilisé(e)', patient.sterilized ? 'Oui' : 'Non'],
+        ['Especie', speciesLabel(patient.species) || '—'],
+        ['Raza', patient.breed || '—'],
+        ['Sexo', patient.sex === 'M' ? 'macho' : patient.sex === 'F' ? 'Hembra' : '—'],
+        ['Nacimiento', fmtDate(patient.birthDate)],
+        ['edad', ageString(patient.birthDate)],
+        ['Peso', patient.weight ? `${patient.weight} kg` : '—'],
+        ['Color', patient.color || '—'],
+        ['Esterilizado(e)', patient.sterilized ? 'Sí' : 'No'],
       ];
       const sigGridY = cardY + 50;
       const sigCols = 4;
@@ -173,11 +174,11 @@ function renderPatientPdf({ patient, owner, records, followUps, dispensings, lab
         const xy = doc.y;
         doc.fillColor(C.textMid).font('Helvetica').fontSize(9);
         if (patient.microchipId) {
-          doc.font('Helvetica-Bold').text('N° puce : ', ml, xy, { continued: true })
+          doc.font('Helvetica-Bold').text('N.º de microchip: ', ml, xy, { continued: true })
             .font('Helvetica').text(patient.microchipId);
         }
         if (patient.allergies) {
-          doc.font('Helvetica-Bold').text('Allergies : ', ml, doc.y, { continued: true })
+          doc.font('Helvetica-Bold').text('Alergias : ', ml, doc.y, { continued: true })
             .font('Helvetica').text(patient.allergies);
         }
         doc.y += 6;
@@ -190,7 +191,7 @@ function renderPatientPdf({ patient, owner, records, followUps, dispensings, lab
         doc.rect(ml, oy, contentW, oh).fillAndStroke('white', C.greenBorder);
         doc.rect(ml, oy, 5, oh).fill(C.green);
         doc.fillColor(C.textLabel).font('Helvetica-Bold').fontSize(7.5)
-          .text('PROPRIÉTAIRE', ml + 16, oy + 10, { characterSpacing: 1 });
+          .text('Propietario', ml + 16, oy + 10, { characterSpacing: 1 });
         doc.fillColor(C.text).font('Helvetica-Bold').fontSize(12)
           .text(`${owner.firstName || ''} ${owner.lastName || ''}`.trim(), ml + 16, oy + 22);
         doc.fillColor(C.textMid).font('Helvetica').fontSize(9);
@@ -205,10 +206,10 @@ function renderPatientPdf({ patient, owner, records, followUps, dispensings, lab
       }
 
       // ===== Medical records section =====
-      drawSectionTitle(doc, recordsSectionTitle || `Actes médicaux (${records.length})`, C.blue, C.blueLight, C.blueBorder, ml, contentW);
+      drawSectionTitle(doc, recordsSectionTitle || `Prestaciones médicas (${records.length})`, C.blue, C.blueLight, C.blueBorder, ml, contentW);
       if (records.length === 0) {
         doc.fillColor(C.textMute).font('Helvetica-Oblique').fontSize(10)
-          .text('Aucun acte enregistré.', ml + 4, doc.y + 4);
+          .text('No hay prestaciones registradas.', ml + 4, doc.y + 4);
         doc.moveDown(0.5);
       } else {
         for (const r of records) {
@@ -221,7 +222,7 @@ function renderPatientPdf({ patient, owner, records, followUps, dispensings, lab
       // ===== Follow-ups =====
       if (followUps && followUps.length > 0) {
         if (doc.y > pageH - 180) doc.addPage();
-        drawSectionTitle(doc, `Rappels programmés (${followUps.length})`, C.green, C.greenLight, C.greenBorder, ml, contentW);
+        drawSectionTitle(doc, `Recordatorios programados (${followUps.length})`, C.green, C.greenLight, C.greenBorder, ml, contentW);
         for (const f of followUps) {
           if (doc.y > pageH - 100) doc.addPage();
           drawFollowUpRow(doc, f, ml, contentW);
@@ -232,14 +233,14 @@ function renderPatientPdf({ patient, owner, records, followUps, dispensings, lab
       // ===== Dispensings =====
       if (dispensings && dispensings.length > 0) {
         if (doc.y > pageH - 180) doc.addPage();
-        drawSectionTitle(doc, `Historique médicamenteux (${dispensings.length})`, C.blue, C.blueLight, C.blueBorder, ml, contentW);
+        drawSectionTitle(doc, `Historial de medicamentos (${dispensings.length})`, C.blue, C.blueLight, C.blueBorder, ml, contentW);
         drawDispensingsTable(doc, dispensings, ml, contentW);
       }
 
       // ===== Lab analyses =====
       if (labResults && labResults.length > 0) {
         if (doc.y > pageH - 180) doc.addPage();
-        drawSectionTitle(doc, `Analyses de laboratoire (${labResults.length})`, C.green, C.greenLight, C.greenBorder, ml, contentW);
+        drawSectionTitle(doc, `Análisis de laboratorio (${labResults.length})`, C.green, C.greenLight, C.greenBorder, ml, contentW);
         drawLabResults(doc, labResults, ml, contentW);
       }
 
@@ -257,11 +258,11 @@ function renderPatientPdf({ patient, owner, records, followUps, dispensings, lab
         doc.rect(0, fy, pageW, 3).fill(C.blue);
 
         doc.fillColor(C.green).font('Helvetica-BoldOblique').fontSize(10)
-          .text(patient.name || 'Dossier patient', 0, fy + 12, {
+          .text(patient.name || 'Expediente Paciente', 0, fy + 12, {
             width: pageW, align: 'center', lineBreak: false,
           });
         doc.fillColor(C.textMid).font('Helvetica').fontSize(8)
-          .text(`${settings.clinicName || ''} · Document confidentiel`, 0, fy + 28, {
+          .text(`${settings.clinicName || ''} · Documento confidencial`, 0, fy + 28, {
             width: pageW, align: 'center', lineBreak: false,
           });
         doc.fillColor(C.textMute).font('Helvetica').fontSize(7)
@@ -299,7 +300,7 @@ function drawRecordCard(doc, r, x, w) {
   doc.fillColor(C.blue).font('Helvetica-Bold').fontSize(10)
     .text(fmtDate(r.date), innerX, startY);
   doc.fillColor(C.textMid).font('Helvetica').fontSize(9)
-    .text('  ·  ' + (r.type || ''), innerX + 60, startY + 1);
+    .text('  ·  ' + (recordTypeLabel(r.type) || ''), innerX + 60, startY + 1);
 
   // Title
   doc.fillColor(C.text).font('Helvetica-Bold').fontSize(11)
@@ -308,7 +309,7 @@ function drawRecordCard(doc, r, x, w) {
   // Meta
   const meta = [];
   if (r.veterinarian) meta.push(`Vét. ${r.veterinarian}`);
-  if (r.weight) meta.push(`Poids ${r.weight} kg`);
+  if (r.weight) meta.push(`Peso ${r.weight} kg`);
   if (r.temperature) meta.push(`T° ${r.temperature}°C`);
   if (meta.length) {
     doc.fillColor(C.textMute).font('Helvetica').fontSize(8.5)
@@ -317,13 +318,13 @@ function drawRecordCard(doc, r, x, w) {
 
   if (r.description) {
     doc.fillColor(C.textLabel).font('Helvetica-Bold').fontSize(7)
-      .text('DESCRIPTION', innerX, doc.y + 6, { characterSpacing: 0.5 });
+      .text('DESCRIPCIÓN', innerX, doc.y + 6, { characterSpacing: 0.5 });
     doc.fillColor(C.text).font('Helvetica').fontSize(9.5)
       .text(r.description, innerX, doc.y + 1, { width: innerW });
   }
   if (r.treatment) {
     doc.fillColor(C.textLabel).font('Helvetica-Bold').fontSize(7)
-      .text('TRAITEMENT', innerX, doc.y + 6, { characterSpacing: 0.5 });
+      .text('Tratamiento', innerX, doc.y + 6, { characterSpacing: 0.5 });
     doc.fillColor(C.text).font('Helvetica').fontSize(9.5)
       .text(r.treatment, innerX, doc.y + 1, { width: innerW });
   }
@@ -364,7 +365,7 @@ function drawLabResults(doc, list, x, w) {
     // Column header
     doc.rect(x, y, w, 18).fillAndStroke('#f8fafc', C.border);
     doc.fillColor(C.textMid).font('Helvetica-Bold').fontSize(7.5);
-    const heads = ['Paramètre', 'Résultat', 'Réf.'];
+    const heads = ['Parámetro', 'Resultado', 'Ref.'];
     let cx = x;
     for (let i = 0; i < heads.length; i++) {
       doc.text(heads[i], cx + 6, y + 6, { width: colW[i] - 12, align: i === 0 ? 'left' : 'right' });
@@ -406,7 +407,7 @@ function drawLabResults(doc, list, x, w) {
 
 function drawDispensingsTable(doc, list, x, w) {
   const colW = [w * 0.13, w * 0.32, w * 0.22, w * 0.18, w * 0.15];
-  const headers = ['Date', 'Médicament', 'Quantité', 'Lot', 'Péremption'];
+  const headers = ['Fecha', 'Medicamento', 'Cantidad', 'Lote', 'Vencimiento'];
   let y = doc.y;
   doc.rect(x, y, w, 20).fillAndStroke('#f8fafc', C.border);
   doc.fillColor(C.textMid).font('Helvetica-Bold').fontSize(7.5);
@@ -468,7 +469,7 @@ function renderLabPdf(results, patient, owner, settings) {
       let cx = ml;
       if (lp) { try { doc.image(lp, ml, headerTop, { fit: [70, 70] }); cx = ml + 85; } catch { /* ignore */ } }
       doc.fillColor(C.blue).font('Helvetica-Bold').fontSize(16)
-        .text(settings.clinicName || 'Cabinet vétérinaire', cx, headerTop, { width: contentW * 0.55 });
+        .text(settings.clinicName || 'Clínica veterinaria', cx, headerTop, { width: contentW * 0.55 });
       doc.fillColor(C.textMid).font('Helvetica').fontSize(9);
       if (settings.clinicAddress) doc.text(settings.clinicAddress, cx, doc.y, { width: contentW * 0.55 });
       if (settings.clinicPhone) doc.text(`Tél : ${settings.clinicPhone}`, cx, doc.y);
@@ -476,18 +477,18 @@ function renderLabPdf(results, patient, owner, settings) {
       const metaX = ml + contentW * 0.55;
       const metaW = contentW * 0.45;
       doc.fillColor(C.green).font('Helvetica-BoldOblique').fontSize(24)
-        .text('Analyses', metaX, headerTop, { width: metaW, align: 'right' });
+        .text('Análisis', metaX, headerTop, { width: metaW, align: 'right' });
       doc.fillColor(C.textMid).font('Helvetica').fontSize(9)
-        .text(`Édité le ${fmtDate(new Date().toISOString())}`, metaX, headerTop + 40, { width: metaW, align: 'right' });
+        .text(`Emitido el ${fmtDate(new Date().toISOString())}`, metaX, headerTop + 40, { width: metaW, align: 'right' });
 
       doc.y = 8 + headerH + 16;
 
       // Patient / owner
       doc.fillColor(C.text).font('Helvetica-Bold').fontSize(13).text(patient?.name || '—', ml, doc.y);
       doc.fillColor(C.textMid).font('Helvetica').fontSize(10);
-      const pl = [patient?.species, patient?.breed].filter(Boolean).join(' · ');
+      const pl = [speciesLabel(patient?.species), patient?.breed].filter(Boolean).join(' · ');
       if (pl) doc.text(pl, ml, doc.y);
-      if (owner) doc.text(`Propriétaire : ${(owner.firstName || '')} ${(owner.lastName || '')}`.trim(), ml, doc.y);
+      if (owner) doc.text(`Propietario : ${(owner.firstName || '')} ${(owner.lastName || '')}`.trim(), ml, doc.y);
       doc.moveDown(0.8);
 
       drawLabResults(doc, results || [], ml, contentW);
@@ -501,7 +502,7 @@ function renderLabPdf(results, patient, owner, settings) {
         doc.rect(0, fy, pageW, 44).fill(C.blueLight);
         doc.rect(0, fy, pageW, 3).fill(C.blue);
         doc.fillColor(C.textMid).font('Helvetica').fontSize(8)
-          .text(`${settings.clinicName || ''} · Document confidentiel`, 0, fy + 14, { width: pageW, align: 'center', lineBreak: false });
+          .text(`${settings.clinicName || ''} · Documento confidencial`, 0, fy + 14, { width: pageW, align: 'center', lineBreak: false });
         doc.fillColor(C.textMute).font('Helvetica').fontSize(7)
           .text(`Page ${i + 1} / ${pr.count}`, ml, pageH - 12, { width: contentW, align: 'right', lineBreak: false });
         doc.page.margins.bottom = sb;

@@ -1,39 +1,40 @@
+import { speciesLabel } from './species.js';
 // Modèles de rapports : substitution des variables de la fiche et navigation
 // au clavier entre les champs à compléter. Syntaxe décrite dans
 // server-deploy/record-templates-seed.js.
 
 export const TEMPLATE_VARIABLES = [
-  { key: 'animal', label: 'nom de l\'animal' },
-  { key: 'espece', label: 'espèce' },
-  { key: 'race', label: 'race' },
-  { key: 'sexe', label: 'sexe (et stérilisation)' },
-  { key: 'age', label: 'âge' },
-  { key: 'poids', label: 'dernier poids connu' },
-  { key: 'date', label: 'date de l\'acte' },
+  { key: 'animal', label: 'Nombre del animal' },
+  { key: 'espece', label: 'Especie' },
+  { key: 'race', label: 'Raza' },
+  { key: 'sexe', label: 'sexo (y esterilización)' },
+  { key: 'age', label: 'edad' },
+  { key: 'poids', label: 'último peso conocido' },
+  { key: 'date', label: 'fecha de la prestación' },
 ];
 
 function ageOf(birthDate) {
   if (!birthDate) return '';
   const years = (Date.now() - new Date(birthDate)) / (1000 * 60 * 60 * 24 * 365.25);
   if (isNaN(years) || years < 0) return '';
-  return years >= 1 ? `${Math.floor(years)} an(s)` : `${Math.floor(years * 12)} mois`;
+  return years >= 1 ? `${Math.floor(years)} año(s)` : `${Math.floor(years * 12)} meses`;
 }
 
 function sexOf(patient) {
-  if (patient.sex === 'M') return patient.sterilized ? 'mâle castré' : 'mâle';
-  if (patient.sex === 'F') return patient.sterilized ? 'femelle stérilisée' : 'femelle';
+  if (patient.sex === 'M') return patient.sterilized ? 'macho castrado' : 'macho';
+  if (patient.sex === 'F') return patient.sterilized ? 'hembra castrada' : 'hembra';
   return '';
 }
 
 export function templateVars(patient, { weight, date } = {}) {
   return {
     animal: patient?.name || '',
-    espece: patient?.species || '',
+    espece: speciesLabel(patient?.species) || '',
     race: patient?.breed || '',
     sexe: patient ? sexOf(patient) : '',
     age: ageOf(patient?.birthDate),
     poids: weight != null && weight !== '' ? String(weight).replace('.', ',') : '',
-    date: date ? new Date(date).toLocaleDateString('fr-FR') : '',
+    date: date ? new Date(date).toLocaleDateString('es-AR') : '',
   };
 }
 

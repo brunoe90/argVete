@@ -52,7 +52,7 @@ function killBrowser(b) {
 }
 
 async function getBrowser() {
-  if (!puppeteer) throw new Error('puppeteer non installé');
+  if (!puppeteer) throw new Error('puppeteer no instalado');
   if (browserPromise) {
     let b = null;
     try { b = await browserPromise; } catch { /* lancement échoué → relance */ }

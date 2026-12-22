@@ -14,31 +14,21 @@ export function TermsText() {
       padding: '10px 14px', background: 'var(--bg-subtle, #f9fafb)', textAlign: 'left',
     }}>
       <p style={{ marginTop: 0 }}>
-        <strong>Logiciel libre et gratuit.</strong> Colveto est distribué gratuitement sous licence
-        libre GNU AGPL-3.0. Il n'y a ni vente, ni abonnement, ni contrat de service.
+        <strong>Software libre y gratuito.</strong> Colveto se distribuye gratuitamente bajo la licencia
+        libre GNU AGPL-3.0. No hay venta, suscripción ni contrato de servicio.
       </p>
       <p>
-        <strong>Sans aucune garantie.</strong> Colveto est fourni « tel quel ». Ses auteurs ne garantissent
-        ni son bon fonctionnement, ni son adaptation à votre activité, et ne peuvent être tenus
-        responsables d'aucun dommage lié à son utilisation, y compris une perte de données ou une
-        erreur de facturation, dans les limites prévues par la loi (articles 15 et 16 de la licence).
+        <strong>Sin ninguna garantía.</strong> Colveto se ofrece tal cual. Sus autores no garantizan su funcionamiento ni su adecuación a tu actividad. En los límites previstos por la ley, no se responsabilizan por daños relacionados con su uso, incluidas pérdidas de datos y errores de facturación (artículos 15 y 16 de la licencia).
       </p>
       <p>
-        <strong>Vos données restent chez vous.</strong> Elles sont enregistrées uniquement sur vos
-        ordinateurs ou votre serveur, jamais chez les auteurs de Colveto. Votre cabinet est seul
-        responsable de leur traitement au sens du RGPD, de leur sécurité et de leurs{' '}
-        <strong>sauvegardes</strong>. Vérifiez régulièrement que les sauvegardes fonctionnent et
-        conservez-en une copie hors du cabinet.
+        <strong>Tus datos permanecen en tus equipos.</strong> Los datos se guardan únicamente en tus equipos o servidor. Los autores de Colveto no los almacenan. La clínica es la única responsable de su tratamiento conforme al RGPD, su seguridad y sus{' '}
+        <strong>copias de seguridad</strong>. Verificá periódicamente las copias de seguridad y conservá una fuera de la clínica.
       </p>
       <p>
-        <strong>Vos obligations légales restent les vôtres.</strong> Colveto vous aide, mais ne garantit
-        pas la conformité de votre cabinet : facturation et mentions obligatoires, TVA et comptabilité,
-        protection des données, tenue des registres de médicaments, déclarations d'utilisation
-        d'antibiotiques auprès des autorités, etc. Contrôlez ce que le logiciel produit.
+        <strong>Tus obligaciones legales siguen siendo tu responsabilidad.</strong> Colveto te ayuda, pero no garantiza que la clínica cumpla sus obligaciones de facturación, IVA, contabilidad, protección de datos, registro de medicamentos y declaración del uso de antibióticos ante las autoridades. Revisá los resultados del programa.
       </p>
       <p style={{ marginBottom: 0 }}>
-        <strong>Support communautaire.</strong> L'aide est apportée bénévolement par la communauté
-        (questions sur la page GitHub du projet), sans délai ni obligation de réponse.
+        <strong>Soporte de la comunidad.</strong> La comunidad brinda ayuda voluntaria en la página de GitHub del proyecto, sin plazos ni obligación de responder.
       </p>
     </div>
   );
@@ -49,7 +39,7 @@ export function TermsCheckbox({ checked, onChange }) {
     <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 12, fontSize: 14, textAlign: 'left' }}>
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)}
         style={{ marginTop: 3 }} />
-      <span>J'ai lu ces conditions et je les accepte au nom du cabinet.</span>
+      <span>Leí estas condiciones y las acepto en nombre de la clínica.</span>
     </label>
   );
 }

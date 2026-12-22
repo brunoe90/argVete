@@ -5,7 +5,7 @@ function fmtDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
   if (isNaN(d)) return iso;
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 function daysUntil(iso) {
@@ -17,9 +17,9 @@ function daysUntil(iso) {
 
 function expiryBadge(iso) {
   const days = daysUntil(iso);
-  if (days < 0) return { label: 'Périmé', color: '#dc2626' };
-  if (days <= 30) return { label: `Périme dans ${days}j`, color: '#dc2626' };
-  if (days <= 90) return { label: `Périme dans ${days}j`, color: '#f59e0b' };
+  if (days < 0) return { label: 'Vencido', color: '#dc2626' };
+  if (days <= 30) return { label: days === 0 ? 'Vence hoy' : days === 1 ? 'Vence mañana' : `Vence en ${days} días`, color: '#dc2626' };
+  if (days <= 90) return { label: days === 0 ? 'Vence hoy' : days === 1 ? 'Vence mañana' : `Vence en ${days} días`, color: '#f59e0b' };
   return null;
 }
 
@@ -42,7 +42,7 @@ export default function Stock() {
     if (!qtyEdit) return;
     const v = Number(String(qtyEdit.value).replace(',', '.'));
     if (isNaN(v) || v < 0) {
-      alert('Quantité invalide.');
+      alert('Cantidad no válida.');
       return;
     }
     try {
@@ -50,7 +50,7 @@ export default function Stock() {
       setQtyEdit(null);
       load();
     } catch (e) {
-      alert('Erreur: ' + e.message);
+      alert('Error: ' + e.message);
     }
   }
 
@@ -72,9 +72,9 @@ export default function Stock() {
     <div>
       <div className="page-header">
         <div>
-          <h2>Stock</h2>
+          <h2>Inventario</h2>
           <div style={{ color: '#6b7280', fontSize: '0.9rem' }}>
-            <Link to="/medicines">→ Aller au catalogue des médicaments</Link> pour ajouter de nouveaux lots
+            <Link to="/medicines">→ Ir al catálogo de medicamentos</Link> para agregar lotes nuevos
           </div>
         </div>
       </div>
@@ -82,42 +82,42 @@ export default function Stock() {
       <div className="card">
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
           <button className={'btn ' + (filter === 'all' ? 'btn-primary' : 'btn-secondary')} onClick={() => setFilter('all')}>
-            Tous les lots actifs
+            Todos los lotes activos
           </button>
           <button className={'btn ' + (filter === 'expiring30' ? 'btn-primary' : 'btn-secondary')} onClick={() => setFilter('expiring30')}>
-            ⚠️ Périme dans 30j
+            ⚠️ Vencen en 30 días
           </button>
           <button className={'btn ' + (filter === 'expiring90' ? 'btn-primary' : 'btn-secondary')} onClick={() => setFilter('expiring90')}>
-            Périme dans 90j
+            Vencen en 90 días
           </button>
           <button className={'btn ' + (filter === 'lowStock' ? 'btn-primary' : 'btn-secondary')} onClick={() => setFilter('lowStock')}>
-            📉 Stock bas
+            📉 Inventario bajo
           </button>
           <button className={'btn ' + (filter === 'empty' ? 'btn-primary' : 'btn-secondary')} onClick={() => setFilter('empty')}>
-            Inclure lots épuisés
+            Incluir lotes agotados
           </button>
         </div>
-        <input className="input" placeholder="Rechercher par médicament, numéro de lot, fournisseur…"
+        <input className="input" placeholder="Buscar por medicamento, número de lote, proveedor…"
           value={search} onChange={(e) => setSearch(e.target.value)} />
         <div style={{ marginTop: 8, fontSize: '0.85rem', color: '#6b7280' }}>
-          {filtered.length} lot{filtered.length > 1 ? 's' : ''}
-          {lots.length !== filtered.length ? ` (sur ${lots.length})` : ''}
+          {filtered.length} lote{filtered.length > 1 ? 's' : ''}
+          {lots.length !== filtered.length ? ` (sobre ${lots.length})` : ''}
         </div>
       </div>
 
       <div className="card">
         {filtered.length === 0 ? (
-          <div className="empty-state">Aucun lot pour les critères sélectionnés.</div>
+          <div className="empty-state">No hay lotes que coincidan con los filtros.</div>
         ) : (
           <table className="table">
             <thead>
               <tr>
-                <th>Médicament</th>
-                <th>N° Lot</th>
-                <th>Péremption</th>
-                <th style={{ textAlign: 'right' }}>Restant</th>
-                <th>Fournisseur</th>
-                <th>Reçu le</th>
+                <th>Medicamento</th>
+                <th>N° Lote</th>
+                <th>Vencimiento</th>
+                <th style={{ textAlign: 'right' }}>Restante</th>
+                <th>Proveedor</th>
+                <th>Recibido el</th>
               </tr>
             </thead>
             <tbody>
@@ -154,17 +154,17 @@ export default function Stock() {
                             }}
                           />
                           <span style={{ color: '#6b7280' }}>{l.baseUnit}</span>
-                          <button className="btn" style={{ color: '#16a34a', padding: '2px 8px' }} onClick={saveQty} title="Valider">✓</button>
-                          <button className="btn" style={{ padding: '2px 8px' }} onClick={() => setQtyEdit(null)} title="Annuler">×</button>
+                          <button className="btn" style={{ color: '#16a34a', padding: '2px 8px' }} onClick={saveQty} title="Validar">✓</button>
+                          <button className="btn" style={{ padding: '2px 8px' }} onClick={() => setQtyEdit(null)} title="Cancelar">×</button>
                         </span>
                       ) : (
                         <span
                           style={{ cursor: 'pointer' }}
-                          title="Cliquer pour corriger la quantité restante (perte, casse, inventaire…)"
+                          title="Hacé clic para ajustar la cantidad restante por pérdida, rotura o recuento"
                           onClick={() => setQtyEdit({ id: l.id, value: String(l.remainingQuantityBaseUnit) })}
                         >
-                          {Number(l.remainingQuantityBaseUnit).toLocaleString('fr-LU')} {l.baseUnit}
-                          <span style={{ color: '#9ca3af', fontSize: '0.85em' }}> / {Number(l.initialQuantityBaseUnit).toLocaleString('fr-LU')}</span>
+                          {Number(l.remainingQuantityBaseUnit).toLocaleString('es-AR')} {l.baseUnit}
+                          <span style={{ color: '#9ca3af', fontSize: '0.85em' }}> / {Number(l.initialQuantityBaseUnit).toLocaleString('es-AR')}</span>
                           {' '}✎
                         </span>
                       )}

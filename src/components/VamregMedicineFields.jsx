@@ -86,21 +86,21 @@ export default function VamregMedicineFields({ editing, setEditing }) {
       <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
         <input type="checkbox" checked={!!editing.vamregDeclare}
           onChange={(e) => set({ vamregDeclare: e.target.checked ? 1 : 0, vamregProductType: editing.vamregProductType || 'BE' })} />
-        🇧🇪 Antibiotique à déclarer à VAMREG
+        🇧🇪 Antibiotique a déclarer a VAMREG
       </label>
       {!!editing.vamregDeclare && (
         <div style={{ marginTop: 10 }}>
           {error && <div style={{ color: '#b91c1c', fontSize: '0.85rem', marginBottom: 8 }}>{error}</div>}
           <div style={{ display: 'flex', gap: 16, marginBottom: 10, fontSize: '0.9rem' }}>
-            <label><input type="radio" checked={type === 'BE'} onChange={() => set({ vamregProductType: 'BE' })} /> Produit autorisé en Belgique (CNK)</label>
-            <label><input type="radio" checked={type === 'FOREIGN'} onChange={() => set({ vamregProductType: 'FOREIGN' })} /> Produit étranger</label>
+            <label><input type="radio" checked={type === 'BE'} onChange={() => set({ vamregProductType: 'BE' })} /> Producto autorisé en Belgique (CNK)</label>
+            <label><input type="radio" checked={type === 'FOREIGN'} onChange={() => set({ vamregProductType: 'FOREIGN' })} /> Producto étranger</label>
           </div>
 
           <div className="form-row">
-            <label>{type === 'BE' ? 'Rechercher dans la liste VAMREG (nom ou CNK)' : 'Rechercher dans les produits étrangers fréquents (facultatif)'}</label>
+            <label>{type === 'BE' ? 'Buscar en VAMREG (nombre o CNK)' : 'Buscar entre los productos extranjeros frecuentes (opcional)'}</label>
             <div>
             <input className="input" value={query} onChange={(e) => setQuery(e.target.value)}
-              placeholder={type === 'BE' ? 'ex. Florkem ou 2630648' : 'ex. Penstrep'} />
+              placeholder={type === 'BE' ? 'ex. Florkem o 2630648' : 'ex. Penstrep'} />
             {matches.length > 0 && (
               <div style={{ border: '1px solid #e5e7eb', borderRadius: 6, background: 'white', maxHeight: 220, overflow: 'auto', marginTop: 4 }}>
                 {matches.map((p) => (
@@ -119,7 +119,7 @@ export default function VamregMedicineFields({ editing, setEditing }) {
 
           {type === 'BE' ? (
             <div className="form-row">
-              <label>Code CNK *</label>
+              <label>Código CNK *</label>
               <div>
                 <input className="input" value={editing.vamregCnk || ''} maxLength={7} inputMode="numeric"
                   onChange={(e) => set({ vamregCnk: e.target.value.replace(/\D/g, ''), vamregProductLabel: '' })} />
@@ -130,21 +130,21 @@ export default function VamregMedicineFields({ editing, setEditing }) {
             <>
               <div className="form-grid-2">
                 <div className="form-row">
-                  <label>Nom du produit *</label>
+                  <label>Nombre del producto *</label>
                   <input className="input" value={foreign.foreignProductName || ''} onChange={(e) => setForeign({ foreignProductName: e.target.value })} />
                 </div>
                 <div className="form-row">
-                  <label>N° d'autorisation (AMM) *</label>
+                  <label>N° de autorisation (AMM) *</label>
                   <input className="input" value={foreign.foreignMaNumber || ''} onChange={(e) => setForeign({ foreignMaNumber: e.target.value })} />
                 </div>
               </div>
               <div className="form-grid-2">
                 <div className="form-row">
-                  <label>Titulaire de l'AMM</label>
+                  <label>Titulaire del AMM</label>
                   <input className="input" value={foreign.foreignMaHolder || ''} onChange={(e) => setForeign({ foreignMaHolder: e.target.value })} />
                 </div>
                 <div className="form-row">
-                  <label>Taille du conditionnement * (ex. 100 ml)</label>
+                  <label>Taille del conditionnement * (ex. 100 ml)</label>
                   <input className="input" value={foreign.packSize || ''} onChange={(e) => setForeign({ packSize: e.target.value })} />
                 </div>
               </div>
@@ -153,19 +153,19 @@ export default function VamregMedicineFields({ editing, setEditing }) {
 
           <div className="form-grid-2">
             <div className="form-row">
-              <label>Contenu d'un conditionnement * (en {editing.baseUnit})</label>
+              <label>Contenido por envase * (en {editing.baseUnit})</label>
               <div>
                 <input className="input" type="text" inputMode="decimal" value={editing.vamregPackBaseUnits ?? ''}
                   onChange={(e) => set({ vamregPackBaseUnits: e.target.value.replace(',', '.') })} />
                 <div style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: 4 }}>
-                  Sert à convertir les quantités en conditionnements pour VAMREG.
+                  Este valor permite convertir las cantidades en envases para VAMREG.
                 </div>
               </div>
             </div>
             <div className="form-row">
-              <label>Fournisseur habituel (type)</label>
+              <label>Proveedor habituel (type)</label>
               <select className="select" value={editing.vamregProviderType || ''} onChange={(e) => set({ vamregProviderType: e.target.value })}>
-                <option value="">Valeur par défaut du cabinet</option>
+                <option value="">Valor predeterminado de la clínica</option>
                 {providers.map((p) => <option key={p.code} value={p.code}>{p.fr}</option>)}
               </select>
             </div>

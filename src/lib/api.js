@@ -18,7 +18,7 @@ export function setToken(t) {
 }
 
 async function http(method, path, body, query) {
-  if (!_apiBase) throw new Error('API non configurée');
+  if (!_apiBase) throw new Error('API sin configurar');
   let url = `${_apiBase}${path}`;
   if (query) {
     const qs = Object.entries(query)
@@ -57,7 +57,7 @@ async function http(method, path, body, query) {
 // Can't reuse http(): that one always sets Content-Type: application/json,
 // which would strip the multipart boundary the browser needs to add itself.
 async function httpUpload(path, formData) {
-  if (!_apiBase) throw new Error('API non configurée');
+  if (!_apiBase) throw new Error('API sin configurar');
   const headers = {};
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -195,7 +195,7 @@ export const api = {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         cache: 'no-store',
       });
-      if (!res.ok) throw new Error('Rapport PDF introuvable');
+      if (!res.ok) throw new Error('No se encontró el informe PDF');
       return URL.createObjectURL(await res.blob());
     },
     resultEmailPreview: (id) => http('GET', `/api/lab/results/${id}/email-preview`),
@@ -361,7 +361,7 @@ export const api = {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         cache: 'no-store',
       });
-      if (!res.ok) throw new Error('Fichier introuvable');
+      if (!res.ok) throw new Error('No se encontró el archivo');
       return URL.createObjectURL(await res.blob());
     },
   },
@@ -378,7 +378,7 @@ export const api = {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         cache: 'no-store',
       });
-      if (!res.ok) throw new Error('Fichier introuvable');
+      if (!res.ok) throw new Error('No se encontró el archivo');
       return URL.createObjectURL(await res.blob());
     },
   },
@@ -405,9 +405,9 @@ export const api = {
         if (!byOwner.has(p.ownerId)) byOwner.set(p.ownerId, []);
         byOwner.get(p.ownerId).push(p);
       }
-      const head = ['N° client', 'Nom', 'Prénom', 'Email', 'Téléphone', 'Adresse', 'Code postal', 'Ville',
-        'Remarques client', 'N° animal', "Nom de l'animal", 'Espèce', 'Race', 'Sexe', 'Stérilisé',
-        'Date de naissance', 'N° de puce', 'Robe', 'Poids', 'Allergies', 'Remarques animal'];
+      const head = ['N.º de cliente', 'Apellido', 'Nombre', 'Correo electrónico', 'Teléfono', 'Dirección', 'Código postal', 'Ciudad',
+        'Observaciones del cliente', 'N° animal', "Nombre del animal", 'Especie', 'Raza', 'Sexo', 'Esterilizado',
+        'Fecha de nacimiento', 'N.º de microchip', 'Pelaje', 'Peso', 'Alergias', 'Observaciones del animal'];
       const cell = (v) => {
         if (v === null || v === undefined) return '';
         const str = String(v);

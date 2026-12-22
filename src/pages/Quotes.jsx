@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 export const QUOTE_STATUS_LABELS = {
-  draft: 'Brouillon', sent: 'Envoyé', accepted: 'Accepté', refused: 'Refusé', invoiced: 'Facturé',
+  draft: 'Borrador', sent: 'Enviado', accepted: 'Aceptado', refused: 'Rechazado', invoiced: 'Facturado',
 };
 
 export default function Quotes() {
@@ -17,14 +17,14 @@ export default function Quotes() {
   return (
     <div>
       <div className="page-header">
-        <h2>Devis</h2>
-        <Link to="/quotes/new" className="btn btn-primary">+ Nouveau devis</Link>
+        <h2>Presupuestos</h2>
+        <Link to="/quotes/new" className="btn btn-primary">+ Nuevo presupuesto</Link>
       </div>
 
       <div className="card">
         <div className="flex-row mb-4">
           <select className="select" value={filter} onChange={(e) => setFilter(e.target.value)} style={{ maxWidth: 200 }}>
-            <option value="">Tous les statuts</option>
+            <option value="">Todos los estados</option>
             {Object.entries(QUOTE_STATUS_LABELS).map(([k, label]) => (
               <option key={k} value={k}>{label}</option>
             ))}
@@ -33,13 +33,13 @@ export default function Quotes() {
         </div>
 
         {filtered.length === 0 ? (
-          <div className="empty-state">Aucun devis.</div>
+          <div className="empty-state">No hay presupuestos.</div>
         ) : (
           <table className="table">
             <thead>
               <tr>
-                <th>Numéro</th><th>Date</th><th>Client</th><th>Patient</th>
-                <th>Statut</th><th className="text-right">Montant TTC</th><th>Facture</th>
+                <th>Número</th><th>Fecha</th><th>Cliente</th><th>Paciente</th>
+                <th>Estado</th><th className="text-right">Importe con IVA</th><th>Factura</th>
               </tr>
             </thead>
             <tbody>

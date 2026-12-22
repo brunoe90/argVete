@@ -1,3 +1,4 @@
+import { speciesLabel } from '../lib/species.js';
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import SearchSelect from '../components/SearchSelect.jsx';
@@ -27,30 +28,30 @@ export default function Patients() {
   const fmtDt = (v) => {
     if (!v) return '';
     const d = new Date(v);
-    return isNaN(d) ? v : d.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return isNaN(d) ? v : d.toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   };
   const assignUnmatched = async (resultId) => {
     const pid = assignSel[resultId];
-    if (!pid) { showToast('Choisissez d\'abord un patient', 'warning'); return; }
+    if (!pid) { showToast('Elegí de abord un Paciente', 'warning'); return; }
     try {
       await window.api.lab.assign(resultId, pid);
-      showToast('Analyse rattachée au patient', 'success');
+      showToast('Análisis vinculado al paciente', 'success');
       loadUnmatched();
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     }
   };
 
   const remove = async (p) => {
-    if (!confirm(`Supprimer définitivement ${p.name} ? Cette action est irréversible (ses actes médicaux et rappels seront aussi supprimés).`)) return;
+    if (!confirm(`¿Eliminar definitivamente ${p.name}? Esta acción es irreversible. También se eliminarán las prestaciones médicas y los recordatorios.`)) return;
     try {
       await window.api.patients.delete(p.id);
       load();
     } catch (e) {
       const msg = /FOREIGN KEY|constraint/i.test(e.message)
-        ? 'Impossible : ce patient a des factures liées. Supprimez les factures d\'abord.'
+        ? 'No se puede eliminar al paciente porque tiene facturas vinculadas.'
         : e.message;
-      showToast('Erreur : ' + msg, 'error');
+      showToast('Error : ' + msg, 'error');
     }
   };
 
@@ -76,18 +77,17 @@ export default function Patients() {
   return (
     <div>
       <div className="page-header">
-        <h2>Patients (animaux)</h2>
+        <h2>Pacientes (animales)</h2>
         <button className="btn btn-primary" onClick={() => { setEditing(null); setShowModal(true); }}>
-          + Nouveau patient
+          + Nuevo paciente
         </button>
       </div>
 
       {unmatched.length > 0 && (
         <div className="card" style={{ background: '#fff7ed', border: '1px solid #fed7aa' }}>
-          <h3 className="mt-2" style={{ marginTop: 0 }}>🔬 Analyses non rattachées ({unmatched.length})</h3>
+          <h3 className="mt-2" style={{ marginTop: 0 }}>🔬 Análisis sin vincular ({unmatched.length})</h3>
           <p className="text-light" style={{ marginTop: 0 }}>
-            Ces résultats reçus du laboratoire n'ont pas pu être associés automatiquement à un patient.
-            Choisissez le patient correspondant et rattachez-les.
+            No se pudieron asociar estos resultados automáticamente. Elegí el paciente y vinculá los resultados.
           </p>
           {unmatched.map((u) => (
             <div key={u.id} style={{
@@ -96,9 +96,9 @@ export default function Patients() {
             }}>
               <div style={{ flex: '1 1 260px', fontSize: 13 }}>
                 <strong>{u.patientName || '—'}</strong>
-                {u.clientLastName ? ` · propriétaire ${u.clientLastName}` : ''}
+                {u.clientLastName ? ` · Propietario ${u.clientLastName}` : ''}
                 <div className="text-light" style={{ fontSize: 12 }}>
-                  {[u.instrument, fmtDt(u.runDate), `${u.assays.length} paramètre(s)`].filter(Boolean).join(' · ')}
+                  {[u.instrument, fmtDt(u.runDate), `${u.assays.length} parámetro(s)`].filter(Boolean).join(' · ')}
                 </div>
               </div>
               <div style={{ flex: '1 1 240px' }}>
@@ -107,37 +107,37 @@ export default function Patients() {
                   onChange={(pid) => setAssignSel((s) => ({ ...s, [u.id]: pid }))}
                   options={patients.map((p) => ({
                     id: p.id,
-                    label: `${p.name} (${p.species})`,
+                    label: `${p.name} (${speciesLabel(p.species)})`,
                     sub: `${p.ownerLastName} ${p.ownerFirstName}`,
                     keywords: `${p.ownerLastName} ${p.ownerFirstName} ${p.breed || ''}`,
                   }))}
-                  placeholder="Choisir un patient…"
+                  placeholder="Elegir un Paciente…"
                 />
               </div>
-              <button className="btn btn-sm btn-primary" onClick={() => assignUnmatched(u.id)}>Rattacher</button>
+              <button className="btn btn-sm btn-primary" onClick={() => assignUnmatched(u.id)}>Vincular</button>
             </div>
           ))}
         </div>
       )}
 
       <div className="card">
-        <input className="input mb-4" placeholder="Rechercher…"
+        <input className="input mb-4" placeholder="Buscar…"
           value={search} onChange={(e) => setSearch(e.target.value)} style={{ maxWidth: 300 }} />
         {filtered.length === 0 ? (
-          <div className="empty-state">Aucun patient.</div>
+          <div className="empty-state">Ningún paciente.</div>
         ) : (
           <table className="table">
             <thead>
               <tr>
-                <th>Nom</th><th>Espèce</th><th>Race</th><th>Sexe</th>
-                <th>Propriétaire</th><th></th>
+                <th>Nombre</th><th>Especie</th><th>Raza</th><th>Sexo</th>
+                <th>Propietario</th><th></th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((p) => (
                 <tr key={p.id}>
                   <td><Link to={`/patients/${p.id}`}>{p.name}</Link></td>
-                  <td>{p.species}</td>
+                  <td>{speciesLabel(p.species)}</td>
                   <td>{p.breed || '—'}</td>
                   <td>{p.sex || '—'}</td>
                   <td>{p.ownerLastName} {p.ownerFirstName}</td>
@@ -146,10 +146,10 @@ export default function Patients() {
                       setEditing(p);
                       setShowModal(true);
                     }}>
-                      Modifier
+                      Editar
                     </button>
                     <button className="btn btn-sm btn-danger" style={{ marginLeft: 6 }} onClick={() => remove(p)}>
-                      Supprimer
+                      Eliminar
                     </button>
                   </td>
                 </tr>

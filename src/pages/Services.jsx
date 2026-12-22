@@ -33,7 +33,7 @@ export default function Services() {
     setEditing({ ...svc });
   }
   async function save() {
-    if (!editing.name?.trim()) { alert('Nom obligatoire'); return; }
+    if (!editing.name?.trim()) { alert('Nombre obligatorio'); return; }
     const num = (v) => { const n = Number(v); return isNaN(n) ? 0 : n; };
     const data = {
       code: editing.code?.trim() || null,
@@ -47,44 +47,44 @@ export default function Services() {
       else await window.api.services.create(data);
       setEditing(null);
       load();
-    } catch (e) { alert('Erreur : ' + e.message); }
+    } catch (e) { alert('Error : ' + e.message); }
   }
   async function remove(id) {
-    if (!confirm('Supprimer cet acte ? (les factures passées ne sont pas modifiées)')) return;
+    if (!confirm('¿Eliminar esta prestación? Las facturas anteriores se conservarán sin cambios.')) return;
     try {
       await window.api.services.delete(id);
       load();
-    } catch (e) { alert('Erreur : ' + e.message); }
+    } catch (e) { alert('Error : ' + e.message); }
   }
 
   return (
     <div>
       <div className="page-header">
-        <h2>Catalogue d'actes</h2>
-        <button className="btn btn-primary" onClick={startNew}>+ Nouvel acte</button>
+        <h2>Catálogo de prestaciones</h2>
+        <button className="btn btn-primary" onClick={startNew}>+ Nueva prestación</button>
       </div>
 
       <div className="card">
-        <input className="input" placeholder="Rechercher par nom ou code…"
+        <input className="input" placeholder="Buscar por nombre o código…"
           value={search} onChange={(e) => setSearch(e.target.value)} />
         <div style={{ marginTop: 8, fontSize: '0.85rem', color: '#6b7280' }}>
-          {filtered.length} acte{filtered.length > 1 ? 's' : ''}{services.length !== filtered.length ? ` (sur ${services.length})` : ''}
+          {filtered.length} Prestación{filtered.length > 1 ? 's' : ''}{services.length !== filtered.length ? ` (sobre ${services.length})` : ''}
         </div>
       </div>
 
       <div className="card">
         {filtered.length === 0 ? (
-          <div className="empty-state">Aucun acte.</div>
+          <div className="empty-state">No hay prestaciones.</div>
         ) : (
           <table className="table">
             <thead>
               <tr>
-                <th>Code</th>
-                <th>Nom</th>
-                <th style={{ textAlign: 'right' }}>Prix HTVA</th>
-                <th style={{ textAlign: 'right' }}>Prix TVAC</th>
-                <th style={{ textAlign: 'right' }}>TVA</th>
-                <th>Compte</th>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th style={{ textAlign: 'right' }}>Precio sin IVA</th>
+                <th style={{ textAlign: 'right' }}>Precio con IVA</th>
+                <th style={{ textAlign: 'right' }}>IVA</th>
+                <th>Cuenta</th>
                 <th></th>
               </tr>
             </thead>
@@ -98,7 +98,7 @@ export default function Services() {
                   <td style={{ textAlign: 'right' }}>{s.vatRate}%</td>
                   <td>{s.accountCode}</td>
                   <td>
-                    <button className="btn btn-secondary" onClick={() => startEdit(s)}>Modifier</button>
+                    <button className="btn btn-secondary" onClick={() => startEdit(s)}>Editar</button>
                     <button className="btn" style={{ marginLeft: 6, color: '#dc2626' }} onClick={() => remove(s.id)}>×</button>
                   </td>
                 </tr>
@@ -113,46 +113,46 @@ export default function Services() {
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 100, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 30, overflow: 'auto' }}>
           <div className="card" style={{ maxWidth: 540, width: '100%', marginTop: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <h3 style={{ margin: 0 }}>{editing.id ? 'Modifier' : 'Nouvel'} acte</h3>
+              <h3 style={{ margin: 0 }}>{editing.id ? 'Editar' : 'Nuevo'} Prestación</h3>
               <button className="btn" style={{ fontSize: '1.4rem', lineHeight: 1, padding: '4px 10px' }} onClick={() => setEditing(null)}>×</button>
             </div>
 
             <div className="form-grid-2">
               <div className="form-row">
-                <label>Code (optionnel)</label>
+                <label>Código (opcional)</label>
                 <input className="input" value={editing.code || ''}
                   onChange={(e) => setEditing({ ...editing, code: e.target.value })} />
               </div>
               <div className="form-row">
-                <label>Nom *</label>
+                <label>Nombre *</label>
                 <input className="input" value={editing.name}
                   onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
               </div>
             </div>
             <div className="form-grid-2">
               <div className="form-row">
-                <label>Prix HTVA (€) *</label>
+                <label>Precio sin IVA (€) *</label>
                 <input className="input" type="text" inputMode="decimal" value={editing.priceHT}
                   onChange={(e) => setEditing({ ...editing, priceHT: parseDecimal(e.target.value) })} />
                 <small style={{ color: '#6b7280' }}>
-                  Soit {fmtEur(ttcOf(editing.priceHT, editing.vatRate))} TVAC
+                  Equivale a {fmtEur(ttcOf(editing.priceHT, editing.vatRate))} Con IVA
                 </small>
               </div>
               <div className="form-row">
-                <label>TVA (%)</label>
+                <label>IVA (%)</label>
                 <input className="input" type="text" inputMode="decimal" value={editing.vatRate}
                   onChange={(e) => setEditing({ ...editing, vatRate: parseDecimal(e.target.value) })} />
               </div>
             </div>
             <div className="form-row">
-              <label>Compte comptable</label>
+              <label>Cuenta contable</label>
               <input className="input" value={editing.accountCode}
                 onChange={(e) => setEditing({ ...editing, accountCode: e.target.value })} />
             </div>
 
             <div style={{ display: 'flex', gap: 10, marginTop: 16, justifyContent: 'flex-end' }}>
-              <button className="btn" onClick={() => setEditing(null)}>Annuler</button>
-              <button className="btn btn-primary" onClick={save}>{editing.id ? 'Enregistrer' : 'Créer'}</button>
+              <button className="btn" onClick={() => setEditing(null)}>Cancelar</button>
+              <button className="btn btn-primary" onClick={save}>{editing.id ? 'Guardar' : 'Crear'}</button>
             </div>
           </div>
         </div>

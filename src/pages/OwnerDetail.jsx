@@ -1,3 +1,4 @@
+import { speciesLabel } from '../lib/species.js';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import Modal from '../components/Modal.jsx';
@@ -6,10 +7,10 @@ import ReferringVetField from '../components/ReferringVetField.jsx';
 import { useToast } from '../components/Toast.jsx';
 
 const STATUS_LABELS = {
-  draft: 'Brouillon',
-  sent: 'Envoyée',
-  paid: 'Payée',
-  cancelled: 'Annulée',
+  draft: 'Borrador',
+  sent: 'Enviada',
+  paid: 'Pagada',
+  cancelled: 'Cancelada',
 };
 const STATUS_COLORS = {
   draft: '#6b7280',
@@ -20,14 +21,14 @@ const STATUS_COLORS = {
 
 function fmtCurrency(value) {
   const n = Number(value || 0);
-  return n.toLocaleString('fr-LU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  return n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 }
 
 function fmtDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
   if (isNaN(d)) return iso;
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 export default function OwnerDetail() {
@@ -51,14 +52,14 @@ export default function OwnerDetail() {
   useEffect(() => { load(); }, [id]);
 
   const removePatient = async (p) => {
-    if (!confirm(`Supprimer définitivement ${p.name} ? Cette action est irréversible (ses actes médicaux et rappels seront aussi supprimés).`)) return;
+    if (!confirm(`¿Eliminar definitivamente ${p.name}? Esta acción es irreversible. También se eliminarán las prestaciones médicas y los recordatorios.`)) return;
     try {
       await window.api.patients.delete(p.id);
-      showToast('Animal supprimé', 'success');
+      showToast('Animal eliminado', 'success');
       load();
     } catch (e) {
       const msg = /FOREIGN KEY|constraint/i.test(e.message)
-        ? "Impossible : cet animal a des factures liées. Supprimez les factures d'abord."
+        ? "No se puede eliminar al animal porque tiene facturas vinculadas."
         : e.message;
       showToast(msg, 'error');
     }
@@ -66,17 +67,17 @@ export default function OwnerDetail() {
 
   const removeOwner = async () => {
     if (patients.length > 0) {
-      showToast(`Impossible : ce propriétaire a ${patients.length} animal/animaux. Supprime-les d'abord.`, 'error');
+      showToast(`El propietario tiene ${patients.length} animal(es) a su nombre. Primero eliminá las fichas de esos animales.`, 'error');
       return;
     }
-    if (!confirm(`Supprimer définitivement ${owner.lastName} ${owner.firstName} ? Cette action est irréversible.`)) return;
+    if (!confirm(`¿Eliminar definitivamente ${owner.lastName} ${owner.firstName}? Esta acción es irreversible.`)) return;
     try {
       await window.api.owners.delete(owner.id);
-      showToast('Propriétaire supprimé', 'success');
+      showToast('Propietario eliminado', 'success');
       navigate('/owners');
     } catch (e) {
       const msg = /FOREIGN KEY|constraint/i.test(e.message)
-        ? 'Impossible : ce propriétaire a des factures ou animaux liés.'
+        ? 'No se puede eliminar al propietario porque tiene facturas o animales vinculados.'
         : e.message;
       showToast(msg, 'error');
     }
@@ -84,86 +85,86 @@ export default function OwnerDetail() {
 
   const saveOwner = async () => {
     if (!editing.firstName || !editing.lastName) {
-      alert('Prénom et nom requis');
+      alert('Se requieren nombre y apellido');
       return;
     }
     try {
       await window.api.owners.update(editing.id, editing);
       setShowEditModal(false);
-      showToast('Propriétaire mis à jour', 'success');
+      showToast('Propietario mis a día', 'success');
       load();
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     }
   };
 
-  if (!owner) return <div>Chargement…</div>;
+  if (!owner) return <div>Cargando…</div>;
 
   return (
     <div>
       <div className="page-header">
         <div>
-          <Link to="/owners" className="text-light">← Propriétaires</Link>
+          <Link to="/owners" className="text-light">← Propietarios</Link>
           <h2>{owner.lastName} {owner.firstName}</h2>
         </div>
         <div className="flex-row">
           <button className="btn btn-primary" onClick={() => { setEditing(owner); setShowEditModal(true); }}>
-            Modifier
+            Editar
           </button>
-          <button className="btn btn-danger" onClick={removeOwner}>Supprimer le propriétaire</button>
+          <button className="btn btn-danger" onClick={removeOwner}>Eliminar propietario</button>
         </div>
       </div>
 
       {showEditModal && (
         <Modal
-          title="Modifier le propriétaire"
+          title="Editar propietario"
           onClose={() => setShowEditModal(false)}
           footer={
             <>
-              <button className="btn" onClick={() => setShowEditModal(false)}>Annuler</button>
-              <button className="btn btn-primary" onClick={saveOwner}>Enregistrer</button>
+              <button className="btn" onClick={() => setShowEditModal(false)}>Cancelar</button>
+              <button className="btn btn-primary" onClick={saveOwner}>Guardar</button>
             </>
           }
         >
           <div className="form-row">
             <div className="form-group">
-              <label>Prénom *</label>
+              <label>Nombre *</label>
               <input className="input" value={editing.firstName}
                 onChange={(e) => setEditing({ ...editing, firstName: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Nom *</label>
+              <label>Apellido *</label>
               <input className="input" value={editing.lastName}
                 onChange={(e) => setEditing({ ...editing, lastName: e.target.value })} />
             </div>
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Email</label>
+              <label>Correo electrónico</label>
               <input className="input" type="email" value={editing.email || ''}
                 onChange={(e) => setEditing({ ...editing, email: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Téléphone</label>
+              <label>Teléfono</label>
               <input className="input" value={editing.phone || ''}
                 onChange={(e) => setEditing({ ...editing, phone: e.target.value })} />
             </div>
           </div>
           <div className="form-row cols-1">
             <div className="form-group">
-              <label>Adresse</label>
+              <label>Dirección</label>
               <input className="input" value={editing.address || ''}
                 onChange={(e) => setEditing({ ...editing, address: e.target.value })} />
             </div>
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Code postal</label>
+              <label>Código postal</label>
               <input className="input" value={editing.postalCode || ''}
                 onChange={(e) => setEditing({ ...editing, postalCode: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Ville</label>
+              <label>Ciudad</label>
               <input className="input" value={editing.city || ''}
                 onChange={(e) => setEditing({ ...editing, city: e.target.value })} />
             </div>
@@ -174,7 +175,7 @@ export default function OwnerDetail() {
           />
           <div className="form-row cols-1">
             <div className="form-group">
-              <label>Notes</label>
+              <label>Notas</label>
               <textarea className="textarea" value={editing.notes || ''}
                 onChange={(e) => setEditing({ ...editing, notes: e.target.value })} />
             </div>
@@ -183,21 +184,21 @@ export default function OwnerDetail() {
       )}
 
       <div className="card">
-        <h3 className="mt-2">Coordonnées</h3>
+        <h3 className="mt-2">Datos de contacto</h3>
         <div className="form-row">
-          <div><strong>Email:</strong> {owner.email || '—'}</div>
+          <div><strong>Correo electrónico:</strong> {owner.email || '—'}</div>
           <div><strong>Téléphone:</strong> {owner.phone || '—'}</div>
         </div>
         <div className="form-row cols-1">
-          <div><strong>Adresse:</strong> {[owner.address, owner.postalCode, owner.city].filter(Boolean).join(', ') || '—'}</div>
+          <div><strong>Dirección:</strong> {[owner.address, owner.postalCode, owner.city].filter(Boolean).join(', ') || '—'}</div>
         </div>
-        {owner.notes && <div className="mt-2"><strong>Notes:</strong> {owner.notes}</div>}
+        {owner.notes && <div className="mt-2"><strong>Notas:</strong> {owner.notes}</div>}
         {!!owner.referredByVet && (
           <div className="mt-2" style={{
             background: '#eff6ff', border: '1px solid #bfdbfe', borderRadius: 6,
             padding: '8px 10px', fontSize: 13,
           }}>
-            🔗 <strong>Référé par un vétérinaire</strong>
+            🔗 <strong>Derivado por un veterinario</strong>
             {owner.referringVetName ? (
               <>
                 {' — '}
@@ -205,9 +206,9 @@ export default function OwnerDetail() {
                 {owner.referringVetClinic ? ` (${owner.referringVetClinic})` : ''}
                 {owner.referringVetEmail ? ` · ${owner.referringVetEmail}` : ''}
               </>
-            ) : ' — vétérinaire non renseigné'}
+            ) : ' — veterinario no renseigné'}
             <div className="text-light" style={{ marginTop: 4 }}>
-              Ses rendez-vous sont limités aux motifs autorisés pour les patients référés.
+              Solo puede reservar turnos por los motivos autorizados para pacientes derivados.
             </div>
           </div>
         )}
@@ -215,21 +216,21 @@ export default function OwnerDetail() {
 
       <div className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3 className="mt-2">Animaux ({patients.length})</h3>
-          <button className="btn btn-secondary" onClick={() => setShowNewPatientModal(true)}>+ Nouvel animal</button>
+          <h3 className="mt-2">Animales ({patients.length})</h3>
+          <button className="btn btn-secondary" onClick={() => setShowNewPatientModal(true)}>+ Nuevo animal</button>
         </div>
         {patients.length === 0 ? (
-          <div className="empty-state">Aucun patient enregistré.</div>
+          <div className="empty-state">No hay pacientes registrados.</div>
         ) : (
           <table className="table">
             <thead>
-              <tr><th>Nom</th><th>Espèce</th><th>Race</th><th>Sexe</th><th>Né le</th><th></th></tr>
+              <tr><th>Nombre</th><th>Especie</th><th>Raza</th><th>Sexo</th><th>Nacido el</th><th></th></tr>
             </thead>
             <tbody>
               {patients.map((p) => (
                 <tr key={p.id}>
                   <td><Link to={`/patients/${p.id}`}>{p.name}</Link></td>
-                  <td>{p.species}</td>
+                  <td>{speciesLabel(p.species)}</td>
                   <td>{p.breed || '—'}</td>
                   <td>{p.sex || '—'}</td>
                   <td>{fmtDate(p.birthDate)}</td>
@@ -237,13 +238,13 @@ export default function OwnerDetail() {
                     {owner.referringVetId && (
                       <>
                         <Link className="btn btn-sm" to={`/patients/${p.id}?sendTo=${owner.referringVetId}`}
-                          title={`Envoyer le dossier de ${p.name} à Dr ${owner.referringVetName}`}>
-                          ✉ Au référent
+                          title={`Enviar el Expediente de ${p.name} a Dr ${owner.referringVetName}`}>
+                          ✉ Al derivante
                         </Link>
                         {' '}
                       </>
                     )}
-                    <button className="btn btn-sm btn-danger" onClick={() => removePatient(p)}>Supprimer</button>
+                    <button className="btn btn-sm btn-danger" onClick={() => removePatient(p)}>Eliminar</button>
                   </td>
                 </tr>
               ))}
@@ -254,20 +255,20 @@ export default function OwnerDetail() {
 
       <div className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3 className="mt-2">Factures ({invoices.length})</h3>
-          <Link to={`/invoices/new?ownerId=${id}`} className="btn btn-primary">+ Nouvelle facture</Link>
+          <h3 className="mt-2">Facturas ({invoices.length})</h3>
+          <Link to={`/invoices/new?ownerId=${id}`} className="btn btn-primary">+ Nueva factura</Link>
         </div>
         {invoices.length === 0 ? (
-          <div className="empty-state">Aucune facture pour ce propriétaire.</div>
+          <div className="empty-state">Ninguna factura para este Propietario.</div>
         ) : (
           <table className="table">
             <thead>
               <tr>
                 <th>N°</th>
-                <th>Date</th>
+                <th>Fecha</th>
                 <th>Animal</th>
-                <th style={{ textAlign: 'right' }}>Total TTC</th>
-                <th>Statut</th>
+                <th style={{ textAlign: 'right' }}>Total con IVA</th>
+                <th>Estado</th>
               </tr>
             </thead>
             <tbody>
@@ -304,7 +305,7 @@ export default function OwnerDetail() {
           onClose={() => setShowNewPatientModal(false)}
           onSaved={() => {
             setShowNewPatientModal(false);
-            showToast('Animal créé', 'success');
+            showToast('Animal creado', 'success');
             load();
           }}
         />

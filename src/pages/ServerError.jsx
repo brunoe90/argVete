@@ -21,9 +21,9 @@ export default function ServerError() {
     // Temporary check by trying a fetch
     try {
       const r = await fetch(`${cleaned}/api/ping`);
-      setTestResult(r.ok ? { ok: true, msg: 'Connexion réussie ✓' } : { ok: false, msg: `Erreur HTTP ${r.status}` });
+      setTestResult(r.ok ? { ok: true, msg: 'Conexión correcta ✓' } : { ok: false, msg: `Error HTTP ${r.status}` });
     } catch (e) {
-      setTestResult({ ok: false, msg: 'Impossible de joindre cette URL' });
+      setTestResult({ ok: false, msg: 'No se pudo acceder a esta URL' });
     }
     setBusy(false);
   };
@@ -38,21 +38,21 @@ export default function ServerError() {
     <div className="auth-page">
       <div className="auth-card" style={{ maxWidth: 520 }}>
         <div className="auth-logo">⚠️</div>
-        <h1>Serveur injoignable</h1>
+        <h1>No se puede conectar con el servidor</h1>
         <p className="text-light text-center mb-4">
-          {serverError || 'Le serveur ne répond pas.'}
+          {serverError || 'El servidor no responde.'}
         </p>
 
         <div className="form-group">
-          <label>URL du serveur</label>
+          <label>URL del servidor</label>
           <input className="input" value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="http://192.168.1.10:3737" />
           <small className="text-light">
             {defaultUrl && (
-              <>Par défaut sur ce PC : <code>{defaultUrl}</code><br /></>
+              <>Valor predeterminado en este equipo : <code>{defaultUrl}</code><br /></>
             )}
-            Pour un PC client : entrez l'IP du PC serveur du cabinet, par exemple <code>http://192.168.1.10:3737</code>
+            Si este equipo es un cliente, ingresá la dirección IP del servidor de la clínica. Por ejemplo, <code>http://192.168.1.10:3737</code>
           </small>
         </div>
 
@@ -66,10 +66,10 @@ export default function ServerError() {
         )}
 
         <div className="flex-row mt-4" style={{ justifyContent: 'space-between' }}>
-          <button className="btn" onClick={test} disabled={busy}>Tester la connexion</button>
+          <button className="btn" onClick={test} disabled={busy}>Tester la Conexión</button>
           <div className="flex-row">
-            <button className="btn" onClick={retry} disabled={busy}>Réessayer</button>
-            <button className="btn btn-primary" onClick={save} disabled={busy}>Enregistrer</button>
+            <button className="btn" onClick={retry} disabled={busy}>Reintentar</button>
+            <button className="btn btn-primary" onClick={save} disabled={busy}>Guardar</button>
           </div>
         </div>
       </div>

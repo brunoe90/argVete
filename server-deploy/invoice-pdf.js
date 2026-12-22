@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 function fmtMoney(n) {
-  return Number(n || 0).toLocaleString('fr-LU', {
+  return Number(n || 0).toLocaleString('es-AR', {
     minimumFractionDigits: 2, maximumFractionDigits: 2,
   }) + ' €';
 }
@@ -12,7 +12,7 @@ function fmtDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
   if (isNaN(d)) return iso;
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 // Colors mirroring the on-screen invoice CSS
@@ -65,7 +65,7 @@ function drawSection(doc, { title, tva, accent, tint, border, tvaBg, tvaColor, r
 
   let y = startY + titleH;
   const colW = [w * 0.36, w * 0.08, w * 0.13, w * 0.13, w * 0.14, w * 0.16];
-  const headers = ['Description', 'Qté', 'P.U. HTVA', 'P.U. TVAC', 'Total HTVA', 'Total TVAC'];
+  const headers = ['Descripción', 'Cant.', 'P. unit. sin IVA', 'P. unit. con IVA', 'Total sin IVA', 'Total con IVA'];
   const headerH = 22;
   doc.rect(x, y, w, headerH).fillAndStroke('#f8fafc', border);
   doc.fillColor(C.textMid).font('Helvetica-Bold').fontSize(7.5);
@@ -84,7 +84,7 @@ function drawSection(doc, { title, tva, accent, tint, border, tvaBg, tvaColor, r
     const puTtc = Number(it.priceHT) * (1 + Number(it.vatRate) / 100);
     const cells = [
       it.description || '',
-      qty.toLocaleString('fr-LU'),
+      qty.toLocaleString('es-AR'),
       fmtMoney(it.priceHT),
       fmtMoney(puTtc),
       fmtMoney(ht),
@@ -151,7 +151,7 @@ function renderInvoicePdf(invoice, settings) {
       }
 
       doc.fillColor(C.blue).font('Helvetica-Bold').fontSize(18)
-        .text(settings.clinicName || 'Cabinet vétérinaire', cabinetTextX, headerTop, { width: contentW * 0.55 });
+        .text(settings.clinicName || 'Clínica veterinaria', cabinetTextX, headerTop, { width: contentW * 0.55 });
       doc.fillColor(C.textMid).font('Helvetica').fontSize(9);
       if (settings.clinicAddress) doc.text(settings.clinicAddress, cabinetTextX, doc.y, { width: contentW * 0.55 });
       if (settings.clinicPostalCode || settings.clinicCity) {
@@ -160,22 +160,22 @@ function renderInvoicePdf(invoice, settings) {
       if (settings.clinicPhone) doc.text(`Tél : ${settings.clinicPhone}`, cabinetTextX, doc.y);
       if (settings.clinicEmail) doc.text(settings.clinicEmail, cabinetTextX, doc.y);
       if (settings.clinicVatNumber) {
-        doc.fillColor(C.text).font('Helvetica-Bold').text(`TVA : ${settings.clinicVatNumber}`, cabinetTextX, doc.y + 3);
+        doc.fillColor(C.text).font('Helvetica-Bold').text(`IVA: ${settings.clinicVatNumber}`, cabinetTextX, doc.y + 3);
       }
 
       // "Facture" big title (right)
       const metaX = ml + contentW * 0.6;
       const metaW = contentW * 0.4;
       doc.fillColor(C.green).font('Helvetica-BoldOblique').fontSize(40)
-        .text('Facture', metaX, headerTop - 4, { width: metaW, align: 'right' });
+        .text('Factura', metaX, headerTop - 4, { width: metaW, align: 'right' });
       doc.rect(rightX - 50, headerTop + 50, 50, 3).fill(C.green);
 
       doc.fillColor(C.text).font('Helvetica-Bold').fontSize(11)
         .text(`N° ${invoice.number || ''}`, metaX, headerTop + 64, { width: metaW, align: 'right' });
       doc.fillColor(C.textMid).font('Helvetica').fontSize(9)
-        .text(`Date : ${fmtDate(invoice.date)}`, metaX, headerTop + 82, { width: metaW, align: 'right' });
+        .text(`Fecha: ${fmtDate(invoice.date)}`, metaX, headerTop + 82, { width: metaW, align: 'right' });
       if (invoice.dueDate) {
-        doc.text(`Échéance : ${fmtDate(invoice.dueDate)}`, metaX, headerTop + 96, { width: metaW, align: 'right' });
+        doc.text(`Vencimiento: ${fmtDate(invoice.dueDate)}`, metaX, headerTop + 96, { width: metaW, align: 'right' });
       }
 
       doc.y = 8 + headerH + 18;
@@ -187,7 +187,7 @@ function renderInvoicePdf(invoice, settings) {
       doc.rect(ml, clientY, 5, clientH).fill(C.blue);
 
       doc.fillColor(C.textLabel).font('Helvetica-Bold').fontSize(7.5)
-        .text('FACTURÉ À', ml + 16, clientY + 12, { width: contentW - 32, characterSpacing: 1 });
+        .text('Facturado A', ml + 16, clientY + 12, { width: contentW - 32, characterSpacing: 1 });
       doc.fillColor(C.text).font('Helvetica-Bold').fontSize(13)
         .text(`${invoice.ownerFirstName || ''} ${invoice.ownerLastName || ''}`.trim(), ml + 16, clientY + 24);
       doc.fillColor(C.textMid).font('Helvetica').fontSize(9.5);
@@ -197,7 +197,7 @@ function renderInvoicePdf(invoice, settings) {
       }
       if (invoice.patientName) {
         doc.fillColor(C.text).font('Helvetica').fontSize(10)
-          .text('Concerne : ', ml + 16, doc.y + 4, { continued: true })
+          .text('Paciente: ', ml + 16, doc.y + 4, { continued: true })
           .font('Helvetica-Bold').text(invoice.patientName);
       }
       doc.y = clientY + clientH + 18;
@@ -209,14 +209,14 @@ function renderInvoicePdf(invoice, settings) {
 
       if (acts.length > 0) {
         drawSection(doc, {
-          title: 'Actes vétérinaires', tva: 'TVA 17%',
+          title: 'Prestaciones veterinarias', tva: 'IVA 17%',
           accent: C.blue, tint: C.blueLight, border: C.blueBorder,
           tvaBg: '#dbeafe', tvaColor: C.blueDark, rows: acts, x: ml, w: contentW,
         });
       }
       if (products.length > 0) {
         drawSection(doc, {
-          title: 'Produits / Médicaments', tva: 'TVA 3%',
+          title: 'Productos / Medicamentos', tva: 'IVA 3%',
           accent: C.green, tint: C.greenLight, border: C.greenBorder,
           tvaBg: '#d1fae5', tvaColor: C.green, rows: products, x: ml, w: contentW,
         });
@@ -247,20 +247,20 @@ function renderInvoicePdf(invoice, settings) {
       const valueW = 130;
 
       doc.fillColor(C.text).font('Helvetica').fontSize(10);
-      doc.text('Total HTVA', labelX, trY);
+      doc.text('Total sin IVA', labelX, trY);
       doc.text(fmtMoney(invoice.totalHT), valueR - valueW, trY, { width: valueW, align: 'right' });
       trY += 16;
 
       doc.fillColor(C.textMute).font('Helvetica-Oblique').fontSize(8);
       for (const rate of Object.keys(vatBreakdown).sort()) {
-        doc.text(`dont TVA ${Number(rate).toFixed(0)}% sur ${fmtMoney(vatBreakdown[rate].ht)}`,
+        doc.text(`IVA incluido del ${Number(rate).toFixed(0)} % sobre ${fmtMoney(vatBreakdown[rate].ht)}`,
           labelX + 8, trY, { width: totalsW - 36 });
         doc.text(fmtMoney(vatBreakdown[rate].vat), valueR - valueW, trY, { width: valueW, align: 'right' });
         trY += 13;
       }
 
       doc.fillColor(C.text).font('Helvetica').fontSize(10);
-      doc.text('TVA totale', labelX, trY);
+      doc.text('IVA total', labelX, trY);
       doc.text(fmtMoney(invoice.totalVAT), valueR - valueW, trY, { width: valueW, align: 'right' });
       trY += 16;
 
@@ -269,7 +269,7 @@ function renderInvoicePdf(invoice, settings) {
       trY += 10;
 
       doc.fillColor(C.green).font('Helvetica-BoldOblique').fontSize(15);
-      doc.text('Net à payer (TVAC)', labelX, trY, { width: totalsW - 36 - 120 });
+      doc.text('Total a pagar (con IVA)', labelX, trY, { width: totalsW - 36 - 120 });
       doc.text(fmtMoney(invoice.totalTTC), valueR - 130, trY, { width: 130, align: 'right' });
 
       doc.y = ty + totalsCardH + 14;
@@ -283,7 +283,7 @@ function renderInvoicePdf(invoice, settings) {
         doc.rect(ml, ny, contentW, noteH).fill(C.yellowBg);
         doc.rect(ml, ny, 4, noteH).fill(C.yellowBorder);
         doc.fillColor(C.yellowLabel).font('Helvetica-Bold').fontSize(8)
-          .text('NOTES', ml + 14, ny + 10, { characterSpacing: 1 });
+          .text('NOTAS', ml + 14, ny + 10, { characterSpacing: 1 });
         doc.fillColor(C.text).font('Helvetica').fontSize(10)
           .text(invoice.notes, ml + 14, ny + 22, { width: contentW - 28 });
         doc.y = ny + noteH + 8;
@@ -304,7 +304,7 @@ function renderInvoicePdf(invoice, settings) {
 
         // "Merci de votre confiance"
         doc.fillColor(C.green).font('Helvetica-BoldOblique').fontSize(10);
-        doc.text('Merci de votre confiance', 0, fyBand + 10, {
+        doc.text('Gracias por confiar en nosotros', 0, fyBand + 10, {
           width: pageW, align: 'center', lineBreak: false,
         });
 
@@ -317,7 +317,7 @@ function renderInvoicePdf(invoice, settings) {
         }
 
         // Payment terms
-        const terms = settings.clinicPaymentTerms || 'Paiement comptant à réception, sauf accord écrit.';
+        const terms = settings.clinicPaymentTerms || 'Pago al recibir la factura, salvo acuerdo por escrito.';
         doc.fillColor(C.textMid).font('Helvetica').fontSize(8);
         doc.text(terms, ml, fyBand + 46, { width: contentW, align: 'center', lineBreak: false });
 

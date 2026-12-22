@@ -14,7 +14,7 @@ export function ttcOf(priceHT, vatRate) {
 export function fmtPrice(v) {
   const n = num(v);
   const digits = Math.abs(n) < 1 && n !== 0 ? 3 : 2;
-  return n.toLocaleString('fr-LU', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return n.toLocaleString('es-AR', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 export function fmtEur(v) {
@@ -23,7 +23,7 @@ export function fmtEur(v) {
 
 // "1,23 € HT / 1,44 € TTC"
 export function fmtHTandTTC(priceHT, vatRate) {
-  return `${fmtEur(priceHT)} HT / ${fmtEur(ttcOf(priceHT, vatRate))} TTC`;
+  return `${fmtEur(priceHT)} sin IVA / ${fmtEur(ttcOf(priceHT, vatRate))} con IVA`;
 }
 
 // Remise en % sur les actes d'une facture/d'un devis. Le prix enregistré

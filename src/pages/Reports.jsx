@@ -1,23 +1,24 @@
+import { speciesLabel } from '../lib/species.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import Modal from '../components/Modal.jsx';
 
 // ===== Budget control config =====
 const OVERHEAD_CATEGORIES = [
-  'Consommables médicaux',
-  'Matériel & équipement',
-  'Laboratoire / analyses',
-  'Loyer & charges locatives',
-  'Salaires & charges sociales',
-  'Assurances',
-  'Frais bancaires',
-  'Marketing & publicité',
-  'Véhicule & déplacements',
-  'Formation',
-  'Logiciels & abonnements',
-  'Téléphone & internet',
-  'Entretien & nettoyage',
-  'Comptabilité & honoraires',
-  'Énergie (élec/eau/gaz)',
+  'Insumos médicos',
+  'Materiales y equipamiento',
+  'Laboratorio / análisis',
+  'Alquiler y gastos asociados',
+  'Sueldos y cargas sociales',
+  'Seguros',
+  'Gastos bancarios',
+  'Marketing y publicidad',
+  'Vehículo y traslados',
+  'Capacitación',
+  'Software y suscripciones',
+  'Teléfono e internet',
+  'Mantenimiento y limpieza',
+  'Contabilidad y honorarios',
+  'Energía (electricidad/agua/gas)',
   'Autre',
 ];
 // Luxembourg VAT rates
@@ -33,13 +34,13 @@ const CHART_COLORS = [
 function fmtDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
-  return isNaN(d) ? iso : d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return isNaN(d) ? iso : d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 function fmtMoney(v) {
-  return Number(v || 0).toLocaleString('fr-LU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  return Number(v || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 }
 function fmtInt(v) {
-  return Number(v || 0).toLocaleString('fr-LU');
+  return Number(v || 0).toLocaleString('es-AR');
 }
 function fmtPct(v) {
   return v == null ? '—' : (Number(v).toFixed(1) + '%');
@@ -48,7 +49,7 @@ function fmtMonth(ym) {
   if (!ym || ym.length < 7) return ym;
   const [y, m] = ym.split('-');
   const d = new Date(Number(y), Number(m) - 1, 1);
-  return d.toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' });
+  return d.toLocaleDateString('es-AR', { month: 'short', year: '2-digit' });
 }
 
 // ===== Excel export (budget) =====
@@ -63,7 +64,7 @@ function downloadBlob(filename, blob) {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-// Render a "dépenses par catégorie (HT)" pie chart to a PNG data URL via canvas.
+// Render a "gastos par catégorie (HT)" pie chart to a PNG data URL via canvas.
 function renderCategoryChartPng(cats) {
   const W = 720, H = 400;
   const canvas = document.createElement('canvas');
@@ -71,7 +72,7 @@ function renderCategoryChartPng(cats) {
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
   ctx.fillStyle = '#111827'; ctx.font = 'bold 15px Arial'; ctx.textAlign = 'left';
-  ctx.fillText('Dépenses par catégorie (HT)', 20, 26);
+  ctx.fillText('Gastos por categoría (sin IVA)', 20, 26);
 
   const data = [...cats].filter((c) => (Number(c.ht) || 0) > 0).sort((a, b) => b.ht - a.ht);
   const total = data.reduce((s, c) => s + (Number(c.ht) || 0), 0) || 1;
@@ -100,7 +101,7 @@ function renderCategoryChartPng(cats) {
     ctx.fillStyle = '#374151';
     const pct = ((Number(c.ht) || 0) / total * 100).toFixed(1);
     const lbl = c.category.length > 22 ? c.category.slice(0, 21) + '…' : c.category;
-    ctx.fillText(`${lbl} — ${Math.round(Number(c.ht) || 0).toLocaleString('fr-FR')} € (${pct}%)`, 408, ly);
+    ctx.fillText(`${lbl} — ${Math.round(Number(c.ht) || 0).toLocaleString('es-AR')} € (${pct}%)`, 408, ly);
     ly += 21;
   });
   return canvas.toDataURL('image/png');
@@ -119,32 +120,32 @@ async function exportBudgetExcel({ data, lines, period }) {
   const cats = data.overheads?.byCategory || [];
 
   // --- Sheet 1: Synthèse ---
-  const s1 = wb.addWorksheet('Synthèse');
+  const s1 = wb.addWorksheet('Resumen');
   s1.columns = [{ width: 34 }, { width: 18 }];
-  const t1 = s1.addRow(['Synthèse financière']); t1.font = { bold: true, size: 14 };
-  s1.addRow(['Période', periodLabel]);
+  const t1 = s1.addRow(['Resumen financiero']); t1.font = { bold: true, size: 14 };
+  s1.addRow(['Período', periodLabel]);
   s1.addRow([]);
   const collected = data.tva?.collected ?? data.tva?.total ?? 0;
   const synthRows = [
-    ["Chiffre d'affaires HT", data.ca?.ht],
-    ["Chiffre d'affaires TTC", data.ca?.ttc],
-    ['TVA collectée (ventes)', collected],
-    ['TVA déductible (dépenses)', data.tva?.deductible],
-    ['TVA nette à payer', data.tva?.net],
-    ['Charges fixes (HT)', data.overheads?.fixed],
-    ['Charges variables (HT)', data.overheads?.variable],
-    ['Bénéfice', data.profit],
+    ["Facturación sin IVA", data.ca?.ht],
+    ["Facturación con IVA", data.ca?.ttc],
+    ['IVA cobrado (ventas)', collected],
+    ['IVA deducible (gastos)', data.tva?.deductible],
+    ['IVA neto a pagar', data.tva?.net],
+    ['Gastos fijos (sin IVA)', data.overheads?.fixed],
+    ['Gastos variables (sin IVA)', data.overheads?.variable],
+    ['Ganancia', data.profit],
   ];
   for (const [k, v] of synthRows) {
     const r = s1.addRow([k, num(v)]);
     r.getCell(2).numFmt = EUR_FMT;
-    if (k === 'TVA nette à payer' || k === 'Bénéfice') r.font = { bold: true };
+    if (k === 'IVA neto a pagar' || k === 'Ganancia') r.font = { bold: true };
   }
 
   // --- Sheet 2: Charges par catégorie (+ chart) ---
-  const s2 = wb.addWorksheet('Charges par catégorie');
+  const s2 = wb.addWorksheet('Gastos por Categoría');
   s2.columns = [{ width: 30 }, { width: 16 }, { width: 16 }, { width: 16 }];
-  const h2 = s2.addRow(['Catégorie', 'HT', 'TVA', 'TTC']); h2.font = { bold: true };
+  const h2 = s2.addRow(['Categoría', 'Sin IVA', 'IVA', 'Con IVA']); h2.font = { bold: true };
   for (const c of cats) {
     const r = s2.addRow([c.category, num(c.ht), num(c.vat), num(c.ttc)]);
     [2, 3, 4].forEach((i) => { r.getCell(i).numFmt = EUR_FMT; });
@@ -166,18 +167,18 @@ async function exportBudgetExcel({ data, lines, period }) {
   }
 
   // --- Sheet 3: Détail charges ---
-  const s3 = wb.addWorksheet('Détail charges');
+  const s3 = wb.addWorksheet('Détail gastos');
   s3.columns = [
-    { header: 'Mois', width: 10 }, { header: 'Type', width: 10 }, { header: 'Catégorie', width: 26 },
-    { header: 'Libellé', width: 28 }, { header: 'HT', width: 14 }, { header: 'TVA %', width: 9 },
-    { header: 'TVA €', width: 14 }, { header: 'TTC', width: 14 }, { header: 'Récupérable', width: 12 },
+    { header: 'Mes', width: 10 }, { header: 'Tipo', width: 10 }, { header: 'Categoría', width: 26 },
+    { header: 'Concepto', width: 28 }, { header: 'Sin IVA', width: 14 }, { header: 'IVA %', width: 9 },
+    { header: 'IVA €', width: 14 }, { header: 'Con IVA', width: 14 }, { header: 'Recuperable', width: 12 },
   ];
   s3.getRow(1).font = { bold: true };
   for (const it of (lines || [])) {
     const ht = num(it.amountHT), rate = num(it.vatRate), vat = ht * rate / 100;
     const r = s3.addRow([
-      it.yearMonth, it.kind === 'fixed' ? 'Fixe' : 'Variable', it.category || 'Sans catégorie',
-      it.label, ht, rate, vat, ht + vat, it.vatRecoverable ? 'Oui' : 'Non',
+      it.yearMonth, it.kind === 'fixed' ? 'Fijo' : 'Variable', it.category || 'Sin categoría',
+      it.label, ht, rate, vat, ht + vat, it.vatRecoverable ? 'Sí' : 'No',
     ]);
     [5, 7, 8].forEach((i) => { r.getCell(i).numFmt = EUR_FMT; });
   }
@@ -231,23 +232,23 @@ function PeriodPicker({ period, setPeriod, extra }) {
   return (
     <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', flexWrap: 'wrap', marginBottom: 16 }}>
       <div>
-        <label style={{ fontSize: '0.78rem' }}>Période</label>
+        <label style={{ fontSize: '0.78rem' }}>Período</label>
         <select className="input" value={period.mode}
           onChange={(e) => setPeriod(applyMode(e.target.value, period))}>
-          <option value="thisMonth">Mois courant</option>
-          <option value="thisYear">Année courante</option>
-          <option value="last12">12 derniers mois</option>
-          <option value="custom">Personnalisée</option>
+          <option value="thisMonth">Mes actual</option>
+          <option value="thisYear">Año actual</option>
+          <option value="last12">12 meses anteriores</option>
+          <option value="custom">Personalizado</option>
         </select>
       </div>
       <div>
-        <label style={{ fontSize: '0.78rem' }}>Du</label>
+        <label style={{ fontSize: '0.78rem' }}>Desde</label>
         <input className="input" type="date" value={period.startDate}
           disabled={period.mode !== 'custom'}
           onChange={(e) => setPeriod({ ...period, startDate: e.target.value })} />
       </div>
       <div>
-        <label style={{ fontSize: '0.78rem' }}>Au</label>
+        <label style={{ fontSize: '0.78rem' }}>Hasta</label>
         <input className="input" type="date" value={period.endDate}
           disabled={period.mode !== 'custom'}
           onChange={(e) => setPeriod({ ...period, endDate: e.target.value })} />
@@ -263,9 +264,9 @@ function EmployeeFilter({ value, onChange }) {
   useEffect(() => { window.api.users.list().then(setUsers).catch(() => setUsers([])); }, []);
   return (
     <div>
-      <label style={{ fontSize: '0.78rem' }}>Employé</label>
+      <label style={{ fontSize: '0.78rem' }}>Empleado</label>
       <select className="input" value={value || ''} onChange={(e) => onChange(e.target.value || null)}>
-        <option value="">— Tous —</option>
+        <option value="">— Todos —</option>
         {users.map((u) => <option key={u.id} value={u.id}>{u.fullName}</option>)}
       </select>
     </div>
@@ -273,8 +274,8 @@ function EmployeeFilter({ value, onChange }) {
 }
 
 // ===== Tiny inline bar chart =====
-function BarChart({ data, valueKey, label = 'Mois', height = 110 }) {
-  if (!data?.length) return <div className="empty-state">Pas de données.</div>;
+function BarChart({ data, valueKey, label = 'Mes', height = 110 }) {
+  if (!data?.length) return <div className="empty-state">No de datos.</div>;
   const max = Math.max(...data.map((d) => Number(d[valueKey]) || 0), 1);
   const barW = 100 / data.length;
   const top = 14; // room for the value label above the tallest bar
@@ -305,7 +306,7 @@ function BarChart({ data, valueKey, label = 'Mois', height = 110 }) {
 
 // ===== Profit chart: bars above/below a zero line (green = bénéfice, red = perte) =====
 function ProfitChart({ data, height = 140 }) {
-  if (!data?.length) return <div className="empty-state">Pas de données.</div>;
+  if (!data?.length) return <div className="empty-state">No de datos.</div>;
   const vals = data.map((d) => Number(d.profit) || 0);
   const maxPos = Math.max(...vals, 0);
   const maxNeg = Math.max(...vals.map((v) => -v), 0);
@@ -328,7 +329,7 @@ function ProfitChart({ data, height = 140 }) {
         const hasData = (Number(d.ca_ht) || 0) !== 0 || (Number(d.charges_ht) || 0) !== 0;
         return (
           <g key={i}>
-            <title>{`${fmtMonth(d.month)} — CA ${fmtMoney(d.ca_ht)} − charges ${fmtMoney(d.charges_ht)} = ${fmtMoney(v)}`}</title>
+            <title>{`${fmtMonth(d.month)} — CA ${fmtMoney(d.ca_ht)} − gastos ${fmtMoney(d.charges_ht)} = ${fmtMoney(v)}`}</title>
             {h > 0 && (
               <rect x={`${x + 0.5}%`} y={v >= 0 ? zeroY - h : zeroY} width={`${barW - 1}%`} height={h}
                 fill={v >= 0 ? '#16a34a' : '#dc2626'} rx="2" />
@@ -374,18 +375,18 @@ export default function Reports() {
 
   return (
     <div>
-      <div className="page-header"><h2>Rapports</h2></div>
+      <div className="page-header"><h2>Informes</h2></div>
 
       <div className="card">
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <TabBtn id="financial">📊 Synthèse</TabBtn>
-          <TabBtn id="cash">💶 Caisse</TabBtn>
-          <TabBtn id="activity">👥 Activité</TabBtn>
+          <TabBtn id="financial">📊 Resumen</TabBtn>
+          <TabBtn id="cash">💶 Caja</TabBtn>
+          <TabBtn id="activity">👥 Actividad</TabBtn>
           <TabBtn id="tops">🏆 Tops</TabBtn>
-          <TabBtn id="team">👔 Équipe</TabBtn>
-          <TabBtn id="overheads">💼 Charges</TabBtn>
-          <TabBtn id="margin">💰 Marges méd.</TabBtn>
-          <TabBtn id="lotRecall">🔎 Rappel lot</TabBtn>
+          <TabBtn id="team">👔 Equipo</TabBtn>
+          <TabBtn id="overheads">💼 Gastos</TabBtn>
+          <TabBtn id="margin">💰 Márgenes med.</TabBtn>
+          <TabBtn id="lotRecall">🔎 Recordatorio lote</TabBtn>
         </div>
       </div>
 
@@ -430,7 +431,7 @@ function FinancialReport() {
       });
       await exportBudgetExcel({ data, lines, period });
     } catch (e) {
-      alert("Échec de l'export Excel : " + (e?.message || e));
+      alert("Error del exportación Excel : " + (e?.message || e));
     } finally { setExporting(false); }
   }
 
@@ -438,36 +439,36 @@ function FinancialReport() {
 
   return (
     <div className="card">
-      <h3>Synthèse financière</h3>
+      <h3>Resumen financiero</h3>
       <PeriodPicker period={period} setPeriod={setPeriod}
         extra={<>
           <EmployeeFilter value={userId} onChange={setUserId} />
           <button className="btn btn-secondary" onClick={exportExcel} disabled={!data || exporting}>
-            {exporting ? 'Export…' : '📥 Exporter en Excel'}
+            {exporting ? 'Exportación…' : '📥 Exportar en Excel'}
           </button>
         </>} />
 
-      {loading && <div className="empty-state">Chargement…</div>}
+      {loading && <div className="empty-state">Cargando…</div>}
       {data && (
         <>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
-            <Kpi label="Chiffre d'affaires HT" value={fmtMoney(data.ca.ht)} sub={`${data.ca.count} facture${data.ca.count > 1 ? 's' : ''}`} />
-            <Kpi label="Chiffre d'affaires TTC" value={fmtMoney(data.ca.ttc)} />
-            <Kpi label="TVA collectée" value={fmtMoney(data.tva.collected ?? data.tva.total)} sub="sur les ventes" />
-            <Kpi label="TVA déductible" value={fmtMoney(data.tva.deductible || 0)} sub="sur les dépenses récup." color="#0e7490" />
-            <Kpi label="TVA nette à payer" value={fmtMoney(tvaNet)} color={tvaNet >= 0 ? '#dc2626' : '#16a34a'}
-              sub={tvaNet >= 0 ? 'à reverser' : 'crédit de TVA'} />
-            <Kpi label="Charges fixes" value={fmtMoney(data.overheads.fixed)} color="#b45309" />
-            <Kpi label="Charges variables" value={fmtMoney(data.overheads.variable)} color="#b45309" />
-            <Kpi label="Bénéfice" value={fmtMoney(data.profit)} color={data.profit >= 0 ? '#16a34a' : '#dc2626'}
-              sub="CA HT − charges fixes & variables" />
+            <Kpi label="Facturación sin IVA" value={fmtMoney(data.ca.ht)} sub={`${data.ca.count} factura${data.ca.count > 1 ? 's' : ''}`} />
+            <Kpi label="Facturación con IVA" value={fmtMoney(data.ca.ttc)} />
+            <Kpi label="IVA cobrado" value={fmtMoney(data.tva.collected ?? data.tva.total)} sub="sobre las ventas" />
+            <Kpi label="IVA deducible" value={fmtMoney(data.tva.deductible || 0)} sub="sobre gastos con IVA recuperable" color="#0e7490" />
+            <Kpi label="IVA neto a pagar" value={fmtMoney(tvaNet)} color={tvaNet >= 0 ? '#dc2626' : '#16a34a'}
+              sub={tvaNet >= 0 ? 'a reverser' : 'crédit de IVA'} />
+            <Kpi label="Gastos fijos" value={fmtMoney(data.overheads.fixed)} color="#b45309" />
+            <Kpi label="Gastos variables" value={fmtMoney(data.overheads.variable)} color="#b45309" />
+            <Kpi label="Ganancia" value={fmtMoney(data.profit)} color={data.profit >= 0 ? '#16a34a' : '#dc2626'}
+              sub="Facturación sin IVA − gastos fijos y variables" />
           </div>
 
           <div style={{ marginBottom: 16 }}>
-            <h4 style={{ marginBottom: 8 }}>TVA collectée par taux</h4>
-            {data.tva.byRate.length === 0 ? <div className="empty-state">Aucune TVA sur la période.</div> : (
+            <h4 style={{ marginBottom: 8 }}>IVA cobrado por taux</h4>
+            {data.tva.byRate.length === 0 ? <div className="empty-state">No hay IVA registrado en el período.</div> : (
               <table className="table">
-                <thead><tr><th>Taux</th><th style={{ textAlign: 'right' }}>Montant TVA</th></tr></thead>
+                <thead><tr><th>Tasa</th><th style={{ textAlign: 'right' }}>Importe IVA</th></tr></thead>
                 <tbody>
                   {data.tva.byRate.map((r, i) => (
                     <tr key={i}><td>{Number(r.rate).toFixed(1)}%</td><td style={{ textAlign: 'right' }}>{fmtMoney(r.amount)}</td></tr>
@@ -478,16 +479,16 @@ function FinancialReport() {
           </div>
 
           <div>
-            <h4 style={{ marginBottom: 8 }}>CA HT — 12 derniers mois</h4>
+            <h4 style={{ marginBottom: 8 }}>Facturación sin IVA — 12 meses anteriores</h4>
             <BarChart data={data.byMonth} valueKey="ca_ht" />
           </div>
 
           {data.byMonth?.[0]?.profit !== undefined && (
             <div style={{ marginTop: 16 }}>
-              <h4 style={{ marginBottom: 8 }}>Bénéfice — 12 derniers mois</h4>
+              <h4 style={{ marginBottom: 8 }}>Ganancia — 12 meses anteriores</h4>
               <ProfitChart data={data.byMonth} />
               <div style={{ fontSize: '0.78rem', color: '#6b7280', marginTop: 4 }}>
-                CA HT − charges du mois (toutes charges encodées). Survolez une barre pour le détail.
+                Facturación sin IVA menos todos los gastos del mes. Pasá el cursor sobre una barra para ver el detalle.
               </div>
             </div>
           )}
@@ -498,12 +499,12 @@ function FinancialReport() {
 }
 
 // =============== CAISSE ===============
-const CASH_MOVEMENT_LABELS = { count: 'Comptage', withdrawal: 'Sortie', deposit: 'Apport' };
+const CASH_MOVEMENT_LABELS = { count: 'Arqueo', withdrawal: 'Egreso', deposit: 'Ingreso' };
 
 function fmtDateTime(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
-  return isNaN(d) ? iso : d.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return isNaN(d) ? iso : d.toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 function CashReport() {
@@ -522,17 +523,17 @@ function CashReport() {
 
   async function save() {
     const amount = parseFloat(String(form.amount).replace(',', '.'));
-    if (!Number.isFinite(amount) || amount < 0) { alert('Montant invalide'); return; }
+    if (!Number.isFinite(amount) || amount < 0) { alert('Importe no válido'); return; }
     try {
       await window.api.cash.addMovement({ type: form.type, amount, note: form.note?.trim() || null });
       setForm(null);
       load();
     } catch (e) {
-      alert('Erreur : ' + (e?.message || e));
+      alert('Error : ' + (e?.message || e));
     }
   }
   async function remove(m) {
-    if (!confirm(`Supprimer ce ${CASH_MOVEMENT_LABELS[m.type].toLowerCase()} de ${fmtMoney(m.amount)} ?`)) return;
+    if (!confirm(`¿Eliminar este movimiento de ${CASH_MOVEMENT_LABELS[m.type].toLowerCase()} por ${fmtMoney(m.amount)}?`)) return;
     await window.api.cash.deleteMovement(m.id);
     load();
   }
@@ -542,42 +543,42 @@ function CashReport() {
 
   return (
     <div className="card">
-      <h3>Caisse</h3>
+      <h3>Caja</h3>
       <PeriodPicker period={period} setPeriod={setPeriod}
         extra={<>
-          <button className="btn btn-primary" onClick={() => setForm({ type: 'count', amount: '', note: '' })}>🧮 Compter la caisse</button>
-          <button className="btn btn-secondary" onClick={() => setForm({ type: 'withdrawal', amount: '', note: '' })}>↗ Sortie</button>
-          <button className="btn btn-secondary" onClick={() => setForm({ type: 'deposit', amount: '', note: '' })}>↘ Apport</button>
+          <button className="btn btn-primary" onClick={() => setForm({ type: 'count', amount: '', note: '' })}>🧮 Compter la Caja</button>
+          <button className="btn btn-secondary" onClick={() => setForm({ type: 'withdrawal', amount: '', note: '' })}>↗ Egreso</button>
+          <button className="btn btn-secondary" onClick={() => setForm({ type: 'deposit', amount: '', note: '' })}>↘ Ingreso</button>
         </>} />
 
-      {loading && !data && <div className="empty-state">Chargement…</div>}
+      {loading && !data && <div className="empty-state">Cargando…</div>}
       {data && (
         <>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
-            <Kpi label="Espèces encaissées (factures validées)" value={fmtMoney(data.cashInvoicesTotal)}
+            <Kpi label="Cobros en efectivo (facturas validadas)" value={fmtMoney(data.cashInvoicesTotal)}
               sub={data.cashDraftsTotal > 0
-                ? `+ ${fmtMoney(data.cashDraftsTotal)} sur des brouillons pas encore validés`
-                : 'sur la période'} />
-            <Kpi label="Dans la caisse (théorique)" color="#0e7490"
+                ? `+ ${fmtMoney(data.cashDraftsTotal)} en borradores pendientes de validación`
+                : 'en el período'} />
+            <Kpi label="En la Caja (Teórico)" color="#0e7490"
               value={data.expectedBalance == null ? '—' : fmtMoney(data.expectedBalance)}
               sub={data.lastCount
-                ? `dernier comptage ${fmtMoney(data.lastCount.amount)} le ${fmtDateTime(data.lastCount.date)}`
-                : 'faites un premier comptage pour démarrer'} />
+                ? `último Arqueo ${fmtMoney(data.lastCount.amount)} el ${fmtDateTime(data.lastCount.date)}`
+                : 'hacé un primer Arqueo para démarrer'} />
             {data.lastCount?.gap != null && (
-              <Kpi label="Écart au dernier comptage" value={fmtGap(data.lastCount.gap)} color={gapColor(data.lastCount.gap)}
-                sub="compté − théorique" />
+              <Kpi label="Diferencia al último Arqueo" value={fmtGap(data.lastCount.gap)} color={gapColor(data.lastCount.gap)}
+                sub="efectivo contado menos saldo teórico" />
             )}
-            <Kpi label="Sorties / apports" value={`${fmtMoney(data.withdrawalsTotal)} / ${fmtMoney(data.depositsTotal)}`} color="#b45309"
-              sub="sur la période" />
+            <Kpi label="Retiros / aportes" value={`${fmtMoney(data.withdrawalsTotal)} / ${fmtMoney(data.depositsTotal)}`} color="#b45309"
+              sub="en el período" />
           </div>
 
-          <h4 style={{ marginBottom: 8 }}>Comptages et mouvements</h4>
-          {data.movements.length === 0 ? <div className="empty-state">Aucun mouvement sur la période.</div> : (
+          <h4 style={{ marginBottom: 8 }}>Comptages y mouvements</h4>
+          {data.movements.length === 0 ? <div className="empty-state">No hay movimientos en el período.</div> : (
             <table className="table" style={{ marginBottom: 16 }}>
               <thead><tr>
-                <th>Date</th><th>Type</th><th style={{ textAlign: 'right' }}>Montant</th>
-                <th style={{ textAlign: 'right' }}>Théorique</th><th style={{ textAlign: 'right' }}>Écart</th>
-                <th>Note</th><th>Par</th><th></th>
+                <th>Fecha</th><th>Tipo</th><th style={{ textAlign: 'right' }}>Importe</th>
+                <th style={{ textAlign: 'right' }}>Teórico</th><th style={{ textAlign: 'right' }}>Diferencia</th>
+                <th>Nota</th><th>Por</th><th></th>
               </tr></thead>
               <tbody>
                 {[...data.movements].reverse().map((m) => {
@@ -599,17 +600,17 @@ function CashReport() {
             </table>
           )}
 
-          <h4 style={{ marginBottom: 8 }}>Factures payées en espèces</h4>
-          {data.cashInvoices.length === 0 ? <div className="empty-state">Aucune sur la période.</div> : (
+          <h4 style={{ marginBottom: 8 }}>Facturas Pagadas en Efectivo</h4>
+          {data.cashInvoices.length === 0 ? <div className="empty-state">Ninguna en el período.</div> : (
             <table className="table">
-              <thead><tr><th>Payée le</th><th>Facture</th><th>Client</th><th></th><th style={{ textAlign: 'right' }}>Montant TTC</th></tr></thead>
+              <thead><tr><th>Pagada el</th><th>Factura</th><th>Cliente</th><th></th><th style={{ textAlign: 'right' }}>Importe con IVA</th></tr></thead>
               <tbody>
                 {[...data.cashInvoices].reverse().map((i) => (
                   <tr key={i.id}>
                     <td>{fmtDateTime(i.paidAt)}</td>
                     <td><a href={`#/invoices/${i.id}`}>{i.number}</a></td>
                     <td>{i.ownerLastName} {i.ownerFirstName}</td>
-                    <td>{i.status === 'draft' && <span className="badge badge-draft">À valider</span>}</td>
+                    <td>{i.status === 'draft' && <span className="badge badge-draft">A Validar</span>}</td>
                     <td style={{ textAlign: 'right' }}>{fmtMoney(i.totalTTC)}</td>
                   </tr>
                 ))}
@@ -620,26 +621,26 @@ function CashReport() {
       )}
 
       {form && (
-        <Modal title={{ count: 'Comptage de la caisse', withdrawal: 'Sortie de caisse', deposit: 'Apport en caisse' }[form.type]}
+        <Modal title={{ count: 'Arqueo de la Caja', withdrawal: 'Egreso de Caja', deposit: 'Ingreso en Caja' }[form.type]}
           onClose={() => setForm(null)}
           footer={<>
-            <button className="btn" onClick={() => setForm(null)}>Annuler</button>
-            <button className="btn btn-primary" onClick={save}>Enregistrer</button>
+            <button className="btn" onClick={() => setForm(null)}>Cancelar</button>
+            <button className="btn btn-primary" onClick={save}>Guardar</button>
           </>}>
           <div className="form-group">
-            <label>{form.type === 'count' ? 'Montant compté dans la caisse (€) *' : 'Montant (€) *'}</label>
+            <label>{form.type === 'count' ? 'Efectivo contado en caja (€) *' : 'Importe (€) *'}</label>
             <input className="input" inputMode="decimal" autoFocus value={form.amount}
               onChange={(e) => setForm({ ...form, amount: e.target.value })} />
           </div>
           <div className="form-group">
-            <label>Note</label>
+            <label>Nota</label>
             <input className="input" value={form.note}
-              placeholder={form.type === 'withdrawal' ? 'ex. dépôt en banque' : ''}
+              placeholder={form.type === 'withdrawal' ? 'Ejemplo: depósito bancario' : ''}
               onChange={(e) => setForm({ ...form, note: e.target.value })} />
           </div>
           {form.type === 'count' && (
             <p className="text-light" style={{ fontSize: '0.85rem', margin: 0 }}>
-              Le comptage devient la nouvelle base : les espèces encaissées ensuite s'y ajoutent, les sorties s'en déduisent.
+              El arqueo fija el nuevo saldo inicial. A ese saldo se suman los cobros posteriores en efectivo y se restan los retiros.
             </p>
           )}
         </Modal>
@@ -668,27 +669,27 @@ function ActivityReport() {
 
   return (
     <div className="card">
-      <h3>Activité</h3>
+      <h3>Actividad</h3>
       <PeriodPicker period={period} setPeriod={setPeriod}
         extra={<EmployeeFilter value={userId} onChange={setUserId} />} />
 
-      {loading && <div className="empty-state">Chargement…</div>}
+      {loading && <div className="empty-state">Cargando…</div>}
       {data && (
         <>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 16 }}>
-            <Kpi label="Nouveaux clients" value={fmtInt(data.newOwners)} />
-            <Kpi label="Nouveaux patients" value={fmtInt(data.newPatients)} />
-            <Kpi label="Consultations" value={fmtInt(data.nConsultations)} sub="Comptées via dossiers médicaux" />
+            <Kpi label="Clientes nuevos" value={fmtInt(data.newOwners)} />
+            <Kpi label="Pacientes nuevos" value={fmtInt(data.newPatients)} />
+            <Kpi label="Consultas" value={fmtInt(data.nConsultations)} sub="Según las historias clínicas" />
           </div>
 
           <div style={{ marginBottom: 16 }}>
-            <h4 style={{ marginBottom: 8 }}>Répartition par espèce</h4>
-            {data.speciesBreakdown.length === 0 ? <div className="empty-state">Aucune consultation sur la période.</div> : (
+            <h4 style={{ marginBottom: 8 }}>Distribución por especie</h4>
+            {data.speciesBreakdown.length === 0 ? <div className="empty-state">No hay consultas en el período.</div> : (
               <table className="table">
-                <thead><tr><th>Espèce</th><th style={{ textAlign: 'right' }}>Consultations</th></tr></thead>
+                <thead><tr><th>Especie</th><th style={{ textAlign: 'right' }}>Consultas</th></tr></thead>
                 <tbody>
                   {data.speciesBreakdown.map((r, i) => (
-                    <tr key={i}><td>{r.species || '—'}</td><td style={{ textAlign: 'right' }}>{fmtInt(r.n)}</td></tr>
+                    <tr key={i}><td>{speciesLabel(r.species) || '—'}</td><td style={{ textAlign: 'right' }}>{fmtInt(r.n)}</td></tr>
                   ))}
                 </tbody>
               </table>
@@ -696,11 +697,11 @@ function ActivityReport() {
           </div>
 
           <div style={{ marginBottom: 16 }}>
-            <h4 style={{ marginBottom: 8 }}>Nouveaux clients — 12 derniers mois</h4>
+            <h4 style={{ marginBottom: 8 }}>Clientes nuevos — 12 meses anteriores</h4>
             <BarChart data={data.byMonth} valueKey="newOwners" />
           </div>
           <div style={{ marginBottom: 16 }}>
-            <h4 style={{ marginBottom: 8 }}>Consultations — 12 derniers mois</h4>
+            <h4 style={{ marginBottom: 8 }}>Consultas — 12 meses anteriores</h4>
             <BarChart data={data.byMonth} valueKey="nConsultations" />
           </div>
         </>
@@ -731,18 +732,18 @@ function TopsReport() {
       <h3>Tops</h3>
       <PeriodPicker period={period} setPeriod={setPeriod} />
 
-      {loading && <div className="empty-state">Chargement…</div>}
+      {loading && <div className="empty-state">Cargando…</div>}
       {data && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
           <div>
-            <h4 style={{ marginBottom: 8 }}>🏥 Top 10 actes facturés</h4>
-            {data.topActs.length === 0 ? <div className="empty-state">Aucun acte facturé.</div> : (
+            <h4 style={{ marginBottom: 8 }}>🏥 Top 10 prestaciones facturadas</h4>
+            {data.topActs.length === 0 ? <div className="empty-state">No se facturaron prestaciones.</div> : (
               <table className="table">
                 <thead>
                   <tr>
-                    <th>Acte</th>
-                    <th style={{ textAlign: 'right' }}>Nb</th>
-                    <th style={{ textAlign: 'right' }}>CA HT</th>
+                    <th>Prestación</th>
+                    <th style={{ textAlign: 'right' }}>Cant.</th>
+                    <th style={{ textAlign: 'right' }}>Facturación sin IVA</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -759,16 +760,16 @@ function TopsReport() {
           </div>
 
           <div>
-            <h4 style={{ marginBottom: 8 }}>💊 Top 10 médicaments vendus</h4>
-            {data.topMeds.length === 0 ? <div className="empty-state">Aucune vente de médicament.</div> : (
+            <h4 style={{ marginBottom: 8 }}>💊 Top 10 medicamentos vendus</h4>
+            {data.topMeds.length === 0 ? <div className="empty-state">Ninguna venta de medicamento.</div> : (
               <table className="table">
                 <thead>
                   <tr>
-                    <th>Médicament</th>
-                    <th style={{ textAlign: 'right' }}>Qté</th>
-                    <th style={{ textAlign: 'right' }}>CA HT</th>
-                    <th style={{ textAlign: 'right' }}>Coût HT</th>
-                    <th style={{ textAlign: 'right' }}>Marge €</th>
+                    <th>Medicamento</th>
+                    <th style={{ textAlign: 'right' }}>Cant.</th>
+                    <th style={{ textAlign: 'right' }}>Facturación sin IVA</th>
+                    <th style={{ textAlign: 'right' }}>Costo sin IVA</th>
+                    <th style={{ textAlign: 'right' }}>Margen €</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -787,14 +788,14 @@ function TopsReport() {
           </div>
 
           <div>
-            <h4 style={{ marginBottom: 8 }}>👤 Top 10 clients</h4>
-            {data.topClients.length === 0 ? <div className="empty-state">Aucun client facturé.</div> : (
+            <h4 style={{ marginBottom: 8 }}>👤 Top 10 clientes</h4>
+            {data.topClients.length === 0 ? <div className="empty-state">Ningún cliente Facturado.</div> : (
               <table className="table">
                 <thead>
                   <tr>
-                    <th>Client</th>
-                    <th style={{ textAlign: 'right' }}>Nb factures</th>
-                    <th style={{ textAlign: 'right' }}>CA HT</th>
+                    <th>Cliente</th>
+                    <th style={{ textAlign: 'right' }}>Nb facturas</th>
+                    <th style={{ textAlign: 'right' }}>Facturación sin IVA</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -840,22 +841,22 @@ function TeamReport() {
 
   return (
     <div className="card">
-      <h3>Performance par employé</h3>
+      <h3>Performance por Empleado</h3>
       <PeriodPicker period={period} setPeriod={setPeriod} />
 
-      {loading && <div className="empty-state">Chargement…</div>}
+      {loading && <div className="empty-state">Cargando…</div>}
       {data && (
-        sortedUsers.length === 0 ? <div className="empty-state">Aucun utilisateur actif.</div> : (
+        sortedUsers.length === 0 ? <div className="empty-state">Ningún usuario Activo.</div> : (
           <table className="table">
             <thead>
               <tr>
-                <th>Employé</th>
-                <th>Rôle</th>
-                <SortableTh field="nConsultations" sort={sort} setSort={setSort}>Consultations</SortableTh>
-                <SortableTh field="nActs" sort={sort} setSort={setSort}>Actes facturés</SortableTh>
+                <th>Empleado</th>
+                <th>Rol</th>
+                <SortableTh field="nConsultations" sort={sort} setSort={setSort}>Consultas</SortableTh>
+                <SortableTh field="nActs" sort={sort} setSort={setSort}>Prestaciones facturadas</SortableTh>
                 <SortableTh field="nDispensings" sort={sort} setSort={setSort}>Méd. vendus</SortableTh>
-                <SortableTh field="n_invoices" sort={sort} setSort={setSort}>Factures</SortableTh>
-                <SortableTh field="ca_ht" sort={sort} setSort={setSort}>CA HT</SortableTh>
+                <SortableTh field="n_invoices" sort={sort} setSort={setSort}>Facturas</SortableTh>
+                <SortableTh field="ca_ht" sort={sort} setSort={setSort}>Facturación sin IVA</SortableTh>
               </tr>
             </thead>
             <tbody>
@@ -875,7 +876,7 @@ function TeamReport() {
         )
       )}
       <div style={{ fontSize: '0.78rem', color: '#6b7280', marginTop: 8 }}>
-        Note : attribution basée sur le champ <code>createdBy</code> (utilisateur connecté qui a saisi le dossier ou la facture).
+        La atribución se basa en el campo <code>createdBy</code> (usuario que registró la historia clínica o la factura).
       </div>
     </div>
   );
@@ -909,7 +910,7 @@ function OverheadsTab() {
 
   async function addItem() {
     if (!newItem.label.trim() || !Number(newItem.amountHT)) {
-      alert('Renseigne le libellé et un montant > 0.');
+      alert('Ingresá una descripción y un importe mayor que cero.');
       return;
     }
     await window.api.overheads.create({
@@ -926,17 +927,17 @@ function OverheadsTab() {
     load();
   }
   async function removeItem(id) {
-    if (!confirm('Supprimer cette charge ?')) return;
+    if (!confirm('¿Eliminar este gasto?')) return;
     await window.api.overheads.delete(id);
     load();
   }
   async function saveEdit() {
     if (!editItem.label.trim() || !Number(editItem.amountHT)) {
-      alert('Renseigne le libellé et un montant > 0.');
+      alert('Ingresá una descripción y un importe mayor que cero.');
       return;
     }
     if (!editItem.yearMonth || !/^\d{4}-\d{2}$/.test(editItem.yearMonth)) {
-      alert('Renseigne un mois valide.');
+      alert('Renseigne un Mes valide.');
       return;
     }
     await window.api.overheads.update(editItem.id, {
@@ -962,49 +963,47 @@ function OverheadsTab() {
     for (let i = -24; i <= 6; i++) {
       const d = new Date(t.getFullYear(), t.getMonth() + i, 1);
       const ym = ymLocal(d);
-      out.push({ ym, label: d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) });
+      out.push({ ym, label: d.toLocaleDateString('es-AR', { month: 'long', year: 'numeric' }) });
     }
     return out.reverse();
   }, []);
 
   return (
     <div className="card">
-      <h3>Charges mensuelles</h3>
+      <h3>Gastos mensuelles</h3>
       <p style={{ fontSize: '0.9rem', color: '#6b7280', marginBottom: 12 }}>
-        Saisissez vos charges fixes (loyer, salaires, abonnements…) et variables (consommables, frais ponctuels…) par mois,
-        avec leur catégorie et leur TVA. Le bénéfice (onglet Synthèse) soustrait le HT ; la TVA récupérable y est déduite de
-        la TVA à payer. Export Excel disponible dans l'onglet Synthèse.
+        Ingresá los gastos fijos y variables de cada mes, con su categoría e IVA. En Resumen se descuenta el gasto sin IVA para calcular la ganancia y se deduce el IVA recuperable del IVA a pagar. También podés exportar el resumen a Excel.
       </p>
 
       <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', marginBottom: 16 }}>
         <div>
-          <label style={{ fontSize: '0.78rem' }}>Mois</label>
+          <label style={{ fontSize: '0.78rem' }}>Mes</label>
           <select className="input" value={yearMonth} onChange={(e) => setYearMonth(e.target.value)}>
             {monthOptions.map((o) => <option key={o.ym} value={o.ym}>{o.label}</option>)}
           </select>
         </div>
       </div>
 
-      {loading && <div className="empty-state">Chargement…</div>}
+      {loading && <div className="empty-state">Cargando…</div>}
       {!loading && (
         <>
           <CategoryBreakdown items={items} />
-          <OverheadList title="Charges fixes" items={fixed} onDelete={removeItem} onEdit={setEditItem} />
-          <OverheadList title="Charges variables" items={variable} onDelete={removeItem} onEdit={setEditItem} />
+          <OverheadList title="Gastos fijos" items={fixed} onDelete={removeItem} onEdit={setEditItem} />
+          <OverheadList title="Gastos variables" items={variable} onDelete={removeItem} onEdit={setEditItem} />
 
           <div style={{ marginTop: 24, padding: 12, background: '#eff6ff', borderRadius: 8, border: '1px solid #bfdbfe' }}>
-            <h4 style={{ marginBottom: 8 }}>+ Ajouter une charge</h4>
+            <h4 style={{ marginBottom: 8 }}>+ Agregar una gasto</h4>
             <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', flexWrap: 'wrap' }}>
               <div>
-                <label style={{ fontSize: '0.78rem' }}>Type</label>
+                <label style={{ fontSize: '0.78rem' }}>Tipo</label>
                 <select className="input" value={newItem.kind}
                   onChange={(e) => setNewItem({ ...newItem, kind: e.target.value })}>
-                  <option value="fixed">Fixe</option>
+                  <option value="fixed">Fijo</option>
                   <option value="variable">Variable</option>
                 </select>
               </div>
               <div style={{ minWidth: 180 }}>
-                <label style={{ fontSize: '0.78rem' }}>Catégorie</label>
+                <label style={{ fontSize: '0.78rem' }}>Categoría</label>
                 <input className="input" list="overhead-categories" placeholder="ex: Consommables" value={newItem.category}
                   onChange={(e) => setNewItem({ ...newItem, category: e.target.value })} />
                 <datalist id="overhead-categories">
@@ -1012,61 +1011,61 @@ function OverheadsTab() {
                 </datalist>
               </div>
               <div style={{ flex: 1, minWidth: 180 }}>
-                <label style={{ fontSize: '0.78rem' }}>Libellé</label>
-                <input className="input" placeholder="ex: Loyer cabinet" value={newItem.label}
+                <label style={{ fontSize: '0.78rem' }}>Concepto</label>
+                <input className="input" placeholder="Ejemplo: alquiler de la clínica" value={newItem.label}
                   onChange={(e) => setNewItem({ ...newItem, label: e.target.value })}
                   onKeyDown={(e) => e.key === 'Enter' && addItem()} />
               </div>
               <div>
-                <label style={{ fontSize: '0.78rem' }}>Montant HT (€)</label>
+                <label style={{ fontSize: '0.78rem' }}>Importe sin IVA (€)</label>
                 <input className="input" type="number" step="0.01" placeholder="0.00" value={newItem.amountHT}
                   onChange={(e) => setNewItem({ ...newItem, amountHT: e.target.value })}
                   onKeyDown={(e) => e.key === 'Enter' && addItem()}
                   style={{ width: 110 }} />
               </div>
               <div>
-                <label style={{ fontSize: '0.78rem' }}>TVA</label>
+                <label style={{ fontSize: '0.78rem' }}>IVA</label>
                 <select className="input" value={newItem.vatRate}
                   onChange={(e) => setNewItem({ ...newItem, vatRate: Number(e.target.value) })} style={{ width: 80 }}>
                   {LU_VAT_RATES.map((r) => <option key={r} value={r}>{r}%</option>)}
                 </select>
               </div>
               <label style={{ fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: 4, paddingBottom: 8 }}
-                title="Décochez si cette TVA n'est pas récupérable (elle ne sera pas déduite de la TVA à payer).">
+                title="Desmarcá esta opción si el IVA no es recuperable. No se descontará del IVA a pagar.">
                 <input type="checkbox" checked={newItem.vatRecoverable}
                   onChange={(e) => setNewItem({ ...newItem, vatRecoverable: e.target.checked })} />
-                TVA récup.
+                IVA recuperable
               </label>
-              <button className="btn btn-primary" onClick={addItem}>Ajouter</button>
+              <button className="btn btn-primary" onClick={addItem}>Agregar</button>
             </div>
           </div>
         </>
       )}
 
       {editItem && (
-        <Modal title="Modifier la charge" onClose={() => setEditItem(null)}
+        <Modal title="Editar la gasto" onClose={() => setEditItem(null)}
           footer={<>
-            <button className="btn btn-secondary" onClick={() => setEditItem(null)}>Annuler</button>
-            <button className="btn btn-primary" onClick={saveEdit}>Enregistrer</button>
+            <button className="btn btn-secondary" onClick={() => setEditItem(null)}>Cancelar</button>
+            <button className="btn btn-primary" onClick={saveEdit}>Guardar</button>
           </>}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ display: 'flex', gap: 10 }}>
               <div>
-                <label style={{ fontSize: '0.78rem' }}>Mois</label>
+                <label style={{ fontSize: '0.78rem' }}>Mes</label>
                 <input className="input" type="month" value={editItem.yearMonth || ''}
                   onChange={(e) => setEditItem({ ...editItem, yearMonth: e.target.value })} />
               </div>
               <div style={{ flex: 1 }}>
-                <label style={{ fontSize: '0.78rem' }}>Type</label>
+                <label style={{ fontSize: '0.78rem' }}>Tipo</label>
                 <select className="input" value={editItem.kind}
                   onChange={(e) => setEditItem({ ...editItem, kind: e.target.value })}>
-                  <option value="fixed">Fixe</option>
+                  <option value="fixed">Fijo</option>
                   <option value="variable">Variable</option>
                 </select>
               </div>
             </div>
             <div>
-              <label style={{ fontSize: '0.78rem' }}>Catégorie</label>
+              <label style={{ fontSize: '0.78rem' }}>Categoría</label>
               <input className="input" list="overhead-categories-edit" value={editItem.category || ''}
                 onChange={(e) => setEditItem({ ...editItem, category: e.target.value })} />
               <datalist id="overhead-categories-edit">
@@ -1074,18 +1073,18 @@ function OverheadsTab() {
               </datalist>
             </div>
             <div>
-              <label style={{ fontSize: '0.78rem' }}>Libellé</label>
+              <label style={{ fontSize: '0.78rem' }}>Concepto</label>
               <input className="input" value={editItem.label}
                 onChange={(e) => setEditItem({ ...editItem, label: e.target.value })} />
             </div>
             <div style={{ display: 'flex', gap: 10 }}>
               <div style={{ flex: 1 }}>
-                <label style={{ fontSize: '0.78rem' }}>Montant HT (€)</label>
+                <label style={{ fontSize: '0.78rem' }}>Importe sin IVA (€)</label>
                 <input className="input" type="number" step="0.01" value={editItem.amountHT}
                   onChange={(e) => setEditItem({ ...editItem, amountHT: e.target.value })} />
               </div>
               <div>
-                <label style={{ fontSize: '0.78rem' }}>TVA</label>
+                <label style={{ fontSize: '0.78rem' }}>IVA</label>
                 <select className="input" value={editItem.vatRate}
                   onChange={(e) => setEditItem({ ...editItem, vatRate: Number(e.target.value) })}>
                   {LU_VAT_RATES.map((r) => <option key={r} value={r}>{r}%</option>)}
@@ -1095,7 +1094,7 @@ function OverheadsTab() {
             <label style={{ fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: 6 }}>
               <input type="checkbox" checked={!!editItem.vatRecoverable}
                 onChange={(e) => setEditItem({ ...editItem, vatRecoverable: e.target.checked })} />
-              TVA récupérable
+              IVA recuperable
             </label>
           </div>
         </Modal>
@@ -1109,7 +1108,7 @@ function CategoryBreakdown({ items }) {
   const cats = useMemo(() => {
     const m = new Map();
     for (const i of items) {
-      const c = i.category || 'Sans catégorie';
+      const c = i.category || 'Sin categoría';
       m.set(c, (m.get(c) || 0) + (Number(i.amountHT) || 0));
     }
     return [...m.entries()].map(([category, ht]) => ({ category, ht }))
@@ -1135,7 +1134,7 @@ function CategoryBreakdown({ items }) {
 
   return (
     <div style={{ marginBottom: 20 }}>
-      <h4 style={{ marginBottom: 8 }}>Répartition par catégorie (HT)</h4>
+      <h4 style={{ marginBottom: 8 }}>Distribución por categoría (sin IVA)</h4>
       <div style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap' }}>
         <svg width="180" height="180" viewBox="0 0 180 180" style={{ flexShrink: 0 }}>
           {slices.map((s, i) => <path key={i} d={s.d} fill={s.color} stroke="#fff" strokeWidth="1" />)}
@@ -1159,7 +1158,7 @@ function OverheadList({ title, items, onDelete, onEdit }) {
   const groups = useMemo(() => {
     const m = new Map();
     for (const i of items) {
-      const c = i.category || 'Sans catégorie';
+      const c = i.category || 'Sin categoría';
       if (!m.has(c)) m.set(c, []);
       m.get(c).push(i);
     }
@@ -1179,20 +1178,20 @@ function OverheadList({ title, items, onDelete, onEdit }) {
       <h4 style={{ marginBottom: 8, display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
         <span>{title}</span>
         <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>
-          HT {fmtMoney(tot.ht)} · TVA {fmtMoney(tot.vat)} · TTC {fmtMoney(tot.ttc)}
+          Sin IVA {fmtMoney(tot.ht)} · IVA {fmtMoney(tot.vat)} · con IVA {fmtMoney(tot.ttc)}
         </span>
       </h4>
       {items.length === 0 ? (
-        <div className="empty-state" style={{ padding: 12 }}>Aucune ligne.</div>
+        <div className="empty-state" style={{ padding: 12 }}>No hay líneas.</div>
       ) : (
         <table className="table">
           <thead>
             <tr>
-              <th>Libellé</th>
-              <th style={{ textAlign: 'right' }}>TVA %</th>
-              <th style={{ textAlign: 'right' }}>HT</th>
-              <th style={{ textAlign: 'right' }}>TVA €</th>
-              <th style={{ textAlign: 'right' }}>TTC</th>
+              <th>Concepto</th>
+              <th style={{ textAlign: 'right' }}>IVA %</th>
+              <th style={{ textAlign: 'right' }}>Sin IVA</th>
+              <th style={{ textAlign: 'right' }}>IVA €</th>
+              <th style={{ textAlign: 'right' }}>Con IVA</th>
               <th style={{ textAlign: 'center' }}>Récup.</th>
               <th></th>
             </tr>
@@ -1221,11 +1220,11 @@ function OverheadList({ title, items, onDelete, onEdit }) {
                         <td style={{ textAlign: 'right' }}>{fmtMoney(ht)}</td>
                         <td style={{ textAlign: 'right' }}>{fmtMoney(vat)}</td>
                         <td style={{ textAlign: 'right' }}>{fmtMoney(ht + vat)}</td>
-                        <td style={{ textAlign: 'center' }} title={i.vatRecoverable ? 'TVA récupérable' : 'TVA non récupérable'}>
+                        <td style={{ textAlign: 'center' }} title={i.vatRecoverable ? 'IVA recuperable' : 'IVA no recuperable'}>
                           {i.vatRecoverable ? '✓' : '—'}
                         </td>
                         <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-                          {onEdit && <button className="btn btn-secondary" onClick={() => onEdit({ ...i, vatRecoverable: !!i.vatRecoverable })} style={{ marginRight: 6 }}>Modifier</button>}
+                          {onEdit && <button className="btn btn-secondary" onClick={() => onEdit({ ...i, vatRecoverable: !!i.vatRecoverable })} style={{ marginRight: 6 }}>Editar</button>}
                           <button className="btn btn-secondary" onClick={() => onDelete(i.id)}>Suppr.</button>
                         </td>
                       </tr>
@@ -1270,22 +1269,22 @@ function LotRecall() {
 
   return (
     <div className="card">
-      <h3>Recherche de lot pour traçabilité (rappel pharmaceutique)</h3>
+      <h3>Trazabilidad de lotes para retiros de medicamentos</h3>
       <p style={{ fontSize: '0.9rem', color: '#6b7280', marginBottom: 12 }}>
-        Entrez un numéro de lot pour retrouver tous les animaux qui en ont reçu et leurs propriétaires.
+        Ingresá el número de lote para identificar a los animales que lo recibieron y a sus propietarios.
       </p>
       <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-        <input className="input" placeholder="N° lot (ex: ABC123)" value={search}
+        <input className="input" placeholder="N° lote (ex: ABC123)" value={search}
           onChange={(e) => setSearch(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && searchLots()}
           style={{ flex: 1 }} />
-        <button className="btn btn-primary" onClick={searchLots} disabled={loading}>Rechercher</button>
+        <button className="btn btn-primary" onClick={searchLots} disabled={loading}>Buscar</button>
       </div>
 
       {lots.length > 0 && !selectedLot && (
         <table className="table">
           <thead>
-            <tr><th>Médicament</th><th>N° Lot</th><th>Péremption</th><th>Restant</th><th></th></tr>
+            <tr><th>Medicamento</th><th>N° Lote</th><th>Vencimiento</th><th>Restante</th><th></th></tr>
           </thead>
           <tbody>
             {lots.map((l) => (
@@ -1295,7 +1294,7 @@ function LotRecall() {
                 <td>{fmtDate(l.expiryDate)}</td>
                 <td>{Number(l.remainingQuantityBaseUnit)} / {Number(l.initialQuantityBaseUnit)} {l.baseUnit}</td>
                 <td>
-                  <button className="btn btn-secondary" onClick={() => loadDispensings(l)}>Voir traçabilité →</button>
+                  <button className="btn btn-secondary" onClick={() => loadDispensings(l)}>Ver trazabilidad →</button>
                 </td>
               </tr>
             ))}
@@ -1304,30 +1303,30 @@ function LotRecall() {
       )}
 
       {lots.length === 0 && search && !loading && (
-        <div className="empty-state">Aucun lot trouvé pour "{search}".</div>
+        <div className="empty-state">No se encontraron lotes para "{search}".</div>
       )}
 
       {selectedLot && (
         <div>
-          <button className="btn btn-secondary" onClick={() => setSelectedLot(null)} style={{ marginBottom: 12 }}>← Retour aux lots</button>
+          <button className="btn btn-secondary" onClick={() => setSelectedLot(null)} style={{ marginBottom: 12 }}>← Volver a los lotes</button>
           <div style={{ background: '#fef3c7', padding: 12, borderRadius: 8, marginBottom: 16 }}>
-            <strong>Lot {selectedLot.lotNumber}</strong> de <strong>{selectedLot.medicineName}</strong> — péremption {fmtDate(selectedLot.expiryDate)}
+            <strong>Lote {selectedLot.lotNumber}</strong> de <strong>{selectedLot.medicineName}</strong> — vencimiento {fmtDate(selectedLot.expiryDate)}
             <div style={{ marginTop: 4, fontSize: '0.9rem' }}>
-              {dispensings.length} dispensation{dispensings.length > 1 ? 's' : ''} • Restant {Number(selectedLot.remainingQuantityBaseUnit)} / {Number(selectedLot.initialQuantityBaseUnit)} {selectedLot.baseUnit}
+              {dispensings.length} dispensation{dispensings.length > 1 ? 's' : ''} • Restante {Number(selectedLot.remainingQuantityBaseUnit)} / {Number(selectedLot.initialQuantityBaseUnit)} {selectedLot.baseUnit}
             </div>
           </div>
 
           {dispensings.length === 0 ? (
-            <div className="empty-state">Ce lot n'a encore été dispensé à aucun animal.</div>
+            <div className="empty-state">Este lote todavía no se dispensó a ningún animal.</div>
           ) : (
             <table className="table">
               <thead>
                 <tr>
-                  <th>Date</th>
+                  <th>Fecha</th>
                   <th>Animal</th>
-                  <th>Propriétaire</th>
+                  <th>Propietario</th>
                   <th>Contact</th>
-                  <th>Quantité</th>
+                  <th>Cantidad</th>
                 </tr>
               </thead>
               <tbody>
@@ -1379,37 +1378,37 @@ function MarginReport() {
 
   return (
     <div className="card">
-      <h3>Marges par médicament</h3>
+      <h3>Márgenes por medicamento</h3>
       <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end', marginBottom: 16, flexWrap: 'wrap' }}>
         <div>
-          <label style={{ fontSize: '0.78rem' }}>Du</label>
+          <label style={{ fontSize: '0.78rem' }}>Desde</label>
           <input className="input" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
         </div>
         <div>
-          <label style={{ fontSize: '0.78rem' }}>Au</label>
+          <label style={{ fontSize: '0.78rem' }}>Hasta</label>
           <input className="input" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
         </div>
-        <button className="btn btn-primary" onClick={load} disabled={loading}>Recharger</button>
+        <button className="btn btn-primary" onClick={load} disabled={loading}>Volver a cargar</button>
       </div>
 
       <div style={{ background: '#eff6ff', padding: 12, borderRadius: 8, marginBottom: 16, display: 'flex', gap: 24, flexWrap: 'wrap' }}>
-        <div><strong>Coût d'achat total :</strong> {fmtMoney(totals.cost)}</div>
-        <div><strong>Vente HT total :</strong> {fmtMoney(totals.revenue)}</div>
-        <div><strong>Marge :</strong> {fmtMoney(totals.revenue - totals.cost)} ({fmtPct(overallMargin)})</div>
+        <div><strong>Costo total de compra :</strong> {fmtMoney(totals.cost)}</div>
+        <div><strong>Venta sin IVA total :</strong> {fmtMoney(totals.revenue)}</div>
+        <div><strong>Margen :</strong> {fmtMoney(totals.revenue - totals.cost)} ({fmtPct(overallMargin)})</div>
       </div>
 
       {rows.length === 0 ? (
-        <div className="empty-state">Aucune dispensation sur cette période.</div>
+        <div className="empty-state">No se dispensaron medicamentos en este período.</div>
       ) : (
         <table className="table">
           <thead>
             <tr>
-              <th>Médicament</th>
+              <th>Medicamento</th>
               <th style={{ textAlign: 'right' }}>Vendu</th>
-              <th style={{ textAlign: 'right' }}>Vente HT</th>
-              <th style={{ textAlign: 'right' }}>Coût HT</th>
-              <th style={{ textAlign: 'right' }}>Marge €</th>
-              <th style={{ textAlign: 'right' }}>Marge %</th>
+              <th style={{ textAlign: 'right' }}>Venta sin IVA</th>
+              <th style={{ textAlign: 'right' }}>Costo sin IVA</th>
+              <th style={{ textAlign: 'right' }}>Margen €</th>
+              <th style={{ textAlign: 'right' }}>Margen %</th>
               <th style={{ textAlign: 'right' }}>Cible</th>
             </tr>
           </thead>
@@ -1420,7 +1419,7 @@ function MarginReport() {
               return (
                 <tr key={r.medicineId}>
                   <td><strong>{r.medicineName}</strong></td>
-                  <td style={{ textAlign: 'right' }}>{Number(r.totalUnitsSold).toLocaleString('fr-LU')} {r.baseUnit}</td>
+                  <td style={{ textAlign: 'right' }}>{Number(r.totalUnitsSold).toLocaleString('es-AR')} {r.baseUnit}</td>
                   <td style={{ textAlign: 'right' }}>{fmtMoney(r.totalRevenueHT)}</td>
                   <td style={{ textAlign: 'right' }}>{fmtMoney(r.totalCostHT)}</td>
                   <td style={{ textAlign: 'right' }}>{fmtMoney(r.marginEUR)}</td>

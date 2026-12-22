@@ -1,3 +1,5 @@
+import { appointments } from '../../server-deploy/public/labels-es.json';
+import { speciesLabel } from '../lib/species.js';
 import React, { useEffect, useState, useCallback, useMemo, useRef, useLayoutEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Modal from '../components/Modal.jsx';
@@ -5,6 +7,7 @@ import SearchSelect from '../components/SearchSelect.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useToast } from '../components/Toast.jsx';
 
+const appointmentLabel = (name) => Object.hasOwn(appointments, name) ? appointments[name] : name;
 const SPECIES = ['Chien', 'Chat', 'Lapin', 'NAC', 'Oiseau', 'Reptile', 'Cheval', 'Autre'];
 
 function startOfWeek(date) {
@@ -22,11 +25,11 @@ function startOfDay(d) {
 }
 
 function fmtWeekDay(d) {
-  return d.toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+  return d.toLocaleDateString('es-AR', { weekday: 'short', day: '2-digit', month: '2-digit' });
 }
 
 function fmtDayLong(d) {
-  return d.toLocaleDateString('fr-FR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
+  return d.toLocaleDateString('es-AR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
 }
 
 function isoLocal(date) {
@@ -37,11 +40,11 @@ function isoLocal(date) {
 function pad(n) { return String(n).padStart(2, '0'); }
 
 const KIND_LABELS = {
-  lunch: '🍽 Pause déjeuner',
-  vacation: '🌴 Vacances',
-  training: '📚 Formation',
-  off: '⛔ Indisponible',
-  other: '⏸ Bloqué',
+  lunch: '🍽 Pausa para almorzar',
+  vacation: '🌴 Vacaciones',
+  training: '📚 Capacitación',
+  off: '⛔ No disponible',
+  other: '⏸ Bloqueado',
 };
 
 // Couleur d'un vétérinaire dans l'agenda (ordre de création des comptes).
@@ -61,7 +64,7 @@ function loadStoredVets() {
 // libre quand il en dit plus. Le texte « Réservation en ligne par … » est le
 // remplissage automatique du formulaire public : il n'apporte rien ici.
 function apptMotif(appt) {
-  const typeLabel = (appt.typeName || appt.title || '').trim();
+  const typeLabel = appointmentLabel(appt.typeName || appt.title || '').trim();
   const reason = (appt.reason || '').trim();
   const extra = /^R[ée]servation en ligne par /i.test(reason) ? '' : reason;
   if (!extra || extra === typeLabel) return typeLabel;
@@ -176,7 +179,7 @@ export default function Calendar() {
 
   useEffect(() => { load(); }, [load]);
   useEffect(() => {
-    window.api.appointmentTypes.list().then(setTypes);
+    window.api.appointmentTypes.list().then((list) => setTypes(list.map((t) => ({ ...t, name: appointmentLabel(t.name) }))));
     window.api.owners.list().then(setOwners);
     window.api.patients.list().then(setPatients);
     window.api.settings.get().then(setSettings);
@@ -296,16 +299,16 @@ export default function Calendar() {
       appointmentTypeId: editingAppt.appointmentTypeId || null,
       vetId: editingAppt.vetId || null,
     };
-    if (vets.length > 0 && !data.vetId) { showToast('Choisissez le vétérinaire', 'error'); return; }
+    if (vets.length > 0 && !data.vetId) { showToast('Elegí el veterinario', 'error'); return; }
     try {
       if (editingAppt.id) await window.api.appointments.update(editingAppt.id, data);
       else {
         const created = await window.api.appointments.create({ ...data, createdBy: user?.id });
         if (created?.confirmationError) showToast(created.confirmationError, 'error');
-        else if (created?.confirmationSentTo) showToast('Confirmation envoyée à ' + created.confirmationSentTo, 'success');
+        else if (created?.confirmationSentTo) showToast('Confirmación Enviada a ' + created.confirmationSentTo, 'success');
       }
     } catch (e) {
-      // Motif refusé pour un client adressé par un confrère, entre autres.
+      // Motif refusé pour un client adressé par otro profesional, entre autres.
       showToast(e.message, 'error');
       return;
     }
@@ -315,7 +318,7 @@ export default function Calendar() {
   };
 
   const removeAppt = async () => {
-    if (!confirm('Supprimer ce rendez-vous ?')) return;
+    if (!confirm('¿Eliminar este turno?')) return;
     await window.api.appointments.delete(editingAppt.id);
     setShowApptModal(false);
     load();
@@ -324,10 +327,10 @@ export default function Calendar() {
   const sendReminderNow = async () => {
     try {
       const result = await window.api.reminders.sendNow(editingAppt.id);
-      if (result.ok) showToast('Email de rappel envoyé ✓', 'success');
-      else showToast('Échec : ' + (result.error || 'erreur inconnue'), 'error');
+      if (result.ok) showToast('Correo de recordatorio enviado ✓', 'success');
+      else showToast('Error : ' + (result.error || 'error desconocido'), 'error');
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     }
   };
 
@@ -339,7 +342,7 @@ export default function Calendar() {
     setEditingBlock({
       startTime: isoLocal(start),
       endTime: isoLocal(end),
-      title: 'Pause déjeuner',
+      title: 'Pausa para almorzar',
       kind: 'lunch',
       recurrence: '',
       description: '',
@@ -375,7 +378,7 @@ export default function Calendar() {
   };
 
   const removeBlock = async () => {
-    if (!confirm('Supprimer ce blocage ?')) return;
+    if (!confirm('¿Eliminar este bloqueo?')) return;
     await window.api.timeBlocks.delete(editingBlock.id);
     setShowBlockModal(false);
     load();
@@ -385,7 +388,7 @@ export default function Calendar() {
     (p) => !editingAppt?.ownerId || p.ownerId === editingAppt.ownerId
   );
 
-  // Client adressé par un confrère : on ne lui propose que les motifs autorisés
+  // Client adressé par otro profesional : on ne lui propose que les motifs autorisés
   // (réglage « Référés » des Paramètres), pour qu'il ne prenne pas un rendez-vous
   // de médecine générale. Le serveur applique la même règle.
   const referredAllowedIds = (settings.referredAllowedTypeIds || '')
@@ -423,7 +426,7 @@ export default function Calendar() {
     const existing = findOwnerIn(fresh, guessFirst, guessLast)
                   || findOwnerIn(fresh, guessLast, guessFirst); // try swapped too
     if (existing) {
-      showToast(`Propriétaire ${existing.lastName} ${existing.firstName} déjà enregistré — sélectionné`, 'success');
+      showToast(`Propietario ${existing.lastName} ${existing.firstName} ya guardado — seleccionado`, 'success');
       setEditingAppt({ ...editingAppt, ownerId: existing.id, patientId: '' });
       return;
     }
@@ -436,14 +439,14 @@ export default function Calendar() {
 
   const saveNewOwner = async () => {
     if (!newOwner.firstName?.trim() || !newOwner.lastName?.trim()) {
-      showToast('Prénom et nom requis', 'error');
+      showToast('Se requieren nombre y apellido', 'error');
       return;
     }
     const fresh = await window.api.owners.list();
     setOwners(fresh);
     const existing = findOwnerIn(fresh, newOwner.firstName, newOwner.lastName);
     if (existing) {
-      showToast(`Propriétaire ${existing.lastName} ${existing.firstName} déjà enregistré — sélectionné`, 'success');
+      showToast(`Propietario ${existing.lastName} ${existing.firstName} ya guardado — seleccionado`, 'success');
       setEditingAppt({ ...editingAppt, ownerId: existing.id, patientId: '' });
       setNewOwner(null);
       return;
@@ -455,20 +458,20 @@ export default function Calendar() {
       setEditingAppt({ ...editingAppt, ownerId: created.id, patientId: '' });
       setNewOwner(null);
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     }
   };
 
   const openNewPatient = async (prefillName = '') => {
     if (!editingAppt?.ownerId) {
-      showToast('Sélectionnez d\'abord un propriétaire', 'error');
+      showToast('Primero seleccioná un propietario', 'error');
       return;
     }
     const fresh = await window.api.patients.list();
     setPatients(fresh);
     const existing = findPatientIn(fresh, editingAppt.ownerId, prefillName);
     if (existing) {
-      showToast(`${existing.name} est déjà enregistré pour ce propriétaire — sélectionné`, 'success');
+      showToast(`${existing.name} ya está registrado para este propietario. Se seleccionó su ficha.`, 'success');
       setEditingAppt({ ...editingAppt, patientId: existing.id });
       return;
     }
@@ -483,14 +486,14 @@ export default function Calendar() {
 
   const saveNewPatient = async () => {
     if (!newPatient.name?.trim()) {
-      showToast('Nom requis', 'error');
+      showToast('Se requiere el nombre', 'error');
       return;
     }
     const fresh = await window.api.patients.list();
     setPatients(fresh);
     const existing = findPatientIn(fresh, newPatient.ownerId, newPatient.name);
     if (existing) {
-      showToast(`${existing.name} est déjà enregistré pour ce propriétaire — sélectionné`, 'success');
+      showToast(`${existing.name} ya está registrado para este propietario. Se seleccionó su ficha.`, 'success');
       setEditingAppt({ ...editingAppt, patientId: existing.id });
       setNewPatient(null);
       return;
@@ -503,7 +506,7 @@ export default function Calendar() {
       setEditingAppt({ ...editingAppt, patientId: created.id });
       setNewPatient(null);
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     }
   };
 
@@ -520,15 +523,15 @@ export default function Calendar() {
         <div className="flex-row">
           <div className="view-toggle">
             <button className={`btn btn-sm ${view === 'day' ? 'btn-primary' : ''}`}
-              onClick={() => setView('day')}>Jour</button>
+              onClick={() => setView('day')}>Día</button>
             <button className={`btn btn-sm ${view === 'week' ? 'btn-primary' : ''}`}
-              onClick={() => setView('week')}>Semaine</button>
+              onClick={() => setView('week')}>Semana</button>
           </div>
           <button className="btn btn-sm" onClick={() => navigate(-1)}>←</button>
-          <button className="btn btn-sm" onClick={() => setRefDate(new Date())}>Aujourd'hui</button>
+          <button className="btn btn-sm" onClick={() => setRefDate(new Date())}>Hoy</button>
           <button className="btn btn-sm" onClick={() => navigate(1)}>→</button>
-          <button className="btn btn-sm" onClick={openNewBlock}>⏸ Bloquer</button>
-          <button className="btn btn-primary btn-sm" onClick={() => openNewAppt(refDate, openHour)}>+ RDV</button>
+          <button className="btn btn-sm" onClick={openNewBlock}>⏸ Bloquear</button>
+          <button className="btn btn-primary btn-sm" onClick={() => openNewAppt(refDate, openHour)}>+ Turno</button>
         </div>
       </div>
 
@@ -586,43 +589,43 @@ export default function Calendar() {
 
       {showApptModal && editingAppt && (
         <Modal
-          title={editingAppt.id ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous'}
+          title={editingAppt.id ? 'Editar turno' : 'Nuevo turno'}
           onClose={() => setShowApptModal(false)}
           footer={
             <>
-              {editingAppt.id && <button className="btn btn-danger" onClick={removeAppt}>Supprimer</button>}
-              {editingAppt.id && <button className="btn" onClick={sendReminderNow}>✉ Envoyer rappel maintenant</button>}
-              <button className="btn" onClick={() => setShowApptModal(false)}>Annuler</button>
-              <button className="btn btn-primary" onClick={saveAppt}>Enregistrer</button>
+              {editingAppt.id && <button className="btn btn-danger" onClick={removeAppt}>Eliminar</button>}
+              {editingAppt.id && <button className="btn" onClick={sendReminderNow}>✉ Enviar recordatorio ahora</button>}
+              <button className="btn" onClick={() => setShowApptModal(false)}>Cancelar</button>
+              <button className="btn btn-primary" onClick={saveAppt}>Guardar</button>
             </>
           }
         >
           <div className="form-row">
             <div className="form-group">
-              <label>Type *</label>
+              <label>Tipo *</label>
               <select className="select" value={editingAppt.appointmentTypeId || ''}
                 onChange={(e) => onTypeChange(e.target.value)}>
-                <option value="">— Aucun —</option>
+                <option value="">— Ninguno —</option>
                 {selectableTypes.map((t) => (
                   <option key={t.id} value={t.id}>{t.name} ({t.defaultDuration} min)</option>
                 ))}
               </select>
               {typeRestricted && (
                 <small className="text-light">
-                  🔗 Client adressé par {apptOwner.referringVetName ? `Dr ${apptOwner.referringVetName}` : 'un confrère'} :
-                  motifs limités.
+                  🔗 Cliente derivado por {apptOwner.referringVetName ? `Dr ${apptOwner.referringVetName}` : 'otro profesional'} :
+                  motivos restringidos.
                 </small>
               )}
             </div>
             <div className="form-group">
-              <label>Titre *</label>
+              <label>Título *</label>
               <input className="input" value={editingAppt.title}
                 onChange={(e) => setEditingAppt({ ...editingAppt, title: e.target.value })} />
             </div>
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Début *</label>
+              <label>Inicio *</label>
               <input className="input" type="datetime-local" value={editingAppt.startTime}
                 onChange={(e) => setEditingAppt({ ...editingAppt, startTime: e.target.value })} />
             </div>
@@ -634,11 +637,11 @@ export default function Calendar() {
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Propriétaire
+              <label>Propietario
                 {editingAppt.ownerId && (
                   <Link to={`/owners/${editingAppt.ownerId}`}
                     style={{ marginLeft: 8, fontWeight: 'normal', fontSize: 12 }}>
-                    → Voir la fiche
+                    → Ver la ficha
                   </Link>
                 )}
               </label>
@@ -650,7 +653,7 @@ export default function Calendar() {
                   const keepType = !restricted || referredAllowedIds.includes(prev.appointmentTypeId);
                   return {
                     ...prev, ownerId: id, patientId: '', appointmentTypeId: keepType ? prev.appointmentTypeId : '',
-                    // Client adressé par un confrère : confirmation par mail proposée d'office.
+                    // Client adressé par otro profesional : confirmation par mail proposée d'office.
                     notifyOwner: !prev.id && !!o?.referredByVet && !!o?.email,
                   };
                 })}
@@ -660,17 +663,17 @@ export default function Calendar() {
                   sub: [o.email, o.phone].filter(Boolean).join(' · ') || null,
                   keywords: `${o.email || ''} ${o.phone || ''} ${o.city || ''}`,
                 }))}
-                placeholder="Rechercher un propriétaire…"
+                placeholder="Buscar un propietario…"
                 onCreate={openNewOwner}
-                createLabel="Nouveau propriétaire"
+                createLabel="Nuevo propietario"
               />
             </div>
             <div className="form-group">
-              <label>Patient
+              <label>Paciente
                 {editingAppt.patientId && (
                   <Link to={`/patients/${editingAppt.patientId}`}
                     style={{ marginLeft: 8, fontWeight: 'normal', fontSize: 12 }}>
-                    → Voir la fiche
+                    → Ver la ficha
                   </Link>
                 )}
               </label>
@@ -679,13 +682,13 @@ export default function Calendar() {
                 onChange={(id) => setEditingAppt({ ...editingAppt, patientId: id })}
                 options={filteredPatients.map((p) => ({
                   id: p.id,
-                  label: `${p.name} (${p.species})`,
+                  label: `${p.name} (${speciesLabel(p.species)})`,
                   sub: p.breed || null,
-                  keywords: `${p.breed || ''} ${p.species}`,
+                  keywords: `${p.breed || ''} ${speciesLabel(p.species)}`,
                 }))}
-                placeholder={editingAppt.ownerId ? 'Rechercher un patient…' : 'Choisir d\'abord un propriétaire'}
+                placeholder={editingAppt.ownerId ? 'Buscar un Paciente…' : 'Elegí primero un propietario'}
                 onCreate={editingAppt.ownerId ? openNewPatient : undefined}
-                createLabel="Nouveau patient"
+                createLabel="Nuevo paciente"
                 disabled={!editingAppt.ownerId}
               />
             </div>
@@ -696,25 +699,25 @@ export default function Calendar() {
                 <input type="checkbox" disabled={!apptOwner.email}
                   checked={!!editingAppt.notifyOwner && !!apptOwner.email}
                   onChange={(e) => setEditingAppt({ ...editingAppt, notifyOwner: e.target.checked })} />
-                ✉ Envoyer une confirmation par mail au propriétaire
+                ✉ Enviar una confirmación por correo al Propietario
                 {apptOwner.email
                   ? <span className="text-light">({apptOwner.email})</span>
-                  : <span className="text-light">— aucune adresse email sur la fiche</span>}
+                  : <span className="text-light">— ninguna dirección correo electrónico sobre la ficha</span>}
               </label>
             </div>
           )}
           <div className="form-row">
             <div className="form-group">
-              <label>Motif</label>
+              <label>Motivo</label>
               <input className="input" value={editingAppt.reason || ''}
                 onChange={(e) => setEditingAppt({ ...editingAppt, reason: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Vétérinaire{vets.length > 0 ? ' *' : ''}</label>
+              <label>Veterinario{vets.length > 0 ? ' *' : ''}</label>
               {vets.length > 0 ? (
                 <select className="select" value={editingAppt.vetId || ''}
                   onChange={(e) => setEditingAppt({ ...editingAppt, vetId: e.target.value })}>
-                  {!editingAppt.vetId && <option value="">— Non attribué —</option>}
+                  {!editingAppt.vetId && <option value="">— Sin asignar —</option>}
                   {vets.map((v) => <option key={v.id} value={v.id}>{v.fullName}</option>)}
                 </select>
               ) : (
@@ -725,17 +728,17 @@ export default function Calendar() {
           </div>
           <div className="form-row cols-1">
             <div className="form-group">
-              <label>Statut</label>
+              <label>Estado</label>
               <select className="select" value={editingAppt.status}
                 onChange={(e) => setEditingAppt({ ...editingAppt, status: e.target.value })}>
-                <option value="scheduled">Planifié</option>
-                <option value="confirmed">Confirmé par le client</option>
-                <option value="completed">Terminé</option>
-                <option value="cancelled">Annulé</option>
+                <option value="scheduled">Programado</option>
+                <option value="confirmed">Confirmado por el cliente</option>
+                <option value="completed">Finalizado</option>
+                <option value="cancelled">Cancelado</option>
               </select>
             </div>
             <div className="form-group">
-              <label>Notes</label>
+              <label>Notas</label>
               <textarea className="textarea" value={editingAppt.notes || ''}
                 onChange={(e) => setEditingAppt({ ...editingAppt, notes: e.target.value })} />
             </div>
@@ -745,152 +748,152 @@ export default function Calendar() {
 
       {newOwner && (
         <Modal
-          title="Nouveau propriétaire"
+          title="Nuevo propietario"
           onClose={() => setNewOwner(null)}
           footer={
             <>
-              <button className="btn" onClick={() => setNewOwner(null)}>Annuler</button>
-              <button className="btn btn-primary" onClick={saveNewOwner}>Créer</button>
+              <button className="btn" onClick={() => setNewOwner(null)}>Cancelar</button>
+              <button className="btn btn-primary" onClick={saveNewOwner}>Crear</button>
             </>
           }
         >
           <div className="form-row">
             <div className="form-group">
-              <label>Prénom *</label>
+              <label>Nombre *</label>
               <input className="input" autoFocus value={newOwner.firstName}
                 onChange={(e) => setNewOwner({ ...newOwner, firstName: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Nom *</label>
+              <label>Apellido *</label>
               <input className="input" value={newOwner.lastName}
                 onChange={(e) => setNewOwner({ ...newOwner, lastName: e.target.value })} />
             </div>
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Email</label>
+              <label>Correo electrónico</label>
               <input className="input" type="email" value={newOwner.email}
                 onChange={(e) => setNewOwner({ ...newOwner, email: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Téléphone</label>
+              <label>Teléfono</label>
               <input className="input" value={newOwner.phone}
                 onChange={(e) => setNewOwner({ ...newOwner, phone: e.target.value })} />
             </div>
           </div>
           <div className="form-row cols-1">
             <div className="form-group">
-              <label>Adresse</label>
+              <label>Dirección</label>
               <input className="input" value={newOwner.address}
                 onChange={(e) => setNewOwner({ ...newOwner, address: e.target.value })} />
             </div>
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Code postal</label>
+              <label>Código postal</label>
               <input className="input" value={newOwner.postalCode}
                 onChange={(e) => setNewOwner({ ...newOwner, postalCode: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Ville</label>
+              <label>Ciudad</label>
               <input className="input" value={newOwner.city}
                 onChange={(e) => setNewOwner({ ...newOwner, city: e.target.value })} />
             </div>
           </div>
-          <small className="text-light">Vous pourrez compléter les autres informations depuis la fiche du propriétaire.</small>
+          <small className="text-light">Podés completar los demás datos en la ficha del Propietario.</small>
         </Modal>
       )}
 
       {newPatient && (
         <Modal
-          title="Nouveau patient"
+          title="Nuevo paciente"
           onClose={() => setNewPatient(null)}
           footer={
             <>
-              <button className="btn" onClick={() => setNewPatient(null)}>Annuler</button>
-              <button className="btn btn-primary" onClick={saveNewPatient}>Créer</button>
+              <button className="btn" onClick={() => setNewPatient(null)}>Cancelar</button>
+              <button className="btn btn-primary" onClick={saveNewPatient}>Crear</button>
             </>
           }
         >
           <div className="form-row">
             <div className="form-group">
-              <label>Nom *</label>
+              <label>Nombre *</label>
               <input className="input" autoFocus value={newPatient.name}
                 onChange={(e) => setNewPatient({ ...newPatient, name: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Espèce *</label>
+              <label>Especie *</label>
               <select className="select" value={newPatient.species}
                 onChange={(e) => setNewPatient({ ...newPatient, species: e.target.value })}>
-                {SPECIES.map((s) => <option key={s} value={s}>{s}</option>)}
+                {SPECIES.map((s) => <option key={s} value={s}>{speciesLabel(s)}</option>)}
               </select>
             </div>
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Race</label>
+              <label>Raza</label>
               <input className="input" value={newPatient.breed}
                 onChange={(e) => setNewPatient({ ...newPatient, breed: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Sexe</label>
+              <label>Sexo</label>
               <select className="select" value={newPatient.sex}
                 onChange={(e) => setNewPatient({ ...newPatient, sex: e.target.value })}>
                 <option value="">—</option>
-                <option value="M">Mâle</option>
-                <option value="F">Femelle</option>
+                <option value="M">macho</option>
+                <option value="F">Hembra</option>
               </select>
             </div>
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Date de naissance</label>
+              <label>Fecha de nacimiento</label>
               <input className="input" type="date" value={newPatient.birthDate}
                 onChange={(e) => setNewPatient({ ...newPatient, birthDate: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Poids (kg)</label>
+              <label>Peso (kg)</label>
               <input className="input" type="number" step="0.1" value={newPatient.weight}
                 onChange={(e) => setNewPatient({ ...newPatient, weight: e.target.value })} />
             </div>
           </div>
-          <small className="text-light">Vous pourrez compléter les autres informations depuis la fiche du patient.</small>
+          <small className="text-light">Podés completar los demás datos en la ficha del Paciente.</small>
         </Modal>
       )}
 
       {showBlockModal && editingBlock && (
         <Modal
-          title={editingBlock.id ? 'Modifier le blocage' : 'Bloquer un créneau'}
+          title={editingBlock.id ? 'Editar el blocage' : 'Bloquear un créneau'}
           onClose={() => setShowBlockModal(false)}
           footer={
             <>
-              {editingBlock.id && <button className="btn btn-danger" onClick={removeBlock}>Supprimer</button>}
-              <button className="btn" onClick={() => setShowBlockModal(false)}>Annuler</button>
-              <button className="btn btn-primary" onClick={saveBlock}>Enregistrer</button>
+              {editingBlock.id && <button className="btn btn-danger" onClick={removeBlock}>Eliminar</button>}
+              <button className="btn" onClick={() => setShowBlockModal(false)}>Cancelar</button>
+              <button className="btn btn-primary" onClick={saveBlock}>Guardar</button>
             </>
           }
         >
           <div className="form-row">
             <div className="form-group">
-              <label>Titre *</label>
+              <label>Título *</label>
               <input className="input" value={editingBlock.title}
                 onChange={(e) => setEditingBlock({ ...editingBlock, title: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Type</label>
+              <label>Tipo</label>
               <select className="select" value={editingBlock.kind}
                 onChange={(e) => setEditingBlock({ ...editingBlock, kind: e.target.value })}>
-                <option value="lunch">🍽 Pause déjeuner</option>
-                <option value="vacation">🌴 Vacances</option>
-                <option value="training">📚 Formation</option>
-                <option value="off">⛔ Indisponible</option>
-                <option value="other">⏸ Autre</option>
+                <option value="lunch">🍽 Pausa para almorzar</option>
+                <option value="vacation">🌴 Vacaciones</option>
+                <option value="training">📚 Capacitación</option>
+                <option value="off">⛔ No disponible</option>
+                <option value="other">⏸ Otro</option>
               </select>
             </div>
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Début *</label>
+              <label>Inicio *</label>
               <input className="input" type="datetime-local" value={editingBlock.startTime}
                 onChange={(e) => setEditingBlock({ ...editingBlock, startTime: e.target.value })} />
             </div>
@@ -903,31 +906,31 @@ export default function Calendar() {
           {vets.length > 1 && (
             <div className="form-row cols-1">
               <div className="form-group">
-                <label>Concerne</label>
+                <label>Se aplica a</label>
                 <select className="select" value={editingBlock.vetId || ''}
                   onChange={(e) => setEditingBlock({ ...editingBlock, vetId: e.target.value })}>
-                  <option value="">Tout le cabinet</option>
-                  {vets.map((v) => <option key={v.id} value={v.id}>{v.fullName} uniquement</option>)}
+                  <option value="">Toda la clínica</option>
+                  {vets.map((v) => <option key={v.id} value={v.id}>{v.fullName} únicamente</option>)}
                 </select>
               </div>
             </div>
           )}
           <div className="form-row cols-1">
             <div className="form-group">
-              <label>Récurrence</label>
+              <label>Repetición</label>
               <select className="select" value={editingBlock.recurrence || ''}
                 onChange={(e) => setEditingBlock({ ...editingBlock, recurrence: e.target.value })}>
-                <option value="">Une seule fois</option>
-                <option value="daily">Tous les jours</option>
-                <option value="weekdays">Du lundi au vendredi</option>
-                <option value="weekly">Toutes les semaines (même jour)</option>
+                <option value="">Una sola vez</option>
+                <option value="daily">Todos los días</option>
+                <option value="weekdays">De lunes a viernes</option>
+                <option value="weekly">Todas las semanas (mismo día)</option>
               </select>
               <small className="text-light">
-                Si vous choisissez une récurrence, l'heure de début/fin se répète chaque jour concerné.
+                Si elegís repetir el bloqueo, se conservarán las horas de inicio y fin en cada fecha.
               </small>
             </div>
             <div className="form-group">
-              <label>Description</label>
+              <label>Descripción</label>
               <input className="input" value={editingBlock.description || ''}
                 onChange={(e) => setEditingBlock({ ...editingBlock, description: e.target.value })} />
             </div>
@@ -1014,8 +1017,8 @@ function CalendarGrid({ days, openHour, closeHour, slotMinutes, slotPx, eventsFo
       {days.map((d, i) => (
         <div key={i} className="cal-cell-hdr">
           {view === 'day'
-            ? d.toLocaleDateString('fr-FR', { weekday: 'long' })
-            : d.toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit' })}
+            ? d.toLocaleDateString('es-AR', { weekday: 'long' })
+            : d.toLocaleDateString('es-AR', { weekday: 'short', day: '2-digit', month: '2-digit' })}
         </div>
       ))}
 
@@ -1079,7 +1082,7 @@ function CalendarGrid({ days, openHour, closeHour, slotMinutes, slotPx, eventsFo
               }
               const color = e.typeColor || '#64748b';
               const isCancelled = e.status === 'cancelled';
-              const time = new Date(e.startTime).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+              const time = new Date(e.startTime).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
               const patient = e.patientName || '';
               const owner = [e.ownerLastName, e.ownerFirstName].filter(Boolean).join(' ');
               const motif = apptMotif(e);
@@ -1106,7 +1109,7 @@ function CalendarGrid({ days, openHour, closeHour, slotMinutes, slotPx, eventsFo
                     borderLeft: `4px solid ${color}`,
                   }}
                   onClick={(ev) => { ev.stopPropagation(); onApptClick(e); }}
-                  title={[`${time} — ${patient || 'Sans patient'}`, owner, motif, vet ? `Vétérinaire : ${vet.fullName}` : (e.vetName || '')].filter(Boolean).join('\n')}
+                  title={[`${time} — ${patient || 'Sin paciente'}`, owner, motif, vet ? `Veterinario : ${vet.fullName}` : (e.vetName || '')].filter(Boolean).join('\n')}
                 >
                   {lines === 1 ? (
                     <div className="cal-appt-line">

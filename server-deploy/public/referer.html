@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Adresser un patient</title>
+<title>Adresser un Paciente</title>
 <link rel="icon" type="image/svg+xml" href="/colveto-logo.png">
 <link href="/fonts/fonts.css" rel="stylesheet">
 <style>
@@ -88,136 +88,135 @@
     <img src="/colveto-logo.png" alt="">
     <span class="nav-logo-name" data-cabinet-name></span>
   </a>
-  <a class="nav-back" href="/" data-site-link>← Retour au site</a>
+  <a class="nav-back" href="/" data-site-link>← Volver al sitio</a>
 </nav>
 
 <div class="container">
   <div class="header-block">
-    <span class="badge">Vétérinaires référents</span>
-    <h1>Adressez-nous un <em>patient</em></h1>
-    <div class="subtitle">Il reste votre patient — nous vous tenons informés à chaque étape.</div>
+    <span class="badge">Veterinarios derivantes</span>
+    <h1>Derivanos un <em>Paciente</em></h1>
+    <div class="subtitle">Sigue siendo tu paciente. Te informaremos en cada etapa.</div>
   </div>
 
   <div class="promise">
-    <div class="promise-item"><div class="num">1</div><div class="txt">Vous transmettez le dossier et les radios</div></div>
-    <div class="promise-item"><div class="num">2</div><div class="txt">Vous recevez un accusé de réception avec un lien de suivi</div></div>
-    <div class="promise-item"><div class="num">3</div><div class="txt">Vous consultez le dossier de votre patient à tout moment</div></div>
+    <div class="promise-item"><div class="num">1</div><div class="txt">Enviá la historia clínica y las radiografías</div></div>
+    <div class="promise-item"><div class="num">2</div><div class="txt">Recibí la confirmación y el enlace de seguimiento</div></div>
+    <div class="promise-item"><div class="num">3</div><div class="txt">Consultá el caso de tu paciente en cualquier momento</div></div>
   </div>
 
   <div class="card" id="formCard">
-    <h2>Transmettre un dossier</h2>
-    <div class="section-label">Vous (vétérinaire référent)</div>
+    <h2>Enviar un caso</h2>
+    <div class="section-label">Tus datos como veterinario derivante</div>
     <div class="form-grid-2">
       <div class="form-row">
-        <label>Nom de famille *</label>
+        <label>Apellido *</label>
         <input id="f_referringVetName" required>
       </div>
       <div class="form-row">
-        <label>Clinique</label>
+        <label>Clínica</label>
         <input id="f_referringVetClinic">
       </div>
     </div>
     <div class="form-grid-2">
       <div class="form-row">
-        <label>Email *</label>
+        <label>Correo electrónico *</label>
         <input id="f_referringVetEmail" type="email" required>
       </div>
       <div class="form-row">
-        <label>Téléphone</label>
+        <label>Teléfono</label>
         <input id="f_referringVetPhone" type="tel">
       </div>
     </div>
 
-    <div class="section-label">Propriétaire</div>
+    <div class="section-label">Propietario</div>
     <div class="form-grid-2">
       <div class="form-row">
-        <label>Prénom</label>
+        <label>Nombre</label>
         <input id="f_ownerFirstName">
       </div>
       <div class="form-row">
-        <label>Nom *</label>
+        <label>Apellido *</label>
         <input id="f_ownerLastName" required>
       </div>
     </div>
     <div class="form-grid-2">
       <div class="form-row">
-        <label>Email</label>
+        <label>Correo electrónico</label>
         <input id="f_ownerEmail" type="email">
       </div>
       <div class="form-row">
-        <label>Téléphone</label>
+        <label>Teléfono</label>
         <input id="f_ownerPhone" type="tel">
       </div>
     </div>
 
-    <div class="section-label">Patient</div>
+    <div class="section-label">Paciente</div>
     <div class="form-grid-2">
       <div class="form-row">
-        <label>Nom de l'animal *</label>
+        <label>Nombre del animal *</label>
         <input id="f_patientName" required>
       </div>
       <div class="form-row">
-        <label>Espèce</label>
+        <label>Especie</label>
         <select id="f_species">
-          <option value="">— Choisir —</option>
-          <option value="Chien">Chien</option>
-          <option value="Chat">Chat</option>
-          <option value="Autre">Autre</option>
+          <option value="">— Elegir —</option>
+          <option value="Chien">Perro</option>
+          <option value="Chat">Gato</option>
+          <option value="Autre">Otro</option>
         </select>
       </div>
     </div>
     <div class="form-grid-2">
       <div class="form-row">
-        <label>Race</label>
+        <label>Raza</label>
         <input id="f_breed">
       </div>
       <div class="form-row">
-        <label>Poids (kg)</label>
+        <label>Peso (kg)</label>
         <input id="f_weight" type="number" step="0.1" min="0">
       </div>
     </div>
 
-    <div class="section-label">Motif du renvoi</div>
+    <div class="section-label">Motivo de la derivación</div>
     <div class="form-row">
-      <label>Résumé clinique *</label>
-      <textarea id="f_reasonForReferral" rows="3" required placeholder="Anamnèse, examens réalisés, suspicion diagnostique…"></textarea>
+      <label>Resumen clínico *</label>
+      <textarea id="f_reasonForReferral" rows="3" required placeholder="Anamnesis, estudios realizados, diagnóstico presuntivo…"></textarea>
     </div>
     <div class="form-row">
-      <label>Urgence</label>
+      <label>Urgencia</label>
       <select id="f_urgency">
-        <option value="routine">Routine</option>
-        <option value="urgent">Urgent</option>
+        <option value="routine">Rutina</option>
+        <option value="urgent">Urgente</option>
       </select>
     </div>
 
-    <div class="section-label">Documents</div>
+    <div class="section-label">Documentos</div>
     <div class="form-row">
-      <label>Dossier / courrier de renvoi (PDF)</label>
+      <label>Historia clínica o carta de derivación (PDF)</label>
       <div class="file-input">
         <input type="file" id="f_dossier" multiple accept="application/pdf,image/jpeg,image/png,image/webp">
-        <div class="file-hint">PDF, JPEG, PNG ou WEBP — 4 fichiers maximum</div>
+        <div class="file-hint">PDF, JPEG, PNG o WEBP — 4 archivos máximo</div>
       </div>
     </div>
     <div class="form-row">
-      <label>Radios</label>
+      <label>Radiografías</label>
       <div class="file-input">
         <input type="file" id="f_radios" multiple accept="application/pdf,image/jpeg,image/png,image/webp">
-        <div class="file-hint">PDF, JPEG, PNG ou WEBP — 8 fichiers maximum</div>
+        <div class="file-hint">PDF, JPEG, PNG o WEBP — 8 archivos máximo</div>
       </div>
     </div>
 
     <div id="submitError" class="error-msg hidden"></div>
-    <button class="btn" id="submitBtn" style="margin-top:18px;" onclick="submitCase()">Transmettre le dossier</button>
+    <button class="btn" id="submitBtn" style="margin-top:18px;" onclick="submitCase()">Enviar el expediente</button>
   </div>
 
   <div class="card hidden" id="successScreen">
     <div class="success-screen">
       <div class="success-icon">✓</div>
-      <h2>Dossier <em>bien reçu</em></h2>
+      <h2>Expediente <em>bien recibido</em></h2>
       <div class="ref" id="successRef"></div>
       <p class="info">
-        Un accusé de réception vient de vous être envoyé par email, avec un lien sécurisé pour suivre
-        l'évolution du dossier de votre patient à tout moment.
+        Te enviamos un correo de confirmación con un enlace seguro para consultar la evolución de tu paciente en cualquier momento.
       </p>
     </div>
   </div>
@@ -255,7 +254,7 @@ async function submitCase() {
   };
   for (const [key, id] of Object.entries(required)) {
     if (!document.getElementById(id).value.trim()) {
-      errEl.textContent = 'Merci de compléter tous les champs marqués *.';
+      errEl.textContent = 'Gracias de compléter todos los campos marqués *.';
       errEl.classList.remove('hidden');
       return;
     }
@@ -279,22 +278,22 @@ async function submitCase() {
   try {
     const r = await fetch('/api/public/referrals', { method: 'POST', body: fd });
     const result = await r.json();
-    if (!r.ok) throw new Error(result.error || 'Erreur lors de la transmission du dossier');
-    document.getElementById('successRef').textContent = 'Référence : ' + result.reference;
+    if (!r.ok) throw new Error(result.error || 'Error al enviar el caso');
+    document.getElementById('successRef').textContent = 'Referencia : ' + result.reference;
     document.getElementById('formCard').classList.add('hidden');
     document.getElementById('successScreen').classList.remove('hidden');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   } catch (e) {
     errEl.textContent = e.message;
     errEl.classList.remove('hidden');
-    btn.disabled = false; btn.textContent = 'Transmettre le dossier';
+    btn.disabled = false; btn.textContent = 'Enviar el expediente';
   }
 }
 
 init();
 </script>
 <script>
-// Nom du cabinet et lien vers son site, depuis Paramètres → Cabinet.
+// Nom du cabinet et lien vers son site, depuis Paramètres → Clínica.
 fetch('/api/public/cabinet-info').then((r) => r.json()).then((c) => {
   document.querySelectorAll('[data-cabinet-name]').forEach((el) => { el.textContent = c.name || ''; });
   if (c.name && !document.title.includes(c.name)) document.title += ' — ' + c.name;

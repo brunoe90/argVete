@@ -28,15 +28,15 @@ export default function FirstRun() {
       <div className="auth-page">
         <div className="auth-card" style={{ maxWidth: 520 }}>
           <Logo />
-          <h1>Bienvenue dans Colveto</h1>
-          <p className="text-light text-center mb-4">Comment ce poste va-t-il être utilisé ?</p>
+          <h1>Bienvenido a Colveto</h1>
+          <p className="text-light text-center mb-4">¿Cómo vas a usar este equipo?</p>
           <button className="btn btn-primary" onClick={() => setMode('new')}
             style={{ width: '100%', justifyContent: 'center', padding: '14px 16px' }}>
-            Nouveau cabinet — c'est la première installation de Colveto
+            Crear una clínica para usar Colveto por primera vez
           </button>
           <button className="btn" onClick={() => setMode('join')}
             style={{ width: '100%', justifyContent: 'center', padding: '14px 16px', marginTop: 10 }}>
-            Rejoindre un cabinet — Colveto est déjà utilisé sur un autre ordinateur
+            Conectarse a una clínica que ya usa Colveto en otro equipo
           </button>
         </div>
       </div>
@@ -61,9 +61,9 @@ function JoinServer({ onBack }) {
     setBusy(true);
     try {
       const ping = await fetch(`${cleaned}/api/ping`).catch(() => null);
-      if (!ping || !ping.ok) throw new Error('Aucun serveur Colveto ne répond à cette adresse. Vérifiez l\'adresse et que l\'ordinateur principal est allumé.');
+      if (!ping || !ping.ok) throw new Error('El servidor de Colveto no responde. Revisá la dirección y comprobá que la computadora principal esté encendida.');
       const r = await fetch(`${cleaned}/api/auth/has-any-user`).then((x) => x.json());
-      if (!r.hasAny) throw new Error('Ce serveur n\'a pas encore de cabinet configuré. Installez d\'abord le cabinet sur l\'ordinateur principal.');
+      if (!r.hasAny) throw new Error('Primero configurá la clínica en la computadora principal.');
       await reconfigureServer(cleaned);
     } catch (err) {
       setError(err.message);
@@ -75,23 +75,23 @@ function JoinServer({ onBack }) {
     <div className="auth-page">
       <form className="auth-card" onSubmit={join} style={{ maxWidth: 520 }}>
         <Logo />
-        <h1>Rejoindre un cabinet</h1>
+        <h1>Conectarse a una clínica</h1>
         <p className="text-light text-center mb-4">
-          Ce poste va utiliser les données de l'ordinateur principal du cabinet (ou de votre serveur en ligne).
+          Este equipo usará los datos de la computadora principal de tu clínica o del servidor en línea.
         </p>
         <div className="form-group">
-          <label>Adresse du serveur Colveto</label>
+          <label>Dirección del servidor Colveto</label>
           <input className="input" autoFocus value={url} onChange={(e) => setUrl(e.target.value)}
-            placeholder="ex : 192.168.1.10:3737 ou https://rdv.moncabinet.lu" required />
+            placeholder="Ejemplo: 192.168.1.10:3737 o https://rdv.moncabinet.lu" required />
           <small className="text-light">
-            Sur l'ordinateur principal, l'adresse est indiquée dans Paramètres → Serveur (multi-postes).
+            Encontrá la dirección en Configuración → Servidor (varios equipos) en la computadora principal.
           </small>
         </div>
         {error && <div className="auth-error">{error}</div>}
         <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 16, gap: 8 }}>
-          <button type="button" className="btn" onClick={onBack} disabled={busy}>Retour</button>
+          <button type="button" className="btn" onClick={onBack} disabled={busy}>Volver</button>
           <button className="btn btn-primary" type="submit" disabled={busy}>
-            {busy ? 'Connexion…' : 'Rejoindre'}
+            {busy ? 'Conexión…' : 'Conectar'}
           </button>
         </div>
       </form>
@@ -116,15 +116,15 @@ function NewClinic({ onBack }) {
     e.preventDefault();
     setError(null);
     if (form.password !== form.confirmPassword) {
-      setError('Les mots de passe ne correspondent pas');
+      setError('Las contraseñas no coinciden');
       return;
     }
     if (form.password.length < 8) {
-      setError('Le mot de passe doit faire au moins 8 caractères');
+      setError('La contraseña debe tener al menos 8 caracteres');
       return;
     }
     if (!accepted) {
-      setError("Veuillez lire et accepter les conditions d'utilisation");
+      setError("Leé y aceptá las condiciones de uso");
       return;
     }
     setBusy(true);
@@ -139,7 +139,7 @@ function NewClinic({ onBack }) {
         termsVersion: TERMS_VERSION,
       });
     } catch (err) {
-      setError(err.message || 'Erreur lors de la création du compte');
+      setError(err.message || 'Error al crear la cuenta');
       setBusy(false);
     }
   };
@@ -148,61 +148,58 @@ function NewClinic({ onBack }) {
     <div className="auth-page">
       <form className="auth-card" onSubmit={submit} style={{ maxWidth: 560 }}>
         <Logo />
-        <h1>Bienvenue dans Colveto</h1>
+        <h1>Bienvenido a Colveto</h1>
         <p className="text-light text-center mb-4">
-          Premier lancement — créez votre compte administrateur principal.
-          Vous pourrez ajouter des collaborateurs ensuite.
+          Creá la cuenta del administrador principal. Podrás agregar colaboradores más adelante.
         </p>
 
         {codeRequired && (
           <div className="form-group">
-            <label>Code d'installation *</label>
+            <label>Código de instalación *</label>
             <input className="input" autoFocus value={form.setupCode}
               onChange={(e) => setForm({ ...form, setupCode: e.target.value })}
               placeholder="XXXX-XXXX" autoComplete="off" required
               style={{ fontFamily: 'monospace', letterSpacing: 2, textTransform: 'uppercase' }} />
             <small className="text-light">
-              Affiché à la fin de l'installation du serveur. Il protège votre serveur : sans ce code,
-              personne d'autre ne peut créer le compte administrateur à votre place.
-              Sur le serveur : <code>cat /var/lib/vet-clinic/setup-code.txt</code>
+              El código aparece al finalizar la instalación y evita que otra persona cree la cuenta de administrador. Para consultarlo, ejecutá en el servidor <code>cat /var/lib/vet-clinic/setup-code.txt</code>
             </small>
           </div>
         )}
         <div className="form-group mt-2">
-          <label>Nom complet *</label>
+          <label>Nombre completo *</label>
           <input className="input" autoFocus={!codeRequired} value={form.fullName}
             onChange={(e) => setForm({ ...form, fullName: e.target.value })}
             placeholder="Ex : Dr. Marie Dupont" required />
         </div>
         <div className="form-group mt-2">
-          <label>Identifiant de connexion *</label>
+          <label>Usuario para iniciar sesión *</label>
           <input className="input" value={form.username}
             onChange={(e) => setForm({ ...form, username: e.target.value })}
-            placeholder="Ex : marie ou mdupont"
+            placeholder="Ex : marie o mdupont"
             pattern="[-a-zA-Z0-9._]+" required />
-          <small className="text-light">Lettres, chiffres, points, tirets — sans espace</small>
+          <small className="text-light">Usá letras, números, puntos y guiones, sin espacios.</small>
         </div>
         <div className="form-group mt-2">
-          <label>Email (optionnel)</label>
+          <label>Correo electrónico (opcional)</label>
           <input className="input" type="email" value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })} />
         </div>
         <div className="form-group mt-2">
-          <label>Mot de passe *</label>
+          <label>Contraseña *</label>
           <input className="input" type="password" value={form.password}
             onChange={(e) => setForm({ ...form, password: e.target.value })}
             minLength={8} required />
-          <small className="text-light">Minimum 8 caractères</small>
+          <small className="text-light">Mínimo 8 caracteres</small>
         </div>
         <div className="form-group mt-2">
-          <label>Confirmer le mot de passe *</label>
+          <label>Confirmar contraseña *</label>
           <input className="input" type="password" value={form.confirmPassword}
             onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
             minLength={8} required />
         </div>
 
         <div className="form-group mt-2">
-          <label>Conditions d'utilisation</label>
+          <label>Condiciones de uso</label>
           <TermsText />
           <TermsCheckbox checked={accepted} onChange={setAccepted} />
         </div>
@@ -211,12 +208,12 @@ function NewClinic({ onBack }) {
 
         <button className="btn btn-primary" type="submit" disabled={busy || !accepted}
           style={{ width: '100%', marginTop: 16, justifyContent: 'center' }}>
-          {busy ? 'Création…' : 'Créer le compte administrateur'}
+          {busy ? 'Creando…' : 'Crear cuenta de administrador'}
         </button>
         {onBack && (
           <button type="button" className="btn" onClick={onBack} disabled={busy}
             style={{ width: '100%', marginTop: 8, justifyContent: 'center' }}>
-            Retour
+            Volver
           </button>
         )}
       </form>

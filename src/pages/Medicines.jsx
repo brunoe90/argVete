@@ -46,8 +46,8 @@ function totalPurchasePriceHT(lot) {
   return (net * packages).toFixed(2);
 }
 
-// Prix net HT par unité de base (dose), pour info seulement : dérivé du total réel, jamais l'inverse,
-// pour ne jamais désynchroniser le prix unitaire affiché et le total payé.
+// Prix net HT par unité de base (dose), pour info seulement : dérivé du total réel, nunca l'inverse,
+// pour ne nunca désynchroniser le prix unitaire affiché et le total payé.
 function netUnitPriceHT(lot) {
   const total = Number(totalPurchasePriceHT(lot));
   const qty = totalBaseUnitsReceived(lot);
@@ -117,9 +117,9 @@ export default function Medicines() {
   function startNew() {
     setEditing({
       name: '', atcCode: '', description: '',
-      baseUnit: 'comprimé', packagingDescription: '',
+      baseUnit: 'comprimido', packagingDescription: '',
       defaultVatRate: 3.0, minStockAlert: 0, targetMarginPct: 35, active: true, notes: '',
-      saleUnits: [{ name: '1 boîte', quantityInBaseUnit: 1, defaultPriceHT: 0, isDefault: 1, sortOrder: 0 }],
+      saleUnits: [{ name: '1 caja', quantityInBaseUnit: 1, defaultPriceHT: 0, isDefault: 1, sortOrder: 0 }],
     });
   }
 
@@ -150,7 +150,7 @@ export default function Medicines() {
 
   async function saveLot() {
     if (!newLot.lotNumber || !newLot.expiryDate || !newLot.purchaseDate || !newLot.packagesReceived) {
-      alert('N° lot, date péremption, date achat, et quantité sont obligatoires.');
+      alert('Completá el número de lote, las fechas de vencimiento y compra y la cantidad.');
       return;
     }
     try {
@@ -171,7 +171,7 @@ export default function Medicines() {
       setNewLot(null);
       load();
     } catch (e) {
-      alert('Erreur: ' + e.message);
+      alert('Error: ' + e.message);
     }
   }
 
@@ -184,7 +184,7 @@ export default function Medicines() {
     const unitPrice = Number(newLot.unitPriceHT);
     const qty = Number(newLot.packagesReceived);
     if (!unitPrice || !qty) {
-      alert('Renseigne d\'abord la quantité reçue ET le prix unitaire HT.');
+      alert('Primero ingresá la cantidad recibida y el precio unitario sin IVA.');
       return;
     }
     // Le serveur applique la marge cible : elle n'est pas transmise aux
@@ -199,18 +199,18 @@ export default function Medicines() {
     const vat = toNum(r.vatRate);
     const lines = newUnits.map((u) => {
       const ttc = u.defaultPriceHT * (1 + vat / 100);
-      return '  ' + u.name + ' : ' + fmtPrice(u.defaultPriceHT) + ' € HTVA / ' + fmtPrice(ttc) + ' € TVAC';
+      return '  ' + u.name + ' : ' + fmtPrice(u.defaultPriceHT) + ' € sin IVA / ' + fmtPrice(ttc) + ' € con IVA';
     });
-    if (!confirm('Mettre à jour les prix de vente ?\n' + lines.join('\n'))) return;
+    if (!confirm('¿Actualizar los precios de venta?\n' + lines.join('\n'))) return;
     await window.api.medicines.saveSaleUnits(addingLot.medicineId, newUnits);
     alert(r.targetMarginPct != null
-      ? 'Prix de vente mis à jour avec ' + r.targetMarginPct + '% de marge cible (arrondi au sup).'
-      : 'Prix de vente mis à jour (arrondi au sup).');
+      ? 'Precio de venta mis a día con ' + r.targetMarginPct + '% de Margen objetivo (arrondi al sup).'
+      : 'Precio de venta mis a día (arrondi al sup).');
     load();
   }
 
   async function deleteLot(lotId) {
-    if (!confirm('Supprimer définitivement ce lot ?')) return;
+    if (!confirm('¿Eliminar definitivamente este lote?')) return;
     try {
       await window.api.lots.delete(lotId);
       // Reload current edit modal data
@@ -220,7 +220,7 @@ export default function Medicines() {
       }
       load();
     } catch (e) {
-      alert('Erreur: ' + e.message);
+      alert('Error: ' + e.message);
     }
   }
 
@@ -228,7 +228,7 @@ export default function Medicines() {
     if (!lotQtyEdit) return;
     const v = Number(String(lotQtyEdit.value).replace(',', '.'));
     if (isNaN(v) || v < 0) {
-      alert('Quantité invalide.');
+      alert('Cantidad no válida.');
       return;
     }
     try {
@@ -240,13 +240,13 @@ export default function Medicines() {
       }
       load();
     } catch (e) {
-      alert('Erreur: ' + e.message);
+      alert('Error: ' + e.message);
     }
   }
 
   async function save() {
     if (!editing.name?.trim()) {
-      alert('Le nom est obligatoire');
+      alert('El nombre es obligatorio');
       return;
     }
     const num = (v) => { const n = Number(v); return isNaN(n) ? 0 : n; };
@@ -276,12 +276,12 @@ export default function Medicines() {
       setEditing(null);
       load();
     } catch (e) {
-      alert('Erreur enregistrement : ' + e.message);
+      alert('Error enregistrement : ' + e.message);
     }
   }
 
   async function remove(id) {
-    if (!confirm('Désactiver ce médicament ? (les dispensations passées restent traçables)')) return;
+    if (!confirm('¿Desactivar este medicamento? Se conservará el historial de dispensaciones.')) return;
     await window.api.medicines.delete(id);
     load();
   }
@@ -313,64 +313,64 @@ export default function Medicines() {
     <div>
       <div className="page-header">
         <div>
-          <h2>Médicaments</h2>
+          <h2>Medicamentos</h2>
         </div>
-        {seesMargins && <button className="btn btn-primary" onClick={startNew}>+ Nouveau médicament</button>}
+        {seesMargins && <button className="btn btn-primary" onClick={startNew}>+ Nuevo medicamento</button>}
       </div>
 
       <div className="card">
         <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-          <input className="input" placeholder="Rechercher par nom, code ATC, description…"
+          <input className="input" placeholder="Buscar por nombre, código ATC, descripción…"
             value={search} onChange={(e) => setSearch(e.target.value)}
             style={{ flex: 1, minWidth: 220 }} />
           <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.9rem' }}>
             <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} />
-            Inclure inactifs
+            Incluir inactivos
           </label>
         </div>
         <div style={{ marginTop: 8, fontSize: '0.85rem', color: '#6b7280' }}>
-          {filtered.length} médicament{filtered.length > 1 ? 's' : ''}
-          {meds.length !== filtered.length ? ` (sur ${meds.length})` : ''}
+          {filtered.length} medicamento{filtered.length > 1 ? 's' : ''}
+          {meds.length !== filtered.length ? ` (sobre ${meds.length})` : ''}
         </div>
       </div>
 
       <div className="card">
         {filtered.length === 0 ? (
-          <div className="empty-state">Aucun médicament.{seesMargins && ' Cliquez sur "+ Nouveau médicament" pour commencer.'}</div>
+          <div className="empty-state">No hay medicamentos.{seesMargins && ' Hacé clic en «+ Nuevo medicamento» para comenzar.'}</div>
         ) : (
           <table className="table">
             <thead>
               <tr>
-                <th>Nom</th>
-                <th>Code ATC</th>
-                <th>Unité</th>
-                <th style={{ textAlign: 'right' }}>Stock</th>
-                <th>Péremption proche</th>
-                <th>TVA</th>
+                <th>Nombre</th>
+                <th>Código ATC</th>
+                <th>Unidad</th>
+                <th style={{ textAlign: 'right' }}>Inventario</th>
+                <th>Próximo a vencer</th>
+                <th>IVA</th>
                 <th></th>
               </tr>
             </thead>
             <tbody>
               {filtered.map((m) => (
                 <tr key={m.id} style={{ opacity: m.active ? 1 : 0.5 }}>
-                  <td><strong>{m.name}</strong>{!m.active && ' (inactif)'}</td>
+                  <td><strong>{m.name}</strong>{!m.active && ' (inactivo)'}</td>
                   <td>{m.atcCode || '—'}</td>
                   <td>{m.baseUnit}</td>
                   <td style={{ textAlign: 'right' }}>
                     {m.totalStockBase != null
-                      ? `${Number(m.totalStockBase).toLocaleString('fr-LU')} ${m.baseUnit}`
+                      ? `${Number(m.totalStockBase).toLocaleString('es-AR')} ${m.baseUnit}`
                       : '—'}
                     {m.minStockAlert > 0 && m.totalStockBase < m.minStockAlert && (
-                      <span style={{ marginLeft: 6, color: '#dc2626', fontSize: '0.85em' }}>⚠️ bas</span>
+                      <span style={{ marginLeft: 6, color: '#dc2626', fontSize: '0.85em' }}>⚠️ bajo</span>
                     )}
                   </td>
                   <td>{m.nearestExpiry || '—'}</td>
                   <td>{m.defaultVatRate}%</td>
                   <td>
                     {m.active && (
-                      <button className="btn btn-primary" style={{ marginRight: 6 }} onClick={() => startAddLot(m)}>+ Lot</button>
+                      <button className="btn btn-primary" style={{ marginRight: 6 }} onClick={() => startAddLot(m)}>+ Lote</button>
                     )}
-                    <button className="btn btn-secondary" onClick={() => startEdit(m.id)}>Modifier</button>
+                    <button className="btn btn-secondary" onClick={() => startEdit(m.id)}>Editar</button>
                     {m.active && (
                       <button className="btn" style={{ marginLeft: 6, color: '#dc2626' }} onClick={() => remove(m.id)}>×</button>
                     )}
@@ -387,77 +387,77 @@ export default function Medicines() {
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 100, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 30, overflow: 'auto' }}>
           <div className="card" style={{ maxWidth: 720, width: '100%', marginTop: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <h3 style={{ margin: 0 }}>{editing.id ? 'Modifier' : 'Nouveau'} médicament</h3>
-              <button className="btn" style={{ fontSize: '1.4rem', lineHeight: 1, padding: '4px 10px' }} onClick={() => setEditing(null)} aria-label="Fermer">×</button>
+              <h3 style={{ margin: 0 }}>{editing.id ? 'Editar' : 'Nuevo'} medicamento</h3>
+              <button className="btn" style={{ fontSize: '1.4rem', lineHeight: 1, padding: '4px 10px' }} onClick={() => setEditing(null)} aria-label="Cerrar">×</button>
             </div>
 
             <div className="form-row">
-              <label>Nom *</label>
+              <label>Nombre *</label>
               <input className="input" value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} />
             </div>
 
             <div className="form-grid-2">
               <div className="form-row">
-                <label>Code ATC (optionnel)</label>
+                <label>Código ATC (opcional)</label>
                 <input className="input" value={editing.atcCode || ''} onChange={(e) => setEditing({ ...editing, atcCode: e.target.value })} />
               </div>
               <div className="form-row">
-                <label>Conditionnement (ex: "Boîte de 10 cp")</label>
+                <label>Presentación (ejemplo: caja de 10 comprimidos)</label>
                 <input className="input" value={editing.packagingDescription || ''} onChange={(e) => setEditing({ ...editing, packagingDescription: e.target.value })} />
               </div>
             </div>
 
             <div className="form-grid-2">
               <div className="form-row">
-                <label>Unité de base * (mL, comprimé, g…)</label>
+                <label>Unidad de base * (mL, comprimido, g…)</label>
                 <input className="input" value={editing.baseUnit} onChange={(e) => setEditing({ ...editing, baseUnit: e.target.value })} />
               </div>
               <div className="form-row">
-                <label>TVA par défaut (%)</label>
+                <label>IVA predeterminado (%)</label>
                 <input className="input" type="text" inputMode="decimal" value={editing.defaultVatRate ?? ''} onChange={(e) => setEditing({ ...editing, defaultVatRate: parseDecimal(e.target.value) })} />
               </div>
             </div>
 
             <div className="form-grid-2">
               <div className="form-row">
-                <label>Seuil d'alerte stock bas (en {editing.baseUnit}, 0 = pas d'alerte)</label>
+                <label>Seuil de alerte Inventario bajo (en {editing.baseUnit}, 0 = no de alerte)</label>
                 <input className="input" type="text" inputMode="decimal" value={editing.minStockAlert ?? ''} onChange={(e) => setEditing({ ...editing, minStockAlert: parseDecimal(e.target.value) })} />
               </div>
               <div className="form-row">
-                <label>{seesMargins ? 'Marge cible (%)' : 'Marge cible'}</label>
+                <label>{seesMargins ? 'Margen objetivo (%)' : 'Margen objetivo'}</label>
                 {seesMargins ? (
                   <input className="input" type="text" inputMode="decimal" value={editing.targetMarginPct ?? ''} onChange={(e) => setEditing({ ...editing, targetMarginPct: parseDecimal(e.target.value) })} />
                 ) : (
-                  <input className="input" value="—" disabled title="Réservé à l'administrateur" />
+                  <input className="input" value="—" disabled title="Solo para administradores" />
                 )}
               </div>
             </div>
 
             <div className="form-row">
-              <label>Description (optionnel)</label>
+              <label>Descripción (opcional)</label>
               <textarea className="textarea" rows="2" value={editing.description || ''} onChange={(e) => setEditing({ ...editing, description: e.target.value })} />
             </div>
 
-            <h4 style={{ marginTop: 20 }}>Unités de vente</h4>
+            <h4 style={{ marginTop: 20 }}>Unidades de venta</h4>
             <p style={{ fontSize: '0.85rem', color: '#6b7280', marginBottom: 10 }}>
-              Définissez les conditionnements vendables. Ex: "1 flacon de 20mL" (= 20 unités de base), "1 mL" (= 1 unité de base).
+              Definí las presentaciones de venta. Por ejemplo, un frasco de 20 ml equivale a 20 unidades de 1 ml.
             </p>
             <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 60px 40px', gap: 8, marginBottom: 4, fontSize: '0.75rem', color: '#6b7280' }}>
-              <div>Nom</div>
-              <div>Qté en {editing.baseUnit}</div>
-              <div>Prix HTVA</div>
-              <div>Prix TVAC</div>
+              <div>Nombre</div>
+              <div>Cant. en {editing.baseUnit}</div>
+              <div>Precio sin IVA</div>
+              <div>Precio con IVA</div>
               <div></div>
               <div></div>
             </div>
             {(editing.saleUnits || []).map((u, i) => (
               <div key={i} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 60px 40px', gap: 8, marginBottom: 8, alignItems: 'center' }}>
-                <input className="input" placeholder="Nom (ex: 1 flacon 20mL)" value={u.name}
+                <input className="input" placeholder="Nombre (ex: 1 flacon 20mL)" value={u.name}
                   onChange={(e) => updateUnit(i, { name: e.target.value })} />
-                <input className="input" type="text" inputMode="decimal" placeholder={'Qté en ' + editing.baseUnit}
+                <input className="input" type="text" inputMode="decimal" placeholder={'Cant. en ' + editing.baseUnit}
                   value={u.quantityInBaseUnit ?? ''}
                   onChange={(e) => updateUnit(i, { quantityInBaseUnit: parseDecimal(e.target.value) })} />
-                <input className="input" type="text" inputMode="decimal" placeholder="Prix HTVA €"
+                <input className="input" type="text" inputMode="decimal" placeholder="Precio sin IVA €"
                   value={u.defaultPriceHT ?? ''}
                   onChange={(e) => updateUnit(i, { defaultPriceHT: parseDecimal(e.target.value) })} />
                 <div style={{ fontSize: '0.85rem', color: '#475569', padding: '6px 0' }}>
@@ -466,30 +466,30 @@ export default function Medicines() {
                 <label style={{ fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: 4 }}>
                   <input type="radio" name="defaultUnit" checked={u.isDefault === 1}
                     onChange={() => updateUnit(i, { isDefault: 1 })} />
-                  défaut
+                  predeterminado
                 </label>
                 <button className="btn" style={{ color: '#dc2626' }} onClick={() => removeUnit(i)}>×</button>
               </div>
             ))}
-            <button className="btn btn-secondary" onClick={addUnit}>+ Ajouter une unité</button>
+            <button className="btn btn-secondary" onClick={addUnit}>+ Agregar una Unidad</button>
 
             {vamregOn && <VamregMedicineFields editing={editing} setEditing={setEditing} />}
 
             {editing.id && (
               <>
-                <h4 style={{ marginTop: 24 }}>Lots en stock</h4>
+                <h4 style={{ marginTop: 24 }}>Lotes en inventario</h4>
                 {(editing.lots || []).length === 0 ? (
                   <div style={{ color: '#6b7280', fontStyle: 'italic', fontSize: '0.9rem', padding: '8px 0' }}>
-                    Aucun lot. Fermez ce dialogue puis cliquez sur "+ Lot" depuis la liste.
+                    No hay lotes. Cerrá esta ventana y seleccioná «+ Lote» en la lista.
                   </div>
                 ) : (
                   <table className="table" style={{ fontSize: '0.9rem' }}>
                     <thead>
                       <tr>
-                        <th>N° Lot</th>
-                        <th>Péremption</th>
-                        <th style={{ textAlign: 'right' }}>Restant</th>
-                        <th>Fournisseur</th>
+                        <th>N° Lote</th>
+                        <th>Vencimiento</th>
+                        <th style={{ textAlign: 'right' }}>Restante</th>
+                        <th>Proveedor</th>
                         <th></th>
                       </tr>
                     </thead>
@@ -514,16 +514,16 @@ export default function Medicines() {
                                     if (e.key === 'Escape') setLotQtyEdit(null);
                                   }}
                                 />
-                                <button className="btn" style={{ color: '#16a34a', padding: '2px 8px' }} onClick={saveLotQty} title="Valider">✓</button>
-                                <button className="btn" style={{ padding: '2px 8px' }} onClick={() => setLotQtyEdit(null)} title="Annuler">×</button>
+                                <button className="btn" style={{ color: '#16a34a', padding: '2px 8px' }} onClick={saveLotQty} title="Validar">✓</button>
+                                <button className="btn" style={{ padding: '2px 8px' }} onClick={() => setLotQtyEdit(null)} title="Cancelar">×</button>
                               </span>
                             ) : (
                               <span
                                 style={{ cursor: 'pointer' }}
-                                title="Cliquer pour corriger la quantité restante (perte, casse, inventaire…)"
+                                title="Hacé clic para ajustar la cantidad restante por pérdida, rotura o recuento"
                                 onClick={() => setLotQtyEdit({ id: l.id, value: String(l.remainingQuantityBaseUnit) })}
                               >
-                                {Number(l.remainingQuantityBaseUnit).toLocaleString('fr-LU')} {editing.baseUnit} ✎
+                                {Number(l.remainingQuantityBaseUnit).toLocaleString('es-AR')} {editing.baseUnit} ✎
                               </span>
                             )}
                           </td>
@@ -540,8 +540,8 @@ export default function Medicines() {
             )}
 
             <div style={{ display: 'flex', gap: 10, marginTop: 24, justifyContent: 'flex-end' }}>
-              <button className="btn" onClick={() => setEditing(null)}>Annuler</button>
-              <button className="btn btn-primary" onClick={save}>{editing.id ? 'Enregistrer' : 'Créer'}</button>
+              <button className="btn" onClick={() => setEditing(null)}>Cancelar</button>
+              <button className="btn btn-primary" onClick={save}>{editing.id ? 'Guardar' : 'Crear'}</button>
             </div>
           </div>
         </div>
@@ -552,19 +552,19 @@ export default function Medicines() {
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 100, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: 30, overflow: 'auto' }}>
           <div className="card" style={{ maxWidth: 540, width: '100%', marginTop: 20 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <h3 style={{ margin: 0 }}>Recevoir un lot</h3>
-              <button className="btn" style={{ fontSize: '1.4rem', lineHeight: 1, padding: '4px 10px' }} onClick={() => { setAddingLot(null); setNewLot(null); }} aria-label="Fermer">×</button>
+              <h3 style={{ margin: 0 }}>Recibir un lote</h3>
+              <button className="btn" style={{ fontSize: '1.4rem', lineHeight: 1, padding: '4px 10px' }} onClick={() => { setAddingLot(null); setNewLot(null); }} aria-label="Cerrar">×</button>
             </div>
             <div style={{ color: '#6b7280', marginBottom: 16 }}>{addingLot.medicineName}</div>
 
             <div className="form-grid-2">
               <div className="form-row">
-                <label>N° lot *</label>
+                <label>N° lote *</label>
                 <input className="input" value={newLot.lotNumber}
                   onChange={(e) => setNewLot({ ...newLot, lotNumber: e.target.value })} />
               </div>
               <div className="form-row">
-                <label>Péremption *</label>
+                <label>Vencimiento *</label>
                 <input className="input" type="date" value={newLot.expiryDate}
                   onChange={(e) => setNewLot({ ...newLot, expiryDate: e.target.value })} />
               </div>
@@ -572,17 +572,17 @@ export default function Medicines() {
 
             <div className="form-grid-2">
               <div className="form-row">
-                <label>Conditionnement d'achat ({addingLot.baseUnit} par emballage)</label>
+                <label>Conditionnement de compra ({addingLot.baseUnit} por emballage)</label>
                 <input className="input" type="text" inputMode="decimal" placeholder="1" value={newLot.packSize}
                   onChange={(e) => setNewLot({ ...newLot, packSize: e.target.value.replace(',', '.') })} />
               </div>
               <div className="form-row">
-                <label>{Number(newLot.packSize) > 1 ? "Nombre d'emballages reçus *" : `Quantité reçue * (en ${addingLot.baseUnit})`}</label>
+                <label>{Number(newLot.packSize) > 1 ? "Cantidad de envases recibidos *" : `Cantidad recibida * (en ${addingLot.baseUnit})`}</label>
                 <input className="input" type="text" inputMode="decimal" value={newLot.packagesReceived}
                   onChange={(e) => setNewLot({ ...newLot, packagesReceived: e.target.value.replace(',', '.') })} />
                 {Number(newLot.packSize) > 1 && Number(newLot.packagesReceived) > 0 && (
                   <div style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: 4 }}>
-                    = {totalBaseUnitsReceived(newLot).toLocaleString('fr-LU')} {addingLot.baseUnit} au total
+                    = {totalBaseUnitsReceived(newLot).toLocaleString('es-AR')} {addingLot.baseUnit} al total
                   </div>
                 )}
               </div>
@@ -590,12 +590,12 @@ export default function Medicines() {
 
             <div className="form-grid-2">
               <div className="form-row">
-                <label>{Number(newLot.packSize) > 1 ? `Prix HT par emballage (€) — P.U. facture` : 'Prix unitaire HT (€) — P.U.'}</label>
+                <label>{Number(newLot.packSize) > 1 ? `Precio sin IVA por envase (€) — precio unitario de factura` : 'Precio unitario sin IVA (€)'}</label>
                 <input className="input" type="text" inputMode="decimal" value={newLot.unitPriceHT}
                   onChange={(e) => setNewLot({ ...newLot, unitPriceHT: e.target.value.replace(',', '.') })} />
               </div>
               <div className="form-row">
-                <label>Réduction fournisseur (%)</label>
+                <label>Descuento Proveedor (%)</label>
                 <input className="input" type="text" inputMode="decimal" placeholder="0" value={newLot.discountPct}
                   onChange={(e) => setNewLot({ ...newLot, discountPct: e.target.value.replace(',', '.') })} />
               </div>
@@ -608,19 +608,19 @@ export default function Medicines() {
             </div>
 
             <div className="form-row">
-              <label>Prix total HT (€) — payé pour le lot</label>
+              <label>Precio total sin IVA (€) — pagado para el lote</label>
               <input className="input" type="text" value={totalPurchasePriceHT(newLot)} disabled
                 style={{ background: '#f1f5f9', color: '#475569' }} />
             </div>
 
             <div className="form-grid-2">
               <div className="form-row">
-                <label>Date d'achat *</label>
+                <label>Fecha de compra *</label>
                 <input className="input" type="date" value={newLot.purchaseDate}
                   onChange={(e) => setNewLot({ ...newLot, purchaseDate: e.target.value })} />
               </div>
               <div className="form-row">
-                <label>Fournisseur</label>
+                <label>Proveedor</label>
                 <input className="input" value={newLot.supplierName}
                   onChange={(e) => setNewLot({ ...newLot, supplierName: e.target.value })} />
               </div>
@@ -633,19 +633,19 @@ export default function Medicines() {
               const whole = packs != null && Math.abs(packs - Math.round(packs)) < 1e-6;
               return (
                 <div className="form-row" style={{ background: '#f8fafc', border: '1px solid #e5e7eb', borderRadius: 8, padding: 10 }}>
-                  <label>🇧🇪 VAMREG — type de fournisseur</label>
+                  <label>🇧🇪 VAMREG — tipo de proveedor</label>
                   <select className="select" value={newLot.vamregProviderType}
                     onChange={(e) => setNewLot({ ...newLot, vamregProviderType: e.target.value })}>
-                    <option value="">Valeur par défaut du cabinet</option>
+                    <option value="">Valor predeterminado de la clínica</option>
                     {vamregProviders.map((p) => <option key={p.code} value={p.code}>{p.fr}</option>)}
                   </select>
                   {total > 0 && (
                     <div style={{ fontSize: '0.8rem', marginTop: 6, color: packs != null && whole ? '#475569' : '#b45309' }}>
                       {packs == null
-                        ? '⚠️ Contenu d\'un conditionnement non renseigné sur la fiche médicament : la réception ne pourra pas être déclarée.'
+                        ? '⚠️ Falta el contenido por envase en la ficha del medicamento. No se podrá declarar la recepción.'
                         : whole
-                          ? `Sera déclaré : ${Math.round(packs)} conditionnement(s).`
-                          : `⚠️ ${total} ${addingLot.baseUnit} ne font pas un nombre entier de conditionnements (${pack} ${addingLot.baseUnit}) : VAMREG refusera la déclaration.`}
+                          ? `Cantidad de envases que se declararán: ${Math.round(packs)}.`
+                          : `⚠️ ${total} ${addingLot.baseUnit} no equivalen a una cantidad entera de envases de (${pack} ${addingLot.baseUnit}) : VAMREG rechazará la declaración.`}
                     </div>
                   )}
                 </div>
@@ -653,28 +653,28 @@ export default function Medicines() {
             })()}
 
             <div className="form-row">
-              <label>Notes</label>
+              <label>Notas</label>
               <textarea className="textarea" rows="2" value={newLot.notes}
                 onChange={(e) => setNewLot({ ...newLot, notes: e.target.value })} />
             </div>
 
             <div style={{ background: '#f8fafc', border: '1px solid #e5e7eb', borderRadius: 8, padding: 12, marginTop: 8 }}>
               <div style={{ fontSize: '0.85rem', color: '#475569', marginBottom: 8 }}>
-                💡 Recalculer les prix de vente du médicament pour appliquer une marge sur ce nouveau coût.
+                💡 Recalculá el precio de venta para aplicar un margen al nuevo costo.
               </div>
               <select className="input" style={{ marginBottom: 8 }} value={marginPreset} onChange={(e) => setMarginPreset(e.target.value)}>
-                <option value="stored">Marge habituelle de ce médicament</option>
-                <option value="medicine">Marge médicament{presets.medicine ? ` (${presets.medicine} %)` : ''}</option>
-                <option value="food">Marge nourriture{presets.food ? ` (${presets.food} %)` : ''}</option>
+                <option value="stored">Margen habitual del medicamento</option>
+                <option value="medicine">Margen medicamento{presets.medicine ? ` (${presets.medicine} %)` : ''}</option>
+                <option value="food">Margen nourriture{presets.food ? ` (${presets.food} %)` : ''}</option>
               </select>
               <button className="btn btn-secondary" onClick={() => recalcMargin()}>
-                {seesMargins ? 'Calculer prix de vente avec marge cible' : 'Recalculer les prix de vente'}
+                {seesMargins ? 'Calculer Precio de venta con Margen objetivo' : 'Recalculer los Precio de venta'}
               </button>
             </div>
 
             <div style={{ display: 'flex', gap: 10, marginTop: 16, justifyContent: 'flex-end' }}>
-              <button className="btn" onClick={() => { setAddingLot(null); setNewLot(null); }}>Annuler</button>
-              <button className="btn btn-primary" onClick={saveLot}>Enregistrer le lot</button>
+              <button className="btn" onClick={() => { setAddingLot(null); setNewLot(null); }}>Cancelar</button>
+              <button className="btn btn-primary" onClick={saveLot}>Guardar el lote</button>
             </div>
           </div>
         </div>

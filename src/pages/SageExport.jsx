@@ -14,10 +14,10 @@ export default function SageExport() {
     setBusy(true); setMessage(null);
     try {
       const res = await window.api.sage.exportFEC({ startDate, endDate });
-      if (res.canceled) setMessage({ type: 'info', text: 'Export annulé.' });
-      else setMessage({ type: 'success', text: `FEC exporté : ${res.path}` });
+      if (res.canceled) setMessage({ type: 'info', text: 'Exportación cancelada.' });
+      else setMessage({ type: 'success', text: `FEC exportado: ${res.path}` });
     } catch (e) {
-      setMessage({ type: 'error', text: 'Erreur : ' + e.message });
+      setMessage({ type: 'error', text: 'Error : ' + e.message });
     }
     setBusy(false);
   };
@@ -26,10 +26,10 @@ export default function SageExport() {
     setBusy(true); setMessage(null);
     try {
       const res = await window.api.sage.exportCSV({ startDate, endDate });
-      if (res.canceled) setMessage({ type: 'info', text: 'Export annulé.' });
-      else setMessage({ type: 'success', text: `CSV exporté : ${res.path}` });
+      if (res.canceled) setMessage({ type: 'info', text: 'Exportación cancelada.' });
+      else setMessage({ type: 'success', text: `CSV exportado: ${res.path}` });
     } catch (e) {
-      setMessage({ type: 'error', text: 'Erreur : ' + e.message });
+      setMessage({ type: 'error', text: 'Error : ' + e.message });
     }
     setBusy(false);
   };
@@ -37,23 +37,22 @@ export default function SageExport() {
   return (
     <div>
       <div className="page-header">
-        <h2>Export Sage Cloud Démat</h2>
+        <h2>Exportación Sage Cloud Démat</h2>
       </div>
 
       <div className="card">
-        <h3 className="mt-2">Période d'export</h3>
+        <h3 className="mt-2">Período de exportación</h3>
         <p className="text-light">
-          Sélectionnez la période pour générer un export comptable (FEC) ou un récapitulatif CSV
-          des factures émises.
+          Elegí el período para generar el archivo contable FEC o un resumen en CSV de las facturas emitidas.
         </p>
         <div className="form-row">
           <div className="form-group">
-            <label>Du</label>
+            <label>Desde</label>
             <input className="input" type="date" value={startDate}
               onChange={(e) => setStartDate(e.target.value)} />
           </div>
           <div className="form-group">
-            <label>Au</label>
+            <label>Hasta</label>
             <input className="input" type="date" value={endDate}
               onChange={(e) => setEndDate(e.target.value)} />
           </div>
@@ -61,10 +60,10 @@ export default function SageExport() {
 
         <div className="flex-row mt-4">
           <button className="btn btn-primary" disabled={busy} onClick={exportFEC}>
-            📄 Exporter FEC (Sage)
+            📄 Exportar FEC (Sage)
           </button>
           <button className="btn" disabled={busy} onClick={exportCSV}>
-            📊 Exporter CSV factures
+            📊 Exportar CSV facturas
           </button>
         </div>
 
@@ -82,36 +81,33 @@ export default function SageExport() {
       </div>
 
       <div className="card">
-        <h3 className="mt-2">Format FEC (Fichier des Écritures Comptables)</h3>
+        <h3 className="mt-2">Formato FEC (Archivo de los Écritures Comptables)</h3>
         <p className="text-light">
-          Le fichier FEC généré respecte le format réglementaire français exigé par
-          l'administration fiscale (article L.47 A-I du LPF). Il est compatible avec
-          l'import dans <strong>Sage Cloud Démat</strong> et la plupart des logiciels comptables.
+          El archivo FEC sigue el formato exigido por la administración tributaria francesa (artículo L.47 A-I del LPF). Podés importarlo en <strong>Sage Cloud Démat</strong> y la plupart de los logiciels comptables.
         </p>
         <ul className="text-light">
-          <li>Format : texte tabulé (TXT), encodage UTF-8</li>
-          <li>Colonnes : 18 champs réglementaires (JournalCode, EcritureDate, CompteNum, Debit, Credit, etc.)</li>
-          <li>Écritures générées : ventes (706000) + TVA collectée (445710) + créance client (411000)</li>
-          <li>Comptes auxiliaires : un compte 411XXXXXX par client (basé sur l'ID propriétaire)</li>
+          <li>Formato : texte tabulé (TXT), encodage UTF-8</li>
+          <li>Columnas: 18 campos reglamentarios (JournalCode, EcritureDate, CompteNum, Debit, Credit, etc.)</li>
+          <li>Asientos generados: ventas (706000), IVA cobrado (445710) y créditos por cobrar (411000)</li>
+          <li>Cuentas auxiliares: una cuenta 411XXXXXX por cliente, basada en el identificador del propietario</li>
         </ul>
         <p className="text-light">
-          Vous pouvez personnaliser le code journal et les comptes par défaut dans <strong>Paramètres</strong>.
+          Podés personalizar el código de diario y las cuentas predeterminadas en <strong>Configuración</strong>.
         </p>
       </div>
 
       <div className="card">
-        <h3 className="mt-2">Intégration API Sage Cloud Démat (à venir)</h3>
+        <h3 className="mt-2">Intégration API Sage Cloud Démat (a venir)</h3>
         <p className="text-light">
-          Une connexion directe via l'API Sage est en préparation. Elle permettra :
+          La integración directa con la API de Sage está en desarrollo. Permitirá
         </p>
         <ul className="text-light">
-          <li>Synchronisation automatique des factures</li>
-          <li>Dépôt des PDF dans Sage Démat</li>
-          <li>Récupération des statuts de paiement</li>
+          <li>Sincronizar las facturas automáticamente</li>
+          <li>Envío de los PDF a Sage Démat</li>
+          <li>Récupération de los statuts de Pago</li>
         </ul>
         <p className="text-light">
-          Pour l'instant, utilisez l'export FEC puis importez-le dans Sage Cloud via
-          le module d'import comptable.
+          Por ahora, exportá el archivo FEC e importalo en Sage Cloud desde el módulo de importación contable.
         </p>
       </div>
     </div>

@@ -6,8 +6,8 @@ export default function SearchSelect({
   value,
   options,
   onChange,
-  placeholder = 'Rechercher…',
-  emptyLabel = 'Aucun résultat',
+  placeholder = 'Buscar…',
+  emptyLabel = 'Sin resultados',
   onCreate,
   createLabel,
   disabled = false,
@@ -93,7 +93,7 @@ export default function SearchSelect({
           style={{ flex: 1 }}
         />
         {allowClear && selected && !disabled && (
-          <button type="button" className="btn" title="Effacer"
+          <button type="button" className="btn" title="Borrar"
             onClick={() => { onChange(''); setQuery(''); inputRef.current?.focus(); }}
             style={{ padding: '0 8px' }}>×</button>
         )}
@@ -114,7 +114,7 @@ export default function SearchSelect({
                 borderBottom: '1px solid #e5e7eb', background: '#eff6ff',
                 color: '#2563eb', fontWeight: 600, fontSize: '0.92rem',
               }}>
-              + {createLabel || 'Créer'}{query.trim() ? ` « ${query.trim()} »` : ''}
+              + {createLabel || 'Crear'}{query.trim() ? ` « ${query.trim()} »` : ''}
             </div>
           )}
           {filtered.length === 0 ? (

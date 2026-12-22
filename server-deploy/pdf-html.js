@@ -1,3 +1,4 @@
+const { speciesLabel, recordTypeLabel } = require('./labels');
 // Server-side HTML builders for the headless-Chrome PDF renderer (pdf-chrome.js).
 //
 // The markup + CSS mirror the on-screen React print views (RecordPrint.jsx /
@@ -18,17 +19,17 @@ function fmtDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
   if (isNaN(d)) return esc(iso);
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 function ageString(birthDate) {
   if (!birthDate) return '—';
   const years = (Date.now() - new Date(birthDate)) / (1000 * 60 * 60 * 24 * 365.25);
-  return years >= 1 ? `${Math.floor(years)} an(s)` : `${Math.floor(years * 12)} mois`;
+  return years >= 1 ? `${Math.floor(years)} año(s)` : `${Math.floor(years * 12)} meses`;
 }
 
 function fmtMoney(n) {
-  return Number(n || 0).toLocaleString('fr-LU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  return Number(n || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 }
 
 let _logoDataUri = null;
@@ -84,13 +85,13 @@ function headerHtml(settings, { title, subtitleHtml }) {
     <div class="doc-cabinet">
       ${logo ? `<img class="doc-logo" src="${logo}" alt="">` : ''}
       <div>
-        <div class="doc-cabinet-name">${esc(settings.clinicName || 'Cabinet vétérinaire')}</div>
+        <div class="doc-cabinet-name">${esc(settings.clinicName || 'Clínica veterinaria')}</div>
         <div class="doc-cabinet-info">
           ${settings.clinicAddress ? `<div>${esc(settings.clinicAddress)}</div>` : ''}
           ${(settings.clinicPostalCode || settings.clinicCity) ? `<div>${esc(`${settings.clinicPostalCode || ''} ${settings.clinicCity || ''}`.trim())}</div>` : ''}
           ${settings.clinicPhone ? `<div>📞 ${esc(settings.clinicPhone)}</div>` : ''}
           ${settings.clinicEmail ? `<div>✉ ${esc(settings.clinicEmail)}</div>` : ''}
-          ${settings.clinicVatNumber ? `<div class="doc-cabinet-tva">TVA : ${esc(settings.clinicVatNumber)}</div>` : ''}
+          ${settings.clinicVatNumber ? `<div class="doc-cabinet-tva">IVA: ${esc(settings.clinicVatNumber)}</div>` : ''}
         </div>
       </div>
     </div>
@@ -102,16 +103,16 @@ function headerHtml(settings, { title, subtitleHtml }) {
 }
 
 function patientBlockHtml(patient) {
-  const sex = patient.sex === 'M' ? 'Mâle' : patient.sex === 'F' ? 'Femelle' : '—';
+  const sex = patient.sex === 'M' ? 'macho' : patient.sex === 'F' ? 'Hembra' : '—';
   return `
   <section class="card card-blue">
-    <div class="card-label">Patient</div>
+    <div class="card-label">Paciente</div>
     <div class="card-name">${esc(patient.name || '—')}</div>
     <div class="card-info">
-      <div>${esc(patient.species || '—')}${patient.breed ? ` · ${esc(patient.breed)}` : ''} · ${sex}${patient.birthDate ? ` · ${ageString(patient.birthDate)} (né(e) le ${fmtDate(patient.birthDate)})` : ''}</div>
-      <div>${patient.weight ? `Poids : ${esc(patient.weight)} kg · ` : ''}${patient.color ? `Couleur : ${esc(patient.color)} · ` : ''}Stérilisé(e) : ${patient.sterilized ? 'Oui' : 'Non'}</div>
-      ${patient.microchipId ? `<div>N° puce : ${esc(patient.microchipId)}</div>` : ''}
-      ${patient.allergies ? `<div>Allergies : <strong>${esc(patient.allergies)}</strong></div>` : ''}
+      <div>${esc(speciesLabel(patient.species) || '—')}${patient.breed ? ` · ${esc(patient.breed)}` : ''} · ${sex}${patient.birthDate ? ` · ${ageString(patient.birthDate)} (nacimiento: ${fmtDate(patient.birthDate)})` : ''}</div>
+      <div>${patient.weight ? `Peso : ${esc(patient.weight)} kg · ` : ''}${patient.color ? `Color : ${esc(patient.color)} · ` : ''}Stérilisé(e) : ${patient.sterilized ? 'Sí' : 'No'}</div>
+      ${patient.microchipId ? `<div>N.º de microchip: ${esc(patient.microchipId)}</div>` : ''}
+      ${patient.allergies ? `<div>Alergias : <strong>${esc(patient.allergies)}</strong></div>` : ''}
     </div>
   </section>`;
 }
@@ -122,7 +123,7 @@ function ownerBlockHtml(owner) {
   const contact = [owner.email ? `✉ ${esc(owner.email)}` : '', owner.phone ? `📞 ${esc(owner.phone)}` : ''].filter(Boolean).join(' · ');
   return `
   <section class="card card-green">
-    <div class="card-label">Propriétaire</div>
+    <div class="card-label">Propietario</div>
     <div class="card-name">${esc(`${owner.firstName || ''} ${owner.lastName || ''}`.trim())}</div>
     <div class="card-info">
       ${addr ? `<div>${esc(addr)}</div>` : ''}
@@ -133,21 +134,21 @@ function ownerBlockHtml(owner) {
 
 function recordCardHtml(r) {
   const meta = [
-    r.veterinarian ? `<div><strong>Vétérinaire :</strong> ${esc(r.veterinarian)}</div>` : '',
-    r.weight ? `<div><strong>Poids :</strong> ${esc(r.weight)} kg</div>` : '',
-    r.temperature ? `<div><strong>Température :</strong> ${esc(r.temperature)}°C</div>` : '',
+    r.veterinarian ? `<div><strong>Veterinario :</strong> ${esc(r.veterinarian)}</div>` : '',
+    r.weight ? `<div><strong>Peso :</strong> ${esc(r.weight)} kg</div>` : '',
+    r.temperature ? `<div><strong>Temperatura :</strong> ${esc(r.temperature)}°C</div>` : '',
   ].filter(Boolean).join('');
   return `
   <section class="section section-act">
     <h3 class="section-title">
       <span class="section-date">${fmtDate(r.date)}</span>
-      ${esc(r.title || r.type || 'Consultation')}
-      ${r.type ? `<span class="section-tag">${esc(r.type)}</span>` : ''}
+      ${esc(r.title || recordTypeLabel(r.type) || 'Consulta')}
+      ${r.type ? `<span class="section-tag">${esc(recordTypeLabel(r.type))}</span>` : ''}
     </h3>
     <div class="rec-body">
       ${meta ? `<div class="rec-meta">${meta}</div>` : ''}
-      ${r.description ? `<div class="rec-block"><div class="rec-block-label">Description / examen clinique</div><div class="rec-block-content">${esc(r.description)}</div></div>` : ''}
-      ${r.treatment ? `<div class="rec-block"><div class="rec-block-label">Traitement / prescription</div><div class="rec-block-content">${esc(r.treatment)}</div></div>` : ''}
+      ${r.description ? `<div class="rec-block"><div class="rec-block-label">Descripción / examen clínico</div><div class="rec-block-content">${esc(r.description)}</div></div>` : ''}
+      ${r.treatment ? `<div class="rec-block"><div class="rec-block-label">Tratamiento / receta</div><div class="rec-block-content">${esc(r.treatment)}</div></div>` : ''}
     </div>
   </section>`;
 }
@@ -161,11 +162,11 @@ function followUpsHtml(followUps) {
   const rows = followUps.map((f) => `
     <tr>
       <td>${fmtDate(f.dueDate || f.date)}</td>
-      <td>${esc(f.title || f.type || f.reason || '—')}</td>
+      <td>${esc(f.title || recordTypeLabel(f.type) || f.reason || '—')}</td>
       <td>${esc(f.note || f.status || '')}</td>
     </tr>`).join('');
-  return `${sectionTitleHtml(`Rappels programmés (${followUps.length})`, 'green')}
-  <table class="data-table"><thead><tr><th>Échéance</th><th>Objet</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `${sectionTitleHtml(`Recordatorios programados (${followUps.length})`, 'green')}
+  <table class="data-table"><thead><tr><th>Vencimiento</th><th>Objet</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function dispensingsHtml(dispensings) {
@@ -175,10 +176,10 @@ function dispensingsHtml(dispensings) {
       <td>${fmtDate(d.date)}</td>
       <td>${esc(d.medicineName || '—')}${d.saleUnitName ? ` · ${esc(d.saleUnitName)}` : ''}</td>
       <td>${esc(d.quantity != null ? d.quantity : '')}${d.baseUnit ? ` ${esc(d.baseUnit)}` : ''}</td>
-      <td>${d.lotNumber ? `Lot ${esc(d.lotNumber)}` : ''}${d.expiryDate ? ` (exp. ${fmtDate(d.expiryDate)})` : ''}</td>
+      <td>${d.lotNumber ? `Lote ${esc(d.lotNumber)}` : ''}${d.expiryDate ? ` (exp. ${fmtDate(d.expiryDate)})` : ''}</td>
     </tr>`).join('');
-  return `${sectionTitleHtml(`Historique médicamenteux (${dispensings.length})`, 'blue')}
-  <table class="data-table"><thead><tr><th>Date</th><th>Médicament</th><th>Quantité</th><th>Lot</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `${sectionTitleHtml(`Historial de medicamentos (${dispensings.length})`, 'blue')}
+  <table class="data-table"><thead><tr><th>Fecha</th><th>Medicamento</th><th>Cantidad</th><th>Lote</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 function labResultsHtml(labResults) {
@@ -210,30 +211,30 @@ function labResultsHtml(labResults) {
         </tr>`).join('');
       return `
         ${g.results.length > 1 ? `<div class="lab-instrument">${esc(res.instrument || '')}</div>` : ''}
-        <table class="data-table lab-table"><thead><tr><th>Paramètre</th><th>Résultat</th><th>Réf.</th></tr></thead><tbody>${rows}</tbody></table>
+        <table class="data-table lab-table"><thead><tr><th>Parámetro</th><th>Resultado</th><th>Ref.</th></tr></thead><tbody>${rows}</tbody></table>
         ${res.notes ? `<div class="lab-notes">📝 ${esc(res.notes)}</div>` : ''}`;
     }).join('');
     return `<div class="lab-group"><div class="lab-group-head"><strong>${fmtDate(g.runDate)}</strong>${instruments ? ` — ${esc(instruments)}` : ''}</div>${tables}</div>`;
   }).join('');
-  return `${sectionTitleHtml(`Analyses de laboratoire (${labResults.length})`, 'green')}${blocks}`;
+  return `${sectionTitleHtml(`Análisis de laboratorio (${labResults.length})`, 'green')}${blocks}`;
 }
 
 // Main entry: build the full HTML document for a dossier OR a single-record
 // compte-rendu (when recordsSectionTitle is set and one record is passed).
-function patientHtml({ patient, owner, records = [], followUps = [], dispensings = [], labResults = [], title = 'Dossier médical', recordsSectionTitle, settings = {} }) {
+function patientHtml({ patient, owner, records = [], followUps = [], dispensings = [], labResults = [], title = 'Historia clínica', recordsSectionTitle, settings = {} }) {
   const singleRecord = !!recordsSectionTitle && records.length === 1;
   const subtitleHtml = singleRecord
-    ? `<div class="doc-sub">Du <strong>${fmtDate(records[0].date)}</strong></div><div class="doc-sub doc-sub-tag">${esc(records[0].type || '')}</div>`
-    : `<div class="doc-sub">Édité le <strong>${fmtDate(new Date().toISOString())}</strong></div>`;
+    ? `<div class="doc-sub">Desde <strong>${fmtDate(records[0].date)}</strong></div><div class="doc-sub doc-sub-tag">${esc(recordTypeLabel(records[0].type) || '')}</div>`
+    : `<div class="doc-sub">Emitido el <strong>${fmtDate(new Date().toISOString())}</strong></div>`;
 
   let recordsHtml = '';
   if (singleRecord) {
     recordsHtml = recordCardHtml(records[0]);
   } else {
-    recordsHtml = sectionTitleHtml(recordsSectionTitle || `Actes médicaux (${records.length})`, 'blue');
+    recordsHtml = sectionTitleHtml(recordsSectionTitle || `Prestaciones médicas (${records.length})`, 'blue');
     recordsHtml += records.length
       ? records.map(recordCardHtml).join('')
-      : `<div class="empty">Aucun acte enregistré.</div>`;
+      : `<div class="empty">No hay prestaciones registradas.</div>`;
   }
 
   const body = `
@@ -244,13 +245,13 @@ function patientHtml({ patient, owner, records = [], followUps = [], dispensings
     ${dispensingsHtml(dispensings)}
     ${labResultsHtml(labResults)}`;
 
-  return `<!doctype html><html lang="fr"><head>${docHead()}</head>
+  return `<!doctype html><html lang="es"><head>${docHead()}</head>
 <body>
   <div class="doc">
     ${headerHtml(settings, { title, subtitleHtml })}
     <div class="doc-body">${body}</div>
     <footer class="doc-footer">
-      <div class="doc-footer-thanks">Document confidentiel — ${esc(patient.name || '')}</div>
+      <div class="doc-footer-thanks">Documento confidencial — ${esc(patient.name || '')}</div>
       ${settings.clinicLegalMentions ? `<div>${esc(settings.clinicLegalMentions)}</div>` : ''}
     </footer>
   </div>
@@ -396,8 +397,8 @@ function invoiceRowsHtml(items, showAnimal) {
     const ttc = ht * (1 + Number(it.vatRate) / 100);
     const puTtc = Number(it.priceHT) * (1 + Number(it.vatRate) / 100);
     return `<tr>
-      <td>${esc(it.description || '')}${showAnimal && it.patientName ? `<div class="inv-lot">Animal : ${esc(it.patientName)}</div>` : ''}${Number(it.discountPct) > 0 ? `<div class="inv-lot">Remise ${Number(it.discountPct).toLocaleString('fr-LU')} % (prix normal ${fmtMoney(it.listPriceHT)} HTVA)</div>` : ''}${it.lotId ? `<div class="inv-lot">Lot : <code>${esc(String(it.lotId).slice(0, 8))}…</code></div>` : ''}</td>
-      <td class="ar">${qty.toLocaleString('fr-LU')}</td>
+      <td>${esc(it.description || '')}${showAnimal && it.patientName ? `<div class="inv-lot">Animal : ${esc(it.patientName)}</div>` : ''}${Number(it.discountPct) > 0 ? `<div class="inv-lot">Descuento ${Number(it.discountPct).toLocaleString('es-AR')} % (precio normal ${fmtMoney(it.listPriceHT)} sin IVA)</div>` : ''}${it.lotId ? `<div class="inv-lot">Lote : <code>${esc(String(it.lotId).slice(0, 8))}…</code></div>` : ''}</td>
+      <td class="ar">${qty.toLocaleString('es-AR')}</td>
       <td class="ar">${fmtMoney(it.priceHT)}</td>
       <td class="ar">${fmtMoney(puTtc)}</td>
       <td class="ar">${fmtMoney(ht)}</td>
@@ -411,8 +412,8 @@ function invoiceTableHtml(title, badge, badgeClass, items, showAnimal) {
   return `<section class="inv-section">
     <h3 class="inv-section-title">${esc(title)} <span class="inv-tva-badge ${badgeClass}">${esc(badge)}</span></h3>
     <table class="inv-table"><thead><tr>
-      <th style="width:40%">Description</th><th class="ar">Qté</th><th class="ar">P.U. HTVA</th>
-      <th class="ar">P.U. TVAC</th><th class="ar">Total HTVA</th><th class="ar">Total TVAC</th>
+      <th style="width:40%">Descripción</th><th class="ar">Cant.</th><th class="ar">P. unit. sin IVA</th>
+      <th class="ar">P. unit. con IVA</th><th class="ar">Total sin IVA</th><th class="ar">Total con IVA</th>
     </tr></thead><tbody>${invoiceRowsHtml(items, showAnimal)}</tbody></table>
   </section>`;
 }
@@ -431,25 +432,25 @@ function invoiceHtml(invoice, settings = {}, { quote = false } = {}) {
     if (!vat[rate]) vat[rate] = { ht: 0, vat: 0 };
     vat[rate].ht += ht; vat[rate].vat += ht * (rate / 100);
   }
-  const PAYMENT_LABELS = { cash: 'Espèces', card: 'Carte bancaire', transfer: 'Virement', payconiq: 'Payconiq', cheque: 'Chèque' };
+  const PAYMENT_LABELS = { cash: 'Efectivo', card: 'Tarjeta', transfer: 'Transferencia', payconiq: 'Payconiq', cheque: 'Cheque' };
   const statusLabels = quote
-    ? { draft: 'Brouillon', sent: 'Envoyé', accepted: 'Accepté', refused: 'Refusé', invoiced: 'Facturé' }
-    : { draft: 'Brouillon', sent: 'Envoyée', paid: 'Payée', cancelled: 'Annulée' };
+    ? { draft: 'Borrador', sent: 'Enviado', accepted: 'Aceptado', refused: 'Rechazado', invoiced: 'Facturado' }
+    : { draft: 'Borrador', sent: 'Enviada', paid: 'Pagada', cancelled: 'Cancelada' };
   const subtitleHtml = `
     <div class="inv-metaline"><span>N°</span><strong>${esc(invoice.number || '')}</strong></div>
-    <div class="inv-metaline"><span>Date</span><strong>${fmtDate(invoice.date)}</strong></div>
-    ${invoice.dueDate ? `<div class="inv-metaline"><span>Échéance</span><strong>${fmtDate(invoice.dueDate)}</strong></div>` : ''}
-    ${invoice.validUntil ? `<div class="inv-metaline"><span>Valable jusqu'au</span><strong>${fmtDate(invoice.validUntil)}</strong></div>` : ''}
+    <div class="inv-metaline"><span>Fecha</span><strong>${fmtDate(invoice.date)}</strong></div>
+    ${invoice.dueDate ? `<div class="inv-metaline"><span>Vencimiento</span><strong>${fmtDate(invoice.dueDate)}</strong></div>` : ''}
+    ${invoice.validUntil ? `<div class="inv-metaline"><span>Válido hasta el</span><strong>${fmtDate(invoice.validUntil)}</strong></div>` : ''}
     <div class="inv-status inv-status-${esc(invoice.status || 'draft')}">${esc(statusLabels[invoice.status] || invoice.status || '')}${!quote && invoice.status === 'paid' && PAYMENT_LABELS[invoice.paymentMethod] ? ' — ' + esc(PAYMENT_LABELS[invoice.paymentMethod]) : ''}</div>`;
 
   const client = `
     <section class="card card-blue">
-      <div class="card-label">Adressée à</div>
+      <div class="card-label">Dirigida a</div>
       <div class="card-name">${esc(`${invoice.ownerLastName || ''} ${invoice.ownerFirstName || ''}`.trim())}</div>
       <div class="card-info">
         ${invoice.ownerAddress ? `<div>${esc(invoice.ownerAddress)}</div>` : ''}
         ${(invoice.ownerPostalCode || invoice.ownerCity) ? `<div>${esc(`${invoice.ownerPostalCode || ''} ${invoice.ownerCity || ''}`.trim())}</div>` : ''}
-        ${invoice.patientName ? `<div>Concerne : <strong>${esc(invoice.patientName)}</strong></div>` : ''}
+        ${invoice.patientName ? `<div>Paciente: <strong>${esc(invoice.patientName)}</strong></div>` : ''}
       </div>
     </section>`;
 
@@ -461,41 +462,41 @@ function invoiceHtml(invoice, settings = {}, { quote = false } = {}) {
     discountPct = Math.max(discountPct, Number(it.discountPct));
   }
   const discountRow = discountTotal > 0.004
-    ? `<tr class="inv-vat-detail"><td>Remise de ${discountPct.toLocaleString('fr-LU')} % sur les actes (HTVA)</td><td class="ar">− ${fmtMoney(discountTotal)}</td></tr>`
+    ? `<tr class="inv-vat-detail"><td>Descuento de ${discountPct.toLocaleString('es-AR')} % sobre las prestaciones (sin IVA)</td><td class="ar">− ${fmtMoney(discountTotal)}</td></tr>`
     : '';
   const vatRows = Object.keys(vat).sort().map((r) =>
-    `<tr class="inv-vat-detail"><td>dont TVA ${Number(r).toFixed(0)}% sur ${fmtMoney(vat[r].ht)}</td><td class="ar">${fmtMoney(vat[r].vat)}</td></tr>`).join('');
+    `<tr class="inv-vat-detail"><td>IVA incluido del ${Number(r).toFixed(0)} % sobre ${fmtMoney(vat[r].ht)}</td><td class="ar">${fmtMoney(vat[r].vat)}</td></tr>`).join('');
   const totals = `
     <section class="inv-totals"><table class="inv-totals-table"><tbody>
       ${discountRow}
-      <tr><td>Total HTVA</td><td class="ar">${fmtMoney(invoice.totalHT)}</td></tr>
+      <tr><td>Total sin IVA</td><td class="ar">${fmtMoney(invoice.totalHT)}</td></tr>
       ${vatRows}
-      <tr><td>TVA totale</td><td class="ar">${fmtMoney(invoice.totalVAT)}</td></tr>
-      <tr class="inv-total-row"><td>${quote ? 'Total estimé (TVAC)' : 'Net à payer (TVAC)'}</td><td class="ar">${fmtMoney(invoice.totalTTC)}</td></tr>
+      <tr><td>IVA total</td><td class="ar">${fmtMoney(invoice.totalVAT)}</td></tr>
+      <tr class="inv-total-row"><td>${quote ? 'Total estimado (con IVA)' : 'Total a pagar (con IVA)'}</td><td class="ar">${fmtMoney(invoice.totalTTC)}</td></tr>
     </tbody></table></section>`;
 
-  const notes = invoice.notes ? `<section class="inv-notes"><div class="inv-notes-label">Notes</div><div>${esc(invoice.notes)}</div></section>` : '';
+  const notes = invoice.notes ? `<section class="inv-notes"><div class="inv-notes-label">Notas</div><div>${esc(invoice.notes)}</div></section>` : '';
 
   const footer = quote ? `
     <footer class="doc-footer">
-      <div class="doc-footer-thanks">Merci de votre confiance 🐾</div>
-      <div>Devis estimatif${invoice.validUntil ? `, valable jusqu'au ${fmtDate(invoice.validUntil)}` : ''}. Le montant final peut varier selon les actes et produits réellement nécessaires.</div>
+      <div class="doc-footer-thanks">Gracias por confiar en nosotros 🐾</div>
+      <div>Presupuesto estimado${invoice.validUntil ? `, válido hasta el ${fmtDate(invoice.validUntil)}` : ''}. El importe final puede variar según las prestaciones y los productos necesarios.</div>
       ${settings.clinicLegalMentions ? `<div>${esc(settings.clinicLegalMentions)}</div>` : ''}
     </footer>` : `
     <footer class="doc-footer">
-      <div class="doc-footer-thanks">Merci de votre confiance 🐾</div>
-      ${settings.clinicIban ? `<div><strong>Coordonnées bancaires :</strong> IBAN ${esc(settings.clinicIban)}${settings.clinicBic ? ` · BIC ${esc(settings.clinicBic)}` : ''}</div>` : ''}
-      <div>${settings.clinicPaymentTerms ? esc(settings.clinicPaymentTerms) : 'Paiement comptant à réception, sauf accord écrit.'}</div>
+      <div class="doc-footer-thanks">Gracias por confiar en nosotros 🐾</div>
+      ${settings.clinicIban ? `<div><strong>Datos bancarios :</strong> IBAN ${esc(settings.clinicIban)}${settings.clinicBic ? ` · BIC ${esc(settings.clinicBic)}` : ''}</div>` : ''}
+      <div>${settings.clinicPaymentTerms ? esc(settings.clinicPaymentTerms) : 'Pago al recibir la factura, salvo acuerdo por escrito.'}</div>
       ${settings.clinicLegalMentions ? `<div>${esc(settings.clinicLegalMentions)}</div>` : ''}
     </footer>`;
 
-  return `<!doctype html><html lang="fr"><head>${docHead()}</head>
+  return `<!doctype html><html lang="es"><head>${docHead()}</head>
 <body><div class="doc">
-  ${headerHtml(settings, { title: quote ? 'Devis' : 'Facture', subtitleHtml })}
+  ${headerHtml(settings, { title: quote ? 'Presupuesto' : 'Factura', subtitleHtml })}
   <div class="doc-body">
     ${client}
-    ${invoiceTableHtml('Actes vétérinaires', 'TVA 17%', '', acts, showAnimal)}
-    ${invoiceTableHtml('Produits / Médicaments', 'TVA 3%', 'tva-green', products, showAnimal)}
+    ${invoiceTableHtml('Prestaciones veterinarias', 'IVA 17%', '', acts, showAnimal)}
+    ${invoiceTableHtml('Productos / Medicamentos', 'IVA 3%', 'tva-green', products, showAnimal)}
     ${totals}
     ${notes}
   </div>
@@ -506,17 +507,17 @@ function invoiceHtml(invoice, settings = {}, { quote = false } = {}) {
 // ===== Lab report (a single diagnostic session = array of results) =====
 function labHtml({ results = [], patient = {}, owner, settings = {} }) {
   const runDate = results.length ? results[0].runDate : null;
-  const subtitleHtml = `<div class="doc-sub">${runDate ? `Du <strong>${fmtDate(runDate)}</strong>` : ''}</div>`;
-  return `<!doctype html><html lang="fr"><head>${docHead()}</head>
+  const subtitleHtml = `<div class="doc-sub">${runDate ? `Desde <strong>${fmtDate(runDate)}</strong>` : ''}</div>`;
+  return `<!doctype html><html lang="es"><head>${docHead()}</head>
 <body><div class="doc">
-  ${headerHtml(settings, { title: 'Analyses', subtitleHtml })}
+  ${headerHtml(settings, { title: 'Análisis', subtitleHtml })}
   <div class="doc-body">
     ${patientBlockHtml(patient)}
     ${ownerBlockHtml(owner)}
     ${labResultsHtml(results)}
   </div>
   <footer class="doc-footer">
-    <div class="doc-footer-thanks">Document confidentiel — ${esc(patient.name || '')}</div>
+    <div class="doc-footer-thanks">Documento confidencial — ${esc(patient.name || '')}</div>
     ${settings.clinicLegalMentions ? `<div>${esc(settings.clinicLegalMentions)}</div>` : ''}
   </footer>
 </div></body></html>`;

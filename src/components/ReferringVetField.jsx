@@ -24,7 +24,7 @@ export default function ReferringVetField({ value, onChange }) {
 
   const createVet = async () => {
     if (!draft.name.trim()) {
-      showToast('Le nom du vétérinaire est obligatoire', 'error');
+      showToast('El nombre del veterinario es obligatorio', 'error');
       return;
     }
     setSaving(true);
@@ -33,9 +33,9 @@ export default function ReferringVetField({ value, onChange }) {
       await loadVets();
       onChange({ referredByVet: 1, referringVetId: vet.id });
       setDraft(null);
-      showToast(`Fiche créée pour ${vet.name}`, 'success');
+      showToast(`Ficha creada para ${vet.name}`, 'success');
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     } finally {
       setSaving(false);
     }
@@ -53,7 +53,7 @@ export default function ReferringVetField({ value, onChange }) {
               : { referredByVet: 0, referringVetId: null })}
             style={{ width: 16, height: 16, cursor: 'pointer' }}
           />
-          Référé par un vétérinaire
+          Derivado por un veterinario
         </label>
 
         {checked && (
@@ -62,32 +62,32 @@ export default function ReferringVetField({ value, onChange }) {
               <div style={{ border: '1px solid var(--border)', borderRadius: 6, padding: 10 }}>
                 <div className="form-row">
                   <div className="form-group">
-                    <label>Nom du vétérinaire *</label>
+                    <label>Nombre del veterinario *</label>
                     <input className="input" autoFocus value={draft.name}
                       onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
                   </div>
                   <div className="form-group">
-                    <label>Clinique</label>
+                    <label>Clínica</label>
                     <input className="input" value={draft.clinic}
                       onChange={(e) => setDraft({ ...draft, clinic: e.target.value })} />
                   </div>
                 </div>
                 <div className="form-row">
                   <div className="form-group">
-                    <label>Email</label>
+                    <label>Correo electrónico</label>
                     <input className="input" type="email" value={draft.email}
                       onChange={(e) => setDraft({ ...draft, email: e.target.value })} />
                   </div>
                   <div className="form-group">
-                    <label>Téléphone</label>
+                    <label>Teléfono</label>
                     <input className="input" value={draft.phone}
                       onChange={(e) => setDraft({ ...draft, phone: e.target.value })} />
                   </div>
                 </div>
                 <div className="flex-row" style={{ gap: 8 }}>
-                  <button type="button" className="btn btn-sm" disabled={saving} onClick={() => setDraft(null)}>Annuler</button>
+                  <button type="button" className="btn btn-sm" disabled={saving} onClick={() => setDraft(null)}>Cancelar</button>
                   <button type="button" className="btn btn-sm btn-primary" disabled={saving} onClick={createVet}>
-                    {saving ? 'Création…' : 'Créer la fiche'}
+                    {saving ? 'Creando…' : 'Crear la ficha'}
                   </button>
                 </div>
               </div>
@@ -102,13 +102,12 @@ export default function ReferringVetField({ value, onChange }) {
                     sub: [v.clinic, v.email].filter(Boolean).join(' · ') || null,
                     keywords: `${v.clinic || ''} ${v.email || ''} ${v.city || ''}`,
                   }))}
-                  placeholder="Rechercher un vétérinaire référent…"
+                  placeholder="Buscar un Veterinario derivante…"
                   onCreate={(query) => setDraft({ name: query || '', clinic: '', email: '', phone: '' })}
-                  createLabel="Nouveau vétérinaire référent"
+                  createLabel="Nuevo veterinario derivante"
                 />
                 <small className="text-light">
-                  Ce client ne pourra prendre que les motifs de rendez-vous autorisés pour les
-                  patients référés (réglés dans Paramètres → Types de rendez-vous).
+                  Este cliente solo podrá reservar turnos por los motivos permitidos para pacientes derivados en Configuración → Tipos de turno.
                 </small>
               </>
             )}

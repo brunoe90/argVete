@@ -408,7 +408,7 @@ class Database {
     try { this.db.exec('ALTER TABLE invoices ADD COLUMN paymentMethod TEXT'); } catch (e) {}
     try { this.db.exec('ALTER TABLE invoices ADD COLUMN paidAt TEXT'); } catch (e) {}
     // Caisse : comptages réels (count) et mouvements hors factures (withdrawal = sortie,
-    // ex. dépôt en banque ; deposit = apport). Les encaissements viennent des factures.
+    // Ejemplo: depósito bancario ; deposit = apport). Les encaissements viennent des factures.
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS cash_movements (
         id TEXT PRIMARY KEY,
@@ -483,7 +483,7 @@ class Database {
     `);
     // Plusieurs vétérinaires : un compte « vétérinaire » a son propre agenda.
     // Le drapeau est distinct du rôle (un admin peut être vétérinaire ou non ;
-    // un compte technique comme la station labo ne l'est jamais).
+    // un compte technique comme la station labo ne l'est nunca).
     let isVetAdded = false;
     try { this.db.exec('ALTER TABLE users ADD COLUMN isVet INTEGER NOT NULL DEFAULT 0'); isVetAdded = true; } catch (e) { /* already exists */ }
     if (isVetAdded) {
@@ -512,7 +512,7 @@ class Database {
     for (const sql of patientLegalCols) {
       try { this.db.exec(sql); } catch (e) { /* already exists */ }
     }
-    // Clients adressés par un confrère : la case de la fiche client pointe sur
+    // Clients adressés par otro profesional : la case de la fiche client pointe sur
     // une fiche de vétérinaire référent (table referring_vets ci-dessous).
     const ownerReferralCols = [
       'ALTER TABLE owners ADD COLUMN referredByVet INTEGER NOT NULL DEFAULT 0',
@@ -522,7 +522,7 @@ class Database {
       try { this.db.exec(sql); } catch (e) { /* already exists */ }
     }
     // Devis : mêmes lignes qu'une facture mais sans lot ni déstockage. Tables
-    // séparées pour ne jamais entrer dans le CA, la TVA ou l'export Sage.
+    // séparées pour ne nunca entrer dans le CA, la TVA ou l'export Sage.
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS quotes (
         id TEXT PRIMARY KEY,
@@ -704,7 +704,7 @@ class Database {
       );
       CREATE INDEX IF NOT EXISTS idx_referring_vets_email ON referring_vets(email);
 
-      -- Journal des dossiers/radios envoyés à un référent (traçabilité : qui a
+      -- Journal des dossiers/radios envoyés à un référent (trazabilidad : qui a
       -- reçu quoi, quand).
       CREATE TABLE IF NOT EXISTS referral_vet_sends (
         id TEXT PRIMARY KEY,
@@ -783,13 +783,13 @@ class Database {
     const apptTypeCount = this.db.prepare('SELECT COUNT(*) as c FROM appointment_types').get().c;
     if (apptTypeCount === 0) {
       const defaultTypes = [
-        { name: 'Consultation', duration: 30, color: '#2563eb', sort: 1 },
-        { name: 'Vaccination', duration: 15, color: '#16a34a', sort: 2 },
-        { name: 'Examen / contrôle', duration: 30, color: '#9333ea', sort: 3 },
-        { name: 'Stérilisation', duration: 60, color: '#db2777', sort: 4 },
-        { name: 'Chirurgie', duration: 90, color: '#ea580c', sort: 5 },
-        { name: 'Urgence', duration: 30, color: '#dc2626', sort: 6 },
-        { name: 'Détartrage', duration: 45, color: '#06b6d4', sort: 7 },
+        { name: 'Consulta', duration: 30, color: '#2563eb', sort: 1 },
+        { name: 'Vacunación', duration: 15, color: '#16a34a', sort: 2 },
+        { name: 'Examen / control', duration: 30, color: '#9333ea', sort: 3 },
+        { name: 'Esterilización', duration: 60, color: '#db2777', sort: 4 },
+        { name: 'Cirugía', duration: 90, color: '#ea580c', sort: 5 },
+        { name: 'Urgencia', duration: 30, color: '#dc2626', sort: 6 },
+        { name: 'Limpieza dental', duration: 45, color: '#06b6d4', sort: 7 },
       ];
       const insertType = this.db.prepare(
         'INSERT INTO appointment_types (id, name, defaultDuration, color, sortOrder) VALUES (?, ?, ?, ?, ?)'
@@ -803,8 +803,8 @@ class Database {
     if (!existing.cabinetOpenHour) settingsAdded.cabinetOpenHour = '9';
     if (!existing.cabinetCloseHour) settingsAdded.cabinetCloseHour = '18';
     if (!existing.cabinetSlotMinutes) settingsAdded.cabinetSlotMinutes = '15';
-    // Motifs autorisés pour un client adressé par un confrère. Amorcé une seule
-    // fois (clé absente) sur les consultations orthopédiques et les contrôles ;
+    // Motifs autorisés pour un client adressé par otro profesional. Amorcé une seule
+    // fois (clé absente) sur les consultations orthopédiques et les controlas ;
     // ensuite c'est la colonne « Référés » des Paramètres qui pilote la liste.
     if (existing.referredAllowedTypeIds === undefined) {
       const seedIds = this.listAppointmentTypes()
@@ -818,13 +818,13 @@ class Database {
     if (ownerCount === 0) {
       // Default services
       const defaultServices = [
-        { code: 'CONS', name: 'Consultation standard', priceHT: 35.00, vatRate: 20, accountCode: '706000' },
-        { code: 'VAC', name: 'Vaccination', priceHT: 45.00, vatRate: 20, accountCode: '706000' },
-        { code: 'STER', name: 'Stérilisation', priceHT: 150.00, vatRate: 20, accountCode: '706000' },
-        { code: 'CHIR', name: 'Chirurgie', priceHT: 250.00, vatRate: 20, accountCode: '706000' },
-        { code: 'IDEN', name: 'Identification (puce)', priceHT: 60.00, vatRate: 20, accountCode: '706000' },
-        { code: 'URG', name: 'Urgence', priceHT: 80.00, vatRate: 20, accountCode: '706000' },
-        { code: 'MED', name: 'Médicaments', priceHT: 15.00, vatRate: 10, accountCode: '707000' },
+        { code: 'CONS', name: 'Consulta general', priceHT: 35.00, vatRate: 20, accountCode: '706000' },
+        { code: 'VAC', name: 'Vacunación', priceHT: 45.00, vatRate: 20, accountCode: '706000' },
+        { code: 'STER', name: 'Esterilización', priceHT: 150.00, vatRate: 20, accountCode: '706000' },
+        { code: 'CHIR', name: 'Cirugía', priceHT: 250.00, vatRate: 20, accountCode: '706000' },
+        { code: 'IDEN', name: 'Identificación (microchip)', priceHT: 60.00, vatRate: 20, accountCode: '706000' },
+        { code: 'URG', name: 'Urgencia', priceHT: 80.00, vatRate: 20, accountCode: '706000' },
+        { code: 'MED', name: 'Medicamentos', priceHT: 15.00, vatRate: 10, accountCode: '707000' },
       ];
       // Skip if any service already exists (don't recreate after wipe)
       const svcCount = this.db.prepare('SELECT COUNT(*) as c FROM services').get().c;
@@ -839,7 +839,7 @@ class Database {
 
       // Default settings
       const defaultSettings = {
-        clinicName: 'Mon cabinet vétérinaire',
+        clinicName: 'Mon Clínica veterinaria',
         clinicAddress: '',
         clinicCity: '',
         clinicPostalCode: '',
@@ -872,7 +872,7 @@ class Database {
       this.db.prepare(`INSERT INTO owners (id, firstName, lastName, email, phone, address, city, postalCode, createdAt)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
           ownerId1, 'Marie', 'Dupont', 'marie.dupont@example.com', '0612345678',
-          '12 rue des Lilas', 'Lyon', '69001', new Date().toISOString()
+          '12 rue de los Lilas', 'Lyon', '69001', new Date().toISOString()
         );
       this.db.prepare(`INSERT INTO owners (id, firstName, lastName, email, phone, address, city, postalCode, createdAt)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
@@ -898,7 +898,7 @@ class Database {
       this.db.prepare(`INSERT INTO appointments (id, patientId, ownerId, startTime, endTime, title, reason, status, veterinarian, createdAt)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`).run(
           randomUUID(), patientId1, ownerId1, start, end,
-          'Consultation Felix', 'Vaccination annuelle', 'scheduled', 'Dr. Vétérinaire',
+          'Consulta Felix', 'Vacunación anual', 'scheduled', 'Dr. Veterinario',
           new Date().toISOString()
         );
     }
@@ -928,7 +928,7 @@ class Database {
     ).all();
   }
 
-  // Comptes qui ont un agenda : vétérinaires actifs, jamais les comptes labo.
+  // Comptes qui ont un agenda : vétérinaires actifs, nunca les comptes labo.
   listVets() {
     return this.db.prepare(
       "SELECT id, fullName FROM users WHERE isVet = 1 AND active = 1 AND role <> 'lab' ORDER BY createdAt, fullName"
@@ -1002,7 +1002,7 @@ class Database {
       now, now
     );
     if (data.vetOrderNumber) this.updateUser(id, { vetOrderNumber: data.vetOrderNumber });
-    // Sans précision, un admin ou un vétérinaire a un agenda ; jamais un compte labo.
+    // Sans précision, un admin ou un vétérinaire a un agenda ; nunca un compte labo.
     const role = data.role || 'assistant';
     const isVet = data.isVet !== undefined ? !!data.isVet : (role === 'admin' || role === 'veterinarian');
     this.db.prepare('UPDATE users SET isVet = ? WHERE id = ?').run(isVet && role !== 'lab' ? 1 : 0, id);
@@ -1025,7 +1025,7 @@ class Database {
       // N° d'inscription à l'Ordre des vétérinaires belge (VAMREG) : 0, 1, N ou F + 4 chiffres.
       const n = String(data.vetOrderNumber || '').trim().toUpperCase();
       if (n && !/^[01NF]\d{4}$/.test(n)) {
-        throw Object.assign(new Error('N° d\'Ordre invalide : 0, 1, N ou F suivi de 4 chiffres (ex. F2345).'), { status: 400 });
+        throw Object.assign(new Error('Matrícula no válida. Debe comenzar con 0, 1, N o F y continuar con 4 dígitos (por ejemplo, F2345).'), { status: 400 });
       }
       fields.push('vetOrderNumber = ?'); values.push(n || null);
     }
@@ -1040,7 +1040,7 @@ class Database {
     if (fields.length === 0) return this.getUser(id);
     values.push(id);
     this.db.prepare(`UPDATE users SET ${fields.join(', ')} WHERE id = ?`).run(...values);
-    // Un compte labo (station d’analyses) n'est jamais un vétérinaire, quel que soit le formulaire.
+    // Un compte labo (station d’analyses) n'est nunca un vétérinaire, quel que soit le formulaire.
     this.db.prepare("UPDATE users SET isVet = 0 WHERE id = ? AND role = 'lab'").run(id);
     return this.getUser(id);
   }
@@ -1159,7 +1159,7 @@ class Database {
     const current = this.db.prepare('SELECT ownerId FROM patients WHERE id = ?').get(id);
     if (current && data.ownerId && data.ownerId !== current.ownerId) {
       if (!this.db.prepare('SELECT 1 FROM owners WHERE id = ?').get(data.ownerId)) {
-        const err = new Error('Propriétaire introuvable'); err.status = 400; throw err;
+        const err = new Error('Propietario no encontrado'); err.status = 400; throw err;
       }
       this.db.transaction(() => {
         this.db.prepare('UPDATE patients SET ownerId = ? WHERE id = ?').run(data.ownerId, id);
@@ -1206,7 +1206,7 @@ class Database {
           patientId: data.patientId,
           medicalRecordId: id,
           type: data.followUp.type || data.type,
-          title: data.followUp.title || `Rappel: ${data.title}`,
+          title: data.followUp.title || `Recordatorio: ${data.title}`,
           notes: data.followUp.notes || null,
           scheduledDate: data.followUp.scheduledDate,
           createdBy: data.createdBy || null,
@@ -1752,8 +1752,8 @@ class Database {
     const tx = this.db.transaction(() => {
       if (data.quoteId) {
         const quote = this.db.prepare('SELECT invoiceId FROM quotes WHERE id = ?').get(data.quoteId);
-        if (!quote) throw Object.assign(new Error('Devis introuvable.'), { status: 404 });
-        if (quote.invoiceId) throw Object.assign(new Error('Ce devis a déjà été transformé en facture.'), { status: 400 });
+        if (!quote) throw Object.assign(new Error('Presupuesto no encontrado.'), { status: 404 });
+        if (quote.invoiceId) throw Object.assign(new Error('Este presupuesto ya se convirtió en factura.'), { status: 400 });
       }
       this.db.prepare(`
         INSERT INTO invoices (id, number, ownerId, patientId, date, dueDate, status, totalHT, totalVAT, totalTTC, notes, createdAt, createdBy)
@@ -1772,9 +1772,9 @@ class Database {
         const itemPatientId = item.patientId || data.patientId || null;
         let dispensingId = null;
         if (item.kind === 'product') {
-          if (!item.lotId) throw new Error('Lot manquant pour la ligne produit "' + item.description + '"');
-          if (!item.saleUnitId) throw new Error('Unité de vente manquante pour "' + item.description + '"');
-          if (!itemPatientId) throw new Error('Animal requis pour la ligne produit "' + item.description + '" (traçabilité).');
+          if (!item.lotId) throw new Error('Lote faltante para la renglón producto "' + item.description + '"');
+          if (!item.saleUnitId) throw new Error('Unidad de venta faltante para "' + item.description + '"');
+          if (!itemPatientId) throw new Error('Animal requerido para la renglón producto "' + item.description + '" (trazabilidad).');
           dispensingId = this._dispenseProductLine({
             item, itemId, invoiceId: id, patientId: itemPatientId, ownerId: data.ownerId,
             date: data.date, createdBy: data.createdBy,
@@ -1800,13 +1800,13 @@ class Database {
   }
   // Déstockage d'une ligne produit : on part du lot choisi, puis, s'il ne suffit
   // pas, on complète avec les autres lots du même produit dans l'ordre
-  // d'encodage (FIFO). Un dispensing par lot entamé (traçabilité) ; la
+  // d'encodage (FIFO). Un dispensing par lot entamé (trazabilidad) ; la
   // quantité vendue est répartie au prorata. Renvoie l'id du premier dispensing.
   _dispenseProductLine({ item, itemId, invoiceId, patientId, ownerId, date, createdBy }) {
     const first = this.db.prepare('SELECT * FROM medicine_lots WHERE id = ?').get(item.lotId);
-    if (!first) throw new Error('Lot introuvable: ' + item.lotId);
+    if (!first) throw new Error('Lote no encontrado: ' + item.lotId);
     const su = this.db.prepare('SELECT * FROM medicine_sale_units WHERE id = ?').get(item.saleUnitId);
-    if (!su) throw new Error('Unité de vente introuvable: ' + item.saleUnitId);
+    if (!su) throw new Error('Unidad de venta no encontrada: ' + item.saleUnitId);
     const perUnit = Number(su.quantityInBaseUnit);
     const needed = perUnit * Number(item.quantity);
     const others = this.db.prepare(`
@@ -1817,7 +1817,7 @@ class Database {
     const lots = [first, ...others];
     const available = lots.reduce((s, l) => s + Math.max(0, Number(l.remainingQuantityBaseUnit)), 0);
     if (needed > available + 0.0001) {
-      throw new Error('Stock insuffisant pour "' + item.description + '" (disponible tous lots confondus : ' + available + ', demandé : ' + needed + ').');
+      throw new Error('Inventario insuficiente para "' + item.description + '" (disponible en todos los lotes: ' + available + ', cantidad solicitada: ' + needed + ').');
     }
     const insertDispensing = this.db.prepare(`
       INSERT INTO medicine_dispensings (id, patientId, ownerId, lotId, saleUnitId, quantitySold, baseUnitsConsumed, date, prescribedBy, invoiceId, invoiceItemId, notes, createdAt)
@@ -1858,8 +1858,8 @@ class Database {
     }[existing.status] || [];
     if (!allowed.includes(status)) {
       const msg = existing.status === 'draft' && status === 'cancelled'
-        ? 'Un brouillon ne s\'annule pas : supprimez-le.'
-        : 'Changement de statut impossible pour cette facture.';
+        ? 'Los borradores se eliminan, no se anulan.'
+        : 'Changement de Estado no se puede para esta factura.';
       throw Object.assign(new Error(msg), { status: 400 });
     }
     const tx = this.db.transaction(() => {
@@ -1881,9 +1881,9 @@ class Database {
   // dispensings), replace all lines, and re-apply stock. Number/status are kept.
   updateInvoice(id, data) {
     const existing = this.getInvoice(id);
-    if (!existing) throw Object.assign(new Error('Facture introuvable.'), { status: 404 });
+    if (!existing) throw Object.assign(new Error('Factura no encontrada.'), { status: 404 });
     if (existing.status !== 'draft') {
-      throw Object.assign(new Error('Seules les factures en brouillon peuvent être modifiées.'), { status: 400 });
+      throw Object.assign(new Error('Solo se pueden modificar las facturas en borrador.'), { status: 400 });
     }
 
     let totalHT = 0, totalVAT = 0;
@@ -1924,9 +1924,9 @@ class Database {
         const itemPatientId = item.patientId || data.patientId || null;
         let dispensingId = null;
         if (item.kind === 'product') {
-          if (!item.lotId) throw new Error('Lot manquant pour la ligne produit "' + item.description + '"');
-          if (!item.saleUnitId) throw new Error('Unité de vente manquante pour "' + item.description + '"');
-          if (!itemPatientId) throw new Error('Animal requis pour la ligne produit "' + item.description + '" (traçabilité).');
+          if (!item.lotId) throw new Error('Lote faltante para la renglón producto "' + item.description + '"');
+          if (!item.saleUnitId) throw new Error('Unidad de venta faltante para "' + item.description + '"');
+          if (!itemPatientId) throw new Error('Animal requerido para la renglón producto "' + item.description + '" (trazabilidad).');
           dispensingId = this._dispenseProductLine({
             item, itemId, invoiceId: id, patientId: itemPatientId, ownerId: data.ownerId,
             date: data.date, createdBy: data.createdBy,
@@ -1949,9 +1949,9 @@ class Database {
   // null efface la note. La validation le fera passer directement en « payée ».
   setDraftPayment(id, paymentMethod) {
     const existing = this.db.prepare('SELECT status FROM invoices WHERE id = ?').get(id);
-    if (!existing) throw Object.assign(new Error('Facture introuvable.'), { status: 404 });
+    if (!existing) throw Object.assign(new Error('Factura no encontrada.'), { status: 404 });
     if (existing.status !== 'draft') {
-      throw Object.assign(new Error('Seul le paiement d\'un brouillon peut être noté ainsi.'), { status: 400 });
+      throw Object.assign(new Error('Solo se puede registrar así el pago de un borrador.'), { status: 400 });
     }
     this.db.prepare('UPDATE invoices SET paymentMethod = ?, paidAt = ? WHERE id = ?')
       .run(paymentMethod, paymentMethod ? new Date().toISOString() : null, id);
@@ -1959,16 +1959,16 @@ class Database {
   }
   validateInvoice(id) {
     const existing = this.db.prepare('SELECT status, paymentMethod FROM invoices WHERE id = ?').get(id);
-    if (!existing) throw Object.assign(new Error('Facture introuvable.'), { status: 404 });
-    if (existing.status !== 'draft') throw Object.assign(new Error('Facture déjà validée.'), { status: 400 });
+    if (!existing) throw Object.assign(new Error('Factura no encontrada.'), { status: 404 });
+    if (existing.status !== 'draft') throw Object.assign(new Error('La factura ya está validada.'), { status: 400 });
     return this.updateInvoiceStatus(id, existing.paymentMethod ? 'paid' : 'sent');
   }
 
   deleteInvoice(id) {
     const existing = this.db.prepare('SELECT status, number FROM invoices WHERE id = ?').get(id);
-    if (!existing) throw Object.assign(new Error('Facture introuvable.'), { status: 404 });
+    if (!existing) throw Object.assign(new Error('Factura no encontrada.'), { status: 404 });
     if (!Database.isProvisionalNumber(existing.number)) {
-      throw Object.assign(new Error('Une facture numérotée ne peut pas être supprimée : annulez-la.'), { status: 400 });
+      throw Object.assign(new Error('No se puede eliminar una factura numerada. Podés anularla.'), { status: 400 });
     }
     const tx = this.db.transaction(() => {
       this._releaseInvoiceStockAndQuote(id);
@@ -2099,9 +2099,9 @@ class Database {
   }
   updateQuote(id, data) {
     const existing = this.getQuote(id);
-    if (!existing) throw Object.assign(new Error('Devis introuvable.'), { status: 404 });
+    if (!existing) throw Object.assign(new Error('Presupuesto no encontrado.'), { status: 404 });
     if (existing.invoiceId) {
-      throw Object.assign(new Error('Ce devis a déjà été transformé en facture : il ne peut plus être modifié.'), { status: 400 });
+      throw Object.assign(new Error('Este presupuesto ya se convirtió en factura y no se puede modificar.'), { status: 400 });
     }
     const { totalHT, totalVAT, totalTTC } = this._quoteTotals(data.items);
     const tx = this.db.transaction(() => {
@@ -2118,12 +2118,12 @@ class Database {
   }
   updateQuoteStatus(id, status) {
     if (!['draft', 'sent', 'accepted', 'refused'].includes(status)) {
-      throw Object.assign(new Error('Statut de devis invalide.'), { status: 400 });
+      throw Object.assign(new Error('Estado de presupuesto no válido.'), { status: 400 });
     }
     const existing = this.getQuote(id);
     if (!existing) return null;
     if (existing.invoiceId) {
-      throw Object.assign(new Error('Ce devis a déjà été transformé en facture.'), { status: 400 });
+      throw Object.assign(new Error('Este presupuesto ya se convirtió en factura.'), { status: 400 });
     }
     this.db.prepare('UPDATE quotes SET status = ? WHERE id = ?').run(status, id);
     return this.getQuote(id);
@@ -2183,7 +2183,7 @@ class Database {
       data.name,
       data.atcCode || null,
       data.description || null,
-      data.baseUnit || 'unité',
+      data.baseUnit || 'Unidad',
       data.packagingDescription || null,
       data.defaultVatRate ?? 3.0,
       data.minStockAlert ?? 0,
@@ -2206,11 +2206,11 @@ class Database {
     const type = v.productType === 'FOREIGN' ? 'FOREIGN' : 'BE';
     const cnk = String(v.cnk || '').trim();
     if (declare && type === 'BE' && !/^\d{7}$/.test(cnk)) {
-      throw Object.assign(new Error('VAMREG : le code CNK doit compter 7 chiffres.'), { status: 400 });
+      throw Object.assign(new Error('VAMREG: el código CNK debe tener 7 dígitos.'), { status: 400 });
     }
     const pack = v.packBaseUnits != null && v.packBaseUnits !== '' ? Number(v.packBaseUnits) : null;
     if (declare && !(pack > 0)) {
-      throw Object.assign(new Error('VAMREG : indiquez le contenu d\'un conditionnement.'), { status: 400 });
+      throw Object.assign(new Error('VAMREG: indicá el contenido de cada envase.'), { status: 400 });
     }
     const f = v.foreign || {};
     const foreign = type === 'FOREIGN' ? JSON.stringify({
@@ -2237,7 +2237,7 @@ class Database {
       data.name,
       data.atcCode || null,
       data.description || null,
-      data.baseUnit || 'unité',
+      data.baseUnit || 'Unidad',
       data.packagingDescription || null,
       data.defaultVatRate ?? 3.0,
       data.minStockAlert ?? 0,
@@ -2352,13 +2352,13 @@ class Database {
     const id = randomUUID();
     const now = new Date().toISOString();
     const initialQty = Number(data.initialQuantityBaseUnit);
-    if (!data.medicineId) throw new Error('medicineId requis');
-    if (!data.lotNumber) throw new Error('Numéro de lot requis');
-    if (!data.expiryDate) throw new Error('Date de péremption requise');
-    if (!data.purchaseDate) throw new Error('Date d\'achat requise');
-    if (!isFinite(initialQty) || initialQty <= 0) throw new Error('Quantité initiale invalide');
+    if (!data.medicineId) throw new Error('medicineId requerido');
+    if (!data.lotNumber) throw new Error('Número de lote requerido');
+    if (!data.expiryDate) throw new Error('La fecha de vencimiento es obligatoria.');
+    if (!data.purchaseDate) throw new Error('Fecha de compra requerida');
+    if (!isFinite(initialQty) || initialQty <= 0) throw new Error('Cantidad initiale no válido');
     // Réduction fournisseur (comme sur facture : P.N. = P.U. - remise%) : réduit le coût d'achat réel
-    // sans jamais toucher au prix de vente (voir recalcMargin côté front, basé sur unitPriceHT brut).
+    // sans nunca toucher au prix de vente (voir recalcMargin côté front, basé sur unitPriceHT brut).
     const unitPriceHT = data.unitPriceHT != null && data.unitPriceHT !== '' ? Number(data.unitPriceHT) : null;
     const discountPct = data.discountPct != null && data.discountPct !== '' ? Number(data.discountPct) : null;
     // Explicit purchasePriceHT wins (front computes it at package level, matching the invoice total exactly);
@@ -2396,7 +2396,7 @@ class Database {
   updateLot(id, data) {
     // Allow editing metadata; remaining quantity can also be adjusted manually (loss, breakage…)
     const cur = this.getLot(id);
-    if (!cur) throw new Error('Lot introuvable');
+    if (!cur) throw new Error('Lote no encontrado');
     const newRemaining = data.remainingQuantityBaseUnit != null
       ? Number(data.remainingQuantityBaseUnit)
       : cur.remainingQuantityBaseUnit;
@@ -2440,7 +2440,7 @@ class Database {
     // Only allow if no dispensings reference this lot
     const usage = this.db.prepare('SELECT COUNT(*) AS c FROM medicine_dispensings WHERE lotId = ?').get(id);
     if (usage.c > 0) {
-      throw new Error('Impossible de supprimer : ce lot a été dispensé à ' + usage.c + ' patient(s). Mettez la quantité restante à 0 si épuisé.');
+      throw new Error('No se puede eliminar el lote porque se dispensó a ' + usage.c + ' paciente(s). Si el lote se agotó, indicá 0 como cantidad restante.');
     }
     this.db.prepare('DELETE FROM medicine_lots WHERE id = ?').run(id);
     return { ok: true };
@@ -2600,7 +2600,7 @@ class Database {
       if (r.kind === 'fixed') fixedHT += ht; else variableHT += ht;
       vatTotal += vat;
       if (r.vatRecoverable) vatDeductible += vat;
-      const cat = r.category || 'Sans catégorie';
+      const cat = r.category || 'Sin categoría';
       const c = catMap.get(cat) || { category: cat, ht: 0, vat: 0, ttc: 0, fixedHT: 0, variableHT: 0 };
       c.ht += ht; c.vat += vat; c.ttc += ht + vat;
       if (r.kind === 'fixed') c.fixedHT += ht; else c.variableHT += ht;
@@ -3043,11 +3043,11 @@ class Database {
   }
   addCashMovement(data) {
     if (!['count', 'withdrawal', 'deposit'].includes(data.type)) {
-      throw Object.assign(new Error('Type de mouvement invalide.'), { status: 400 });
+      throw Object.assign(new Error('Tipo de movimiento no válido.'), { status: 400 });
     }
     const amount = Number(data.amount);
     if (!Number.isFinite(amount) || amount < 0) {
-      throw Object.assign(new Error('Montant invalide.'), { status: 400 });
+      throw Object.assign(new Error('Importe no válido.'), { status: 400 });
     }
     const id = randomUUID();
     const now = new Date().toISOString();
@@ -3089,13 +3089,13 @@ class Database {
     let ecritureNum = 1;
     for (const inv of invoices) {
       const dateFmt = inv.date.replace(/-/g, '');
-      const lib = `Facture ${inv.number} - ${inv.firstName} ${inv.lastName}`.replace(/\t/g, ' ');
+      const lib = `Factura ${inv.number} - ${inv.firstName} ${inv.lastName}`.replace(/\t/g, ' ');
       const auxNum = `411${inv.ownerId.replace(/-/g, '').substring(0, 6).toUpperCase()}`;
       const auxLib = `${inv.lastName} ${inv.firstName}`.replace(/\t/g, ' ');
 
       lines.push([
-        journalCode, 'Ventes', ecritureNum, dateFmt, clientAccount,
-        'Clients', auxNum, auxLib, inv.number, dateFmt,
+        journalCode, 'Ventas', ecritureNum, dateFmt, clientAccount,
+        'Clientes', auxNum, auxLib, inv.number, dateFmt,
         lib, inv.totalTTC.toFixed(2).replace('.', ','), '0,00', '', '',
         dateFmt, '0,00', 'EUR',
       ].join('\t'));
@@ -3112,8 +3112,8 @@ class Database {
       }
       for (const [acc, totals] of Object.entries(byAccount)) {
         lines.push([
-          journalCode, 'Ventes', ecritureNum, dateFmt, acc,
-          'Ventes prestations', '', '', inv.number, dateFmt,
+          journalCode, 'Ventas', ecritureNum, dateFmt, acc,
+          'Ventas prestations', '', '', inv.number, dateFmt,
           lib, '0,00', totals.ht.toFixed(2).replace('.', ','), '', '',
           dateFmt, '0,00', 'EUR',
         ].join('\t'));
@@ -3121,8 +3121,8 @@ class Database {
 
       if (inv.totalVAT > 0) {
         lines.push([
-          journalCode, 'Ventes', ecritureNum, dateFmt, vatAccount,
-          'TVA collectée', '', '', inv.number, dateFmt,
+          journalCode, 'Ventas', ecritureNum, dateFmt, vatAccount,
+          'IVA cobrado', '', '', inv.number, dateFmt,
           lib, '0,00', inv.totalVAT.toFixed(2).replace('.', ','), '', '',
           dateFmt, '0,00', 'EUR',
         ].join('\t'));
@@ -3144,7 +3144,7 @@ class Database {
       ORDER BY i.date, i.number
     `).all(startDate, endDate);
 
-    const headers = ['Numero', 'Date', 'Client', 'Email', 'Statut', 'TotalHT', 'TVA', 'TotalTTC'];
+    const headers = ['Numero', 'Date', 'Cliente', 'Correo electrónico', 'Estado', 'TotalHT', 'IVA', 'TotalTTC'];
     const rows = [headers.join(';')];
     for (const inv of invoices) {
       rows.push([
@@ -3315,7 +3315,7 @@ class Database {
   }
   createReferringVet(data) {
     const name = (data.name || '').trim();
-    if (!name) throw Object.assign(new Error('Le nom du vétérinaire est obligatoire.'), { status: 400 });
+    if (!name) throw Object.assign(new Error('El nombre del veterinario es obligatorio.'), { status: 400 });
     const id = randomUUID();
     const now = new Date().toISOString();
     this.db.prepare(`
@@ -3328,9 +3328,9 @@ class Database {
   }
   updateReferringVet(id, data) {
     const current = this.getReferringVet(id);
-    if (!current) throw Object.assign(new Error('Vétérinaire introuvable.'), { status: 404 });
+    if (!current) throw Object.assign(new Error('Veterinario no encontrado.'), { status: 404 });
     const name = data.name !== undefined ? (data.name || '').trim() : current.name;
-    if (!name) throw Object.assign(new Error('Le nom du vétérinaire est obligatoire.'), { status: 400 });
+    if (!name) throw Object.assign(new Error('El nombre del veterinario es obligatorio.'), { status: 400 });
     const pick = (key) => (data[key] !== undefined ? (data[key] || null) : current[key]);
     this.db.prepare(`
       UPDATE referring_vets
@@ -3450,12 +3450,12 @@ class Database {
   referralEmailTrust(kase) {
     const email = String(kase.referringVetEmail || '').trim().toLowerCase();
     const freemail = /@(gmail|googlemail|hotmail|outlook|live|yahoo|icloud|me|gmx|proton|protonmail|aol|orange|free|laposte|wanadoo|pt|web)\./.test(email);
-    if (!email) return { known: false, freemail, reason: 'Aucune adresse e-mail.' };
+    if (!email) return { known: false, freemail, reason: 'Falta la dirección de correo.' };
     const linkedBefore = this.db.prepare(`
       SELECT COUNT(*) AS c FROM referral_cases
       WHERE id != ? AND lower(trim(referringVetEmail)) = ? AND patientId IS NOT NULL
     `).get(kase.id, email).c;
-    if (linkedBefore > 0) return { known: true, freemail, reason: `${linkedBefore} dossier(s) de cette adresse déjà rattaché(s).` };
+    if (linkedBefore > 0) return { known: true, freemail, reason: `${linkedBefore} Expediente(s) de esta dirección ya rattaché(s).` };
     const vet = this.getReferringVetByEmail(email);
     if (vet) {
       // Fiche créée par le portail = au plus tard quelques secondes après son premier dossier.
@@ -3463,9 +3463,9 @@ class Database {
         'SELECT MIN(createdAt) AS t FROM referral_cases WHERE lower(trim(referringVetEmail)) = ?'
       ).get(email).t;
       const manual = !firstCase || new Date(vet.createdAt).getTime() < new Date(firstCase).getTime() - 60 * 1000;
-      if (manual) return { known: true, freemail, reason: 'Adresse enregistrée dans le répertoire des confrères.' };
+      if (manual) return { known: true, freemail, reason: 'Dirección guardada en el directorio de profesionales.' };
     }
-    return { known: false, freemail, reason: 'Première fois que cette adresse écrit au cabinet.' };
+    return { known: false, freemail, reason: 'Es la primera vez que la clínica recibe un correo de esta dirección.' };
   }
   getReferralCaseByReference(reference) {
     return this.db.prepare('SELECT * FROM referral_cases WHERE reference = ?').get(reference);

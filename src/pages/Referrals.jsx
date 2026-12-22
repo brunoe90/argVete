@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom';
 import { useToast } from '../components/Toast.jsx';
 
 export const STATUS_LABELS = {
-  submitted: 'Dossier reçu',
-  under_review: 'En cours d’évaluation',
-  scheduled: 'RDV programmé',
-  in_treatment: 'Prise en charge en cours',
-  completed: 'Soins terminés',
-  declined: 'Non retenu',
+  submitted: 'Expediente recibido',
+  under_review: 'En evaluación',
+  scheduled: 'Turno programado',
+  in_treatment: 'Atención en curso',
+  completed: 'Tratamiento finalizado',
+  declined: 'no aceptado',
 };
 export const STATUS_COLORS = {
   submitted: '#2563eb',
@@ -35,7 +35,7 @@ function fmtDate(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
   if (isNaN(d)) return iso;
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 export default function Referrals() {
@@ -54,41 +54,41 @@ export default function Referrals() {
   useEffect(load, [status, search]);
 
   const remove = async (c) => {
-    if (!confirm(`Supprimer définitivement le dossier ${c.reference} (${c.patientName}) ? Le vétérinaire référent perdra l'accès à son lien de suivi. Cette action est irréversible.`)) return;
+    if (!confirm(`¿Eliminar definitivamente el caso ${c.reference} (${c.patientName})? El veterinario derivante perderá el acceso al enlace de seguimiento. Esta acción es irreversible.`)) return;
     try {
       await window.api.referrals.remove(c.id);
       load();
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     }
   };
 
   return (
     <div>
       <div className="page-header">
-        <h2>Dossiers référés</h2>
+        <h2>Casos derivados</h2>
       </div>
 
       <div className="card">
         <div className="flex-row mb-4" style={{ gap: 10 }}>
-          <input className="input" placeholder="Rechercher (patient, vétérinaire, référence)…"
+          <input className="input" placeholder="Buscar (Paciente, veterinario, Referencia)…"
             value={search} onChange={(e) => setSearch(e.target.value)} style={{ maxWidth: 320 }} />
           <select className="input" value={status} onChange={(e) => setStatus(e.target.value)} style={{ maxWidth: 220 }}>
-            <option value="">Tous les statuts</option>
+            <option value="">Todos los estados</option>
             {Object.entries(STATUS_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </div>
 
         {loading ? (
-          <div className="empty-state">Chargement…</div>
+          <div className="empty-state">Cargando…</div>
         ) : cases.length === 0 ? (
-          <div className="empty-state">Aucun dossier reçu pour l'instant.</div>
+          <div className="empty-state">Todavía no se recibieron casos.</div>
         ) : (
           <table className="table">
             <thead>
               <tr>
-                <th>Référence</th><th>Patient</th><th>Vétérinaire référent</th>
-                <th>Clinique</th><th>Statut</th><th>Reçu le</th><th></th>
+                <th>Referencia</th><th>Paciente</th><th>Veterinario derivante</th>
+                <th>Clínica</th><th>Estado</th><th>Recibido el</th><th></th>
               </tr>
             </thead>
             <tbody>
@@ -101,8 +101,8 @@ export default function Referrals() {
                   <td><StatusBadge status={c.status} /></td>
                   <td>{fmtDate(c.createdAt)}</td>
                   <td className="text-right">
-                    <Link className="btn btn-sm" to={`/referrals/${c.id}`}>Ouvrir</Link>
-                    <button className="btn btn-sm btn-danger" style={{ marginLeft: 6 }} onClick={() => remove(c)}>Supprimer</button>
+                    <Link className="btn btn-sm" to={`/referrals/${c.id}`}>Abrir</Link>
+                    <button className="btn btn-sm btn-danger" style={{ marginLeft: 6 }} onClick={() => remove(c)}>Eliminar</button>
                   </td>
                 </tr>
               ))}

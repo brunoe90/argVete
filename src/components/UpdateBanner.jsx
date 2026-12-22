@@ -28,13 +28,13 @@ export default function UpdateBanner() {
   if (st.status === 'downloading') {
     text = `Téléchargement de Colveto ${st.latest}… ${st.progress != null ? st.progress + ' %' : ''}`;
   } else if (st.status === 'ready') {
-    text = `Colveto ${st.latest} est prêt à être installé. Vos données sont sauvegardées automatiquement avant l'installation.`;
-    action = <button className="btn btn-primary btn-sm" onClick={install} disabled={busy}>Redémarrer et installer</button>;
+    text = `Colveto ${st.latest} está listo para instalar. Se hará una copia de seguridad de tus datos antes de la instalación.`;
+    action = <button className="btn btn-primary btn-sm" onClick={install} disabled={busy}>Reiniciar e instalar</button>;
   } else {
     text = isWin && !st.error
-      ? `Colveto ${st.latest} est disponible.`
-      : `Colveto ${st.latest} est disponible (vous avez la ${st.current}).`;
-    action = <button className="btn btn-primary btn-sm" onClick={install} disabled={busy}>Télécharger la nouvelle version</button>;
+      ? `Colveto ${st.latest} es disponible.`
+      : `Colveto ${st.latest} está disponible (tenés la versión ${st.current}).`;
+    action = <button className="btn btn-primary btn-sm" onClick={install} disabled={busy}>Descargar la nueva versión</button>;
   }
 
   return (
@@ -45,7 +45,7 @@ export default function UpdateBanner() {
     }}>
       <span style={{ flex: 1, minWidth: 220 }}>🔄 {text}{st.error ? ` (${st.error})` : ''}</span>
       {action}
-      <button className="btn btn-sm" onClick={() => setHidden(true)} title="Masquer jusqu'au prochain démarrage">Plus tard</button>
+      <button className="btn btn-sm" onClick={() => setHidden(true)} title="Ocultar hasta el próximo inicio">Más tarde</button>
     </div>
   );
 }

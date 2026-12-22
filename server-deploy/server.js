@@ -1,3 +1,4 @@
+const { speciesLabel, appointmentLabel } = require('./labels');
 const express = require('express');
 const cors = require('cors');
 const jwt = require('jsonwebtoken');
@@ -25,7 +26,7 @@ async function renderPatientPdfBest(opts, settings) {
   try {
     return await htmlToPdf(patientHtml({ ...opts, settings }));
   } catch (e) {
-    console.error('[pdf] rendu Chrome indisponible, repli PDFKit :', e.message);
+    console.error('[pdf] rendu Chrome No disponible, repli PDFKit :', e.message);
     return renderPatientPdf(opts, settings);
   }
 }
@@ -34,7 +35,7 @@ async function renderInvoicePdfBest(invoice, settings) {
   try {
     return await htmlToPdf(invoiceHtml(invoice, settings));
   } catch (e) {
-    console.error('[pdf] rendu Chrome facture indisponible, repli PDFKit :', e.message);
+    console.error('[pdf] rendu Chrome factura No disponible, repli PDFKit :', e.message);
     return renderInvoicePdf(invoice, settings);
   }
 }
@@ -49,45 +50,45 @@ async function renderLabPdfBest(results, patient, owner, settings) {
   try {
     return await htmlToPdf(labHtml({ results, patient, owner, settings }));
   } catch (e) {
-    console.error('[pdf] rendu Chrome labo indisponible, repli PDFKit :', e.message);
+    console.error('[pdf] rendu Chrome labo No disponible, repli PDFKit :', e.message);
     return renderLabPdf(results, patient, owner, settings);
   }
 }
 
 const PAYMENT_METHODS = {
-  cash: 'Espèces', card: 'Carte bancaire', transfer: 'Virement', payconiq: 'Payconiq', cheque: 'Chèque',
+  cash: 'Efectivo', card: 'Tarjeta', transfer: 'Transferencia', payconiq: 'Payconiq', cheque: 'Cheque',
 };
 
-const DEFAULT_INVOICE_EMAIL_SUBJECT = 'Votre facture {{invoiceNumber}} — {{cabinetName}}';
-const DEFAULT_INVOICE_EMAIL_BODY = `Bonjour {{ownerFirstName}},
+const DEFAULT_INVOICE_EMAIL_SUBJECT = 'Tu factura {{invoiceNumber}} — {{cabinetName}}';
+const DEFAULT_INVOICE_EMAIL_BODY = `Hola {{ownerFirstName}},
 
-Vous trouverez ci-joint la facture {{invoiceNumber}} du {{invoiceDate}}{{#patientName}} concernant {{patientName}}{{/patientName}}.
+Te adjuntamos la factura {{invoiceNumber}} del {{invoiceDate}}{{#patientName}} de {{patientName}}{{/patientName}}.
 
-Montant : {{invoiceTotal}} TVAC{{#dueDate}}
-Échéance : {{dueDate}}{{/dueDate}}
+Importe con IVA: {{invoiceTotal}}{{#dueDate}}
+Vencimiento: {{dueDate}}{{/dueDate}}
 
-{{#clinicIban}}Pour le règlement par virement :
+{{#clinicIban}}Para pagar por transferencia:
 IBAN : {{clinicIban}}{{#clinicBic}}
 BIC : {{clinicBic}}{{/clinicBic}}
-Communication : {{invoiceNumber}}
+Referencia: {{invoiceNumber}}
 
-{{/clinicIban}}N'hésitez pas à nous contacter pour toute question.
+{{/clinicIban}}Si tenés alguna consulta, escribinos.
 
-À très bientôt,
-L'équipe {{cabinetName}}`;
+¡Hasta pronto!
+El equipo de {{cabinetName}}`;
 
-const DEFAULT_QUOTE_EMAIL_SUBJECT = 'Votre devis {{quoteNumber}} — {{cabinetName}}';
-const DEFAULT_QUOTE_EMAIL_BODY = `Bonjour {{ownerFirstName}},
+const DEFAULT_QUOTE_EMAIL_SUBJECT = 'Tu presupuesto {{quoteNumber}} — {{cabinetName}}';
+const DEFAULT_QUOTE_EMAIL_BODY = `Hola {{ownerFirstName}},
 
-Vous trouverez ci-joint le devis {{quoteNumber}} du {{quoteDate}}{{#patientName}} concernant {{patientName}}{{/patientName}}.
+Te adjuntamos el presupuesto {{quoteNumber}} del {{quoteDate}}{{#patientName}} de {{patientName}}{{/patientName}}.
 
-Montant estimé : {{quoteTotal}} TVAC{{#validUntil}}
-Valable jusqu'au : {{validUntil}}{{/validUntil}}
+Importe estimado con IVA: {{quoteTotal}}{{#validUntil}}
+Válido hasta: {{validUntil}}{{/validUntil}}
 
-N'hésitez pas à nous contacter pour toute question.
+Si tenés alguna consulta, escribinos.
 
-À très bientôt,
-L'équipe {{cabinetName}}`;
+¡Hasta pronto!
+El equipo de {{cabinetName}}`;
 
 
 // Liens publics du cabinet (site vitrine, page de prise de RDV), tirés des
@@ -99,7 +100,7 @@ function clinicLinks(settings) {
   return {
     website: website || '/',
     booking: booking || '/',
-    bookingLabel: booking ? booking.replace(/^https?:\/\//, '') : 'notre page de rendez-vous',
+    bookingLabel: booking ? booking.replace(/^https?:\/\//, '') : 'nuestra página de turnos',
   };
 }
 
@@ -112,33 +113,24 @@ function buildQuoteVars(quote, owner, settings) {
     quoteDate: fmtDateFr(quote.date),
     validUntil: fmtDateFr(quote.validUntil),
     quoteTotal: fmtMoneyFr(quote.totalTTC),
-    cabinetName: settings.clinicName || 'votre cabinet vétérinaire',
+    cabinetName: settings.clinicName || 'tu veterinaria',
     cabinetPhone: settings.clinicPhone || '',
     cabinetEmail: settings.clinicEmail || '',
   };
 }
 
-const DEFAULT_MEDICAL_RECORD_EMAIL_SUBJECT = 'Compte-rendu du {{recordDate}} pour {{patientName}} — {{cabinetName}}';
-const DEFAULT_MEDICAL_RECORD_EMAIL_BODY = `Bonjour {{ownerFirstName}},
+const DEFAULT_MEDICAL_RECORD_EMAIL_SUBJECT = 'Informe del {{recordDate}} para {{patientName}} — {{cabinetName}}';
+const DEFAULT_MEDICAL_RECORD_EMAIL_BODY = `Hola {{ownerFirstName}},
 
-Comme convenu, vous trouverez ci-joint le compte-rendu de la consultation du {{recordDate}} concernant {{patientName}}{{#recordTitle}} : {{recordTitle}}{{/recordTitle}}.
+Te adjuntamos el informe de la consulta del {{recordDate}} de {{patientName}}{{#recordTitle}} : {{recordTitle}}{{/recordTitle}}.
 
-N'hésitez pas à nous contacter au {{cabinetPhone}} pour toute question.
+Si tenés alguna consulta, llamanos al {{cabinetPhone}}.
 
-À très bientôt,
-L'équipe {{cabinetName}}`;
+¡Hasta pronto!
+El equipo de {{cabinetName}}`;
 
-const DEFAULT_PATIENT_RECORD_EMAIL_SUBJECT = 'Dossier médical de {{patientName}} — {{cabinetName}}';
-const DEFAULT_PATIENT_RECORD_EMAIL_BODY = `Bonjour {{ownerFirstName}},
-
-Comme convenu, voici en pièce jointe le dossier médical de {{patientName}}.
-
-Ce dossier reprend la fiche signalétique, l'ensemble des actes médicaux enregistrés, les rappels programmés et l'historique des médicaments dispensés.
-
-N'hésitez pas à nous contacter au {{cabinetPhone}} pour toute question.
-
-À très bientôt,
-L'équipe {{cabinetName}}`;
+const DEFAULT_PATIENT_RECORD_EMAIL_SUBJECT = 'Historia clínica de {{patientName}} — {{cabinetName}}';
+const DEFAULT_PATIENT_RECORD_EMAIL_BODY = `Hola {{ownerFirstName}}, Te adjuntamos la historia clínica de {{patientName}}, con sus datos, prestaciones, recordatorios y medicamentos. Si tenés alguna consulta, llamanos al {{cabinetPhone}}.\n\nEl equipo de {{cabinetName}}`;
 
 function renderTpl(template, vars) {
   let out = template.replace(/\{\{#(\w+)\}\}([\s\S]*?)\{\{\/\1\}\}/g, (_, name, content) =>
@@ -159,15 +151,15 @@ function renderTpl(template, vars) {
 async function sendFiduciaryCopy(invoice, settings) {
   const to = (settings.invoiceCopyEmail || '').trim();
   if (!to) return null;
-  if (!settings.smtpHost) return 'SMTP non configuré (voir Paramètres)';
-  const label = `marquée payée — ${PAYMENT_METHODS[invoice.paymentMethod] || invoice.paymentMethod}`;
+  if (!settings.smtpHost) return 'SMTP no configurado (ver Configuración)';
+  const label = `marcada como pagada — ${PAYMENT_METHODS[invoice.paymentMethod] || invoice.paymentMethod}`;
   try {
     const pdfBuffer = await renderInvoicePdfBest(invoice, settings);
     await sendEmail(settings, {
       to,
-      subject: `Copie facture ${invoice.number} — pour la fiduciaire`,
-      text: `Copie de la facture ${invoice.number} du ${invoice.date} (${label}).`,
-      html: `<p>Copie de la facture ${invoice.number} du ${invoice.date} (${label}).</p>`,
+      subject: `Copia de la factura ${invoice.number} para el estudio contable`,
+      text: `Copia de la factura ${invoice.number} del ${invoice.date} (${label}).`,
+      html: `<p>Copia de la factura ${invoice.number} del ${invoice.date} (${label}).</p>`,
       attachments: [{
         filename: `facture-${invoice.number || invoice.id}.pdf`,
         content: pdfBuffer,
@@ -176,8 +168,8 @@ async function sendFiduciaryCopy(invoice, settings) {
     });
     return null;
   } catch (e) {
-    console.error('[fiduciaire] envoi échoué pour facture', invoice.number, ':', e.message);
-    return 'Copie à la fiduciaire non envoyée : ' + e.message;
+    console.error('[contabilidad] Error al enviar la factura', invoice.number, ':', e.message);
+    return 'No se pudo enviar la copia al estudio contable: ' + e.message;
   }
 }
 
@@ -198,11 +190,11 @@ function fmtDateFr(iso) {
   if (!iso) return '';
   const d = new Date(iso);
   if (isNaN(d)) return iso;
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
 function fmtMoneyFr(n) {
-  return Number(n || 0).toLocaleString('fr-LU', {
+  return Number(n || 0).toLocaleString('es-AR', {
     minimumFractionDigits: 2, maximumFractionDigits: 2,
   }) + ' €';
 }
@@ -217,7 +209,7 @@ function buildInvoiceVars(invoice, owner, settings) {
     dueDate: fmtDateFr(invoice.dueDate),
     invoiceTotal: fmtMoneyFr(invoice.totalTTC),
     invoiceTotalHT: fmtMoneyFr(invoice.totalHT),
-    cabinetName: settings.clinicName || 'votre cabinet vétérinaire',
+    cabinetName: settings.clinicName || 'tu veterinaria',
     cabinetPhone: settings.clinicPhone || '',
     cabinetEmail: settings.clinicEmail || '',
     clinicIban: settings.clinicIban || '',
@@ -225,29 +217,20 @@ function buildInvoiceVars(invoice, owner, settings) {
   };
 }
 
-// Modèle d'accompagnement quand le dossier part vers un confrère et non vers le
-// propriétaire. Le ton reprend celui du portail référents (« Bonjour Dr … »).
+// Modèle d'accompagnement quand le dossier part vers otro profesional et non vers le
+// propriétaire. Le ton reprend celui du portail référents (« Hola Dr … »).
 // `{{vetName}}` est substitué côté client, le destinataire pouvant être choisi
 // parmi tout le répertoire au moment de l'envoi.
-const REFERRING_VET_EMAIL_SUBJECT = 'Dossier de {{patientName}} ({{ownerLastName}}) — {{cabinetName}}';
-const REFERRING_VET_EMAIL_BODY = `Bonjour Dr {{vetName}},
-
-Vous trouverez ci-joint le dossier de {{patientName}}{{speciesPart}}, de la famille {{ownerLastName}}.
-
-Il reprend la fiche signalétique, les actes réalisés et les traitements dispensés. Les radios et analyses éventuelles sont jointes séparément.
-
-Je reste à votre disposition pour en discuter.
-
-Bien confraternellement,
-{{cabinetName}}`;
+const REFERRING_VET_EMAIL_SUBJECT = 'Historia clínica de {{patientName}} ({{ownerLastName}}) — {{cabinetName}}';
+const REFERRING_VET_EMAIL_BODY = `Hola Dr {{vetName}}, Adjuntamos la historia clínica de {{patientName}}{{speciesPart}}, de la familia {{ownerLastName}}, con los datos, las prestaciones y los tratamientos. Las radiografías y los análisis se adjuntan por separado.\n\nSaludos cordiales,\n{{cabinetName}}`;
 
 function buildPatientVars(patient, owner, settings) {
   return {
-    patientName: patient?.name || 'votre animal',
-    patientSpecies: patient?.species || '',
+    patientName: patient?.name || 'tu mascota',
+    patientSpecies: speciesLabel(patient?.species) || '',
     ownerFirstName: owner?.firstName || '',
     ownerLastName: owner?.lastName || '',
-    cabinetName: settings.clinicName || 'votre cabinet vétérinaire',
+    cabinetName: settings.clinicName || 'tu veterinaria',
     cabinetPhone: settings.clinicPhone || '',
     cabinetEmail: settings.clinicEmail || '',
   };
@@ -255,38 +238,38 @@ function buildPatientVars(patient, owner, settings) {
 
 function buildRecordVars(record, patient, owner, settings) {
   return {
-    patientName: patient?.name || 'votre animal',
-    patientSpecies: patient?.species || '',
+    patientName: patient?.name || 'tu mascota',
+    patientSpecies: speciesLabel(patient?.species) || '',
     recordDate: fmtDateFr(record?.date),
     recordType: record?.type || '',
     recordTitle: record?.title || '',
     ownerFirstName: owner?.firstName || '',
     ownerLastName: owner?.lastName || '',
-    cabinetName: settings.clinicName || 'votre cabinet vétérinaire',
+    cabinetName: settings.clinicName || 'tu veterinaria',
     cabinetPhone: settings.clinicPhone || '',
     cabinetEmail: settings.clinicEmail || '',
   };
 }
 
-const DEFAULT_LAB_RESULT_EMAIL_SUBJECT = 'Résultats d\'analyses de {{patientName}} — {{cabinetName}}';
-const DEFAULT_LAB_RESULT_EMAIL_BODY = `Bonjour {{ownerFirstName}},
+const DEFAULT_LAB_RESULT_EMAIL_SUBJECT = 'Resultados de análisis de {{patientName}} — {{cabinetName}}';
+const DEFAULT_LAB_RESULT_EMAIL_BODY = `Hola {{ownerFirstName}},
 
-Vous trouverez ci-joint les résultats des analyses réalisées pour {{patientName}}{{#runDate}} le {{runDate}}{{/runDate}}.
+Te adjuntamos los resultados de los análisis de {{patientName}}{{#runDate}} del {{runDate}}{{/runDate}}.
 
-N'hésitez pas à nous contacter au {{cabinetPhone}} pour toute question ou pour en discuter ensemble.
+Si tenés alguna consulta, llamanos al {{cabinetPhone}}.
 
-À très bientôt,
-L'équipe {{cabinetName}}`;
+¡Hasta pronto!
+El equipo de {{cabinetName}}`;
 
 function buildLabVars(result, patient, owner, settings) {
   return {
-    patientName: patient?.name || 'votre animal',
-    patientSpecies: patient?.species || '',
+    patientName: patient?.name || 'tu mascota',
+    patientSpecies: speciesLabel(patient?.species) || '',
     runDate: fmtDateFr(result?.runDate),
     instrument: result?.instrument || '',
     ownerFirstName: owner?.firstName || '',
     ownerLastName: owner?.lastName || '',
-    cabinetName: settings.clinicName || 'votre cabinet vétérinaire',
+    cabinetName: settings.clinicName || 'tu veterinaria',
     cabinetPhone: settings.clinicPhone || '',
     cabinetEmail: settings.clinicEmail || '',
   };
@@ -348,36 +331,36 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   function authRequired(req, res, next) {
     const auth = req.headers.authorization || '';
     const token = auth.startsWith('Bearer ') ? auth.slice(7) : null;
-    if (!token) return res.status(401).json({ error: 'Token manquant' });
+    if (!token) return res.status(401).json({ error: 'Token faltante' });
     try {
       const payload = jwt.verify(token, JWT_SECRET);
       // Le compte est relu à chaque requête : un compte supprimé ou désactivé
       // perd l'accès tout de suite, et un changement de rôle s'applique sans
       // attendre l'expiration du jeton.
       const u = db.getUser(payload.id);
-      if (!u || !u.active) return res.status(401).json({ error: 'Compte désactivé.' });
+      if (!u || !u.active) return res.status(401).json({ error: 'Cuenta desactivada.' });
       // Invalidate tokens issued before the user's last password change.
       const pca = db.getPasswordChangedAt(payload.id);
       // iat est en secondes entières : on compare à la seconde, sinon un jeton
       // émis dans la même seconde que le changement serait rejeté.
       if (pca && payload.iat && payload.iat < Math.floor(new Date(pca).getTime() / 1000)) {
-        return res.status(401).json({ error: 'Session expirée, reconnectez-vous.' });
+        return res.status(401).json({ error: 'La sesión venció. Volvé a iniciar sesión.' });
       }
       // Admin sans 2FA : seules l'activation de la 2FA et la session sont
       // accessibles. L'écran bloquant du front ne suffit pas, l'API se
       // contournerait avec le seul mot de passe.
       if (needs2faEnrollment(u) && !ENROLL_2FA_PATHS.some((p) => req.path === p || req.path.startsWith(p + '/'))) {
-        return res.status(403).json({ error: 'Activez la double authentification pour continuer.', mustEnroll2fa: true });
+        return res.status(403).json({ error: 'Activá la autenticación en dos pasos para continuar.', mustEnroll2fa: true });
       }
       // Compte de la station de laboratoire : mot de passe stocké sur le PC du labo et
       // pas de 2FA, donc limité aux seules routes de l'agent (pas de dossiers).
       if (u.role === 'lab' && !LAB_ROUTES.some(([m, re]) => m === req.method && re.test(req.path))) {
-        return res.status(403).json({ error: 'Accès refusé' });
+        return res.status(403).json({ error: 'Acceso denegado' });
       }
       req.user = { ...payload, role: u.role };
       next();
     } catch {
-      return res.status(401).json({ error: 'Token invalide ou expiré' });
+      return res.status(401).json({ error: 'Token no válido o vencido' });
     }
   }
   const ENROLL_2FA_PATHS = ['/api/auth/me', '/api/2fa'];
@@ -391,7 +374,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   function requireRole(...roles) {
     return (req, res, next) => {
       if (!roles.includes(req.user?.role)) {
-        return res.status(403).json({ error: 'Accès refusé' });
+        return res.status(403).json({ error: 'Acceso denegado' });
       }
       next();
     };
@@ -404,9 +387,9 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
       const status = err.status || err.statusCode || 500;
       if (status >= 500) {
         console.error(err);
-        return res.status(500).json({ error: 'Erreur interne du serveur.' });
+        return res.status(500).json({ error: 'Error interno del servidor.' });
       }
-      return res.status(status).json({ error: err.message || 'Requête invalide.' });
+      return res.status(status).json({ error: err.message || 'Solicitud no válida.' });
     };
     try {
       const result = fn(req, res);
@@ -419,7 +402,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   // ----- Password policy -----
   function assertPasswordOk(pw) {
     if (typeof pw !== 'string' || pw.length < 8) {
-      throw Object.assign(new Error('Le mot de passe doit contenir au moins 8 caractères.'), { status: 400 });
+      throw Object.assign(new Error('La contraseña debe tener al menos 8 caracteres.'), { status: 400 });
     }
   }
 
@@ -434,7 +417,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
     if (rec && rec.blockedUntil > now) {
       const retry = Math.ceil((rec.blockedUntil - now) / 1000);
       res.set('Retry-After', String(retry));
-      return res.status(429).json({ error: `Trop de tentatives de connexion. Réessayez dans ${Math.ceil(retry / 60)} min.` });
+      return res.status(429).json({ error: `Demasiados intentos de inicio de sesión. Volvé a intentarlo en ${Math.ceil(retry / 60)} min.` });
     }
     next();
   }
@@ -504,7 +487,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   }
   {
     const code = currentSetupCode();
-    if (code) console.log(`[setup] Code d'installation (création du compte administrateur) : ${code}`);
+    if (code) console.log(`[setup] Código de instalación para crear la cuenta de administrador: ${code}`);
   }
   function isLocalRequest(req) {
     const addr = req.socket.remoteAddress || '';
@@ -527,18 +510,18 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   // Règle UNIQUE d'enrôlement 2FA — un admin doit activer la 2FA, sauf en
   // mode démo où l'écran bloquant dissuaderait un cabinet en essai.
   // Renvoyée par login, /api/auth/me et /api/auth/setup : le client ne doit
-  // jamais la recalculer, sinon le mode démo est contourné au rechargement.
+  // nunca la recalculer, sinon le mode démo est contourné au rechargement.
   const needs2faEnrollment = (u) =>
     process.env.DEMO_MODE !== '1' && !!u && u.role === 'admin' && !u.totpEnabled;
 
   app.post('/api/auth/setup', loginLimiter, wrap((req, res) => {
-    if (db.hasAnyUser()) return res.status(400).json({ error: 'Setup déjà effectué' });
+    if (db.hasAnyUser()) return res.status(400).json({ error: 'Ya se completó la configuración inicial' });
     if (!setupCodeOk(req)) {
       recordLoginFailure(req.ip);
-      return res.status(403).json({ error: "Code d'installation incorrect.", setupCodeRequired: true });
+      return res.status(403).json({ error: "Código de instalación incorrecto.", setupCodeRequired: true });
     }
     if (req.body.acceptTerms !== true) {
-      return res.status(400).json({ error: "Les conditions d'utilisation doivent être acceptées." });
+      return res.status(400).json({ error: "Tenés que aceptar las condiciones de uso." });
     }
     assertPasswordOk(req.body.password);
     const { setupCode, acceptTerms, termsVersion, ...fields } = req.body;
@@ -573,7 +556,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
     if (!user) {
       recordLoginFailure(ip);
       db.logLoginEvent({ username, success: false, reason: 'identifiants', ip, userAgent });
-      return res.status(401).json({ error: 'Identifiants incorrects' });
+      return res.status(401).json({ error: 'Usuario o contraseña incorrectos' });
     }
     // Second factor
     if (user.totpEnabled) {
@@ -584,14 +567,14 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
       if (!ok) {
         recordLoginFailure(ip);
         db.logLoginEvent({ userId: user.id, username, success: false, reason: '2fa', ip, userAgent });
-        return res.status(401).json({ error: 'Code de vérification invalide.' });
+        return res.status(401).json({ error: 'Código de verificación no válido.' });
       }
     }
     clearLoginFailures(ip);
     // En démo, on n'impose pas l'enrôlement 2FA : l'écran bloquant au premier
     // login dissuaderait un cabinet en essai. La 2FA reste activable via /security.
     const mustEnroll2fa = needs2faEnrollment(user);
-    db.logLoginEvent({ userId: user.id, username, success: true, reason: mustEnroll2fa ? 'ok (2FA à configurer)' : 'ok', ip, userAgent });
+    db.logLoginEvent({ userId: user.id, username, success: true, reason: mustEnroll2fa ? 'ok (2FA a configurer)' : 'ok', ip, userAgent });
     const token = jwt.sign({ id: user.id, role: user.role, username: user.username }, JWT_SECRET, { expiresIn: '12h' });
     res.json({ user, token, mustEnroll2fa });
   }));
@@ -607,10 +590,10 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   }));
   app.post('/api/2fa/confirm', authRequired, wrap((req, res) => {
     const t = db.getTotp(req.user.id);
-    if (!t || !t.totpSecret) throw Object.assign(new Error('Aucune configuration 2FA en cours. Relancez l’activation.'), { status: 400 });
+    if (!t || !t.totpSecret) throw Object.assign(new Error('No hay una configuración de autenticación en dos pasos en curso. Volvé a iniciar la activación.'), { status: 400 });
     const codeStr = String(req.body.code || '').replace(/\s+/g, '');
     if (!authenticator.check(codeStr, t.totpSecret)) {
-      return res.status(400).json({ error: 'Code invalide. Vérifiez l’heure de votre téléphone et réessayez.' });
+      return res.status(400).json({ error: 'Código no válido. Verificá la hora de tu teléfono y volvé a intentarlo.' });
     }
     const plain = Array.from({ length: 8 }, () => crypto.randomBytes(4).toString('hex'));
     const hashed = plain.map((c) => bcrypt.hashSync(c, 10));
@@ -619,7 +602,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   }));
   app.post('/api/2fa/disable', authRequired, wrap((req, res) => {
     const u = db.authenticate(req.user.username, req.body.password || '');
-    if (!u) return res.status(401).json({ error: 'Mot de passe incorrect.' });
+    if (!u) return res.status(401).json({ error: 'Contraseña incorrecta.' });
     db.disableTotp(req.user.id);
     res.json({ disabled: true });
   }));
@@ -631,7 +614,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
 
   app.get('/api/auth/me', authRequired, wrap((req, res) => {
     const user = db.getUser(req.user.id);
-    if (!user) return res.status(401).json({ error: 'Utilisateur introuvable' });
+    if (!user) return res.status(401).json({ error: 'Usuario no encontrado' });
     res.json({ user: { ...user, mustEnroll2fa: needs2faEnrollment(user) } });
   }));
 
@@ -696,7 +679,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
 
   // Create / cancel an analysis request (from the renderer)
   app.post('/api/lab/requests', authRequired, wrap((req, res) => {
-    if (!req.body.patientId) return res.status(400).json({ error: 'patientId requis' });
+    if (!req.body.patientId) return res.status(400).json({ error: 'patientId requerido' });
     res.json(db.createLabRequest({ ...req.body, createdBy: req.user.id }));
   }));
   app.post('/api/lab/requests/:id/cancel', authRequired, wrap((req, res) =>
@@ -714,8 +697,8 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   // Used by a lab bridge: ingest a parsed result (+ optional PDF report as base64).
   app.post('/api/lab/results/ingest', authRequired, wrap((req, res) => {
     const payload = req.body || {};
-    if (!payload.sourceFile) return res.status(400).json({ error: 'sourceFile requis' });
-    // Le chemin du rapport est toujours fixé par le serveur, jamais par le client.
+    if (!payload.sourceFile) return res.status(400).json({ error: 'sourceFile requerido' });
+    // Le chemin du rapport est toujours fixé par le serveur, nunca par le client.
     delete payload.reportPdfPath;
     if (payload.reportPdfBase64) {
       try {
@@ -725,7 +708,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
         fs.writeFileSync(pdfPath, Buffer.from(payload.reportPdfBase64, 'base64'));
         payload.reportPdfPath = pdfPath;
       } catch (e) {
-        console.error('[lab] échec écriture PDF rapport:', e.message);
+        console.error('[lab] Error écriture PDF informe:', e.message);
       }
       delete payload.reportPdfBase64;
     }
@@ -737,7 +720,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
     res.json(db.listUnmatchedLabResults())
   ));
   app.post('/api/lab/results/:id/assign', authRequired, wrap((req, res) => {
-    if (!req.body.patientId) return res.status(400).json({ error: 'patientId requis' });
+    if (!req.body.patientId) return res.status(400).json({ error: 'patientId requerido' });
     res.json(db.assignLabResult(req.params.id, req.body.patientId));
   }));
 
@@ -749,7 +732,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   }
   app.get('/api/lab/results/:id/report', authRequired, wrap(async (req, res) => {
     const result = db.getLabResult(req.params.id);
-    if (!result) return res.status(404).json({ error: 'Analyse introuvable' });
+    if (!result) return res.status(404).json({ error: 'Análisis no encontrado' });
     const reportFile = labReportFile(result);
     if (reportFile) {
       res.type('application/pdf');
@@ -765,8 +748,8 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   // Email a lab result's PDF report to the client.
   app.get('/api/lab/results/:id/email-preview', authRequired, wrap((req, res) => {
     const result = db.getLabResult(req.params.id);
-    if (!result) return res.status(404).json({ error: 'Analyse introuvable' });
-    if (!result.patientId) return res.status(400).json({ error: 'Analyse non rattachée à un patient' });
+    if (!result) return res.status(404).json({ error: 'Análisis no encontrado' });
+    if (!result.patientId) return res.status(400).json({ error: 'El análisis no está vinculado a ningún paciente' });
     const patient = db.getPatient(result.patientId);
     const owner = patient ? db.getOwner(patient.ownerId) : null;
     const settings = db.getSettings();
@@ -783,14 +766,14 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
 
   app.post('/api/lab/results/:id/send', authRequired, requireRole('admin', 'veterinarian'), wrap(async (req, res) => {
     const result = db.getLabResult(req.params.id);
-    if (!result) return res.status(404).json({ error: 'Analyse introuvable' });
-    if (!result.patientId) return res.status(400).json({ error: 'Analyse non rattachée à un patient' });
+    if (!result) return res.status(404).json({ error: 'Análisis no encontrado' });
+    if (!result.patientId) return res.status(400).json({ error: 'El análisis no está vinculado a ningún paciente' });
     const patient = db.getPatient(result.patientId);
     const owner = patient ? db.getOwner(patient.ownerId) : null;
     const settings = db.getSettings();
     const to = (req.body.to || owner?.email || '').trim();
-    if (!to) return res.status(400).json({ error: 'Aucun email destinataire' });
-    if (!settings.smtpHost) return res.status(400).json({ error: 'SMTP non configuré (voir Paramètres)' });
+    if (!to) return res.status(400).json({ error: 'Falta el correo del destinatario' });
+    if (!settings.smtpHost) return res.status(400).json({ error: 'SMTP no configurado (ver Configuración)' });
 
     const vars = buildLabVars(result, patient, owner, settings);
     const subject = (req.body.subject && req.body.subject.trim())
@@ -808,7 +791,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
         const session = labResultSession(result);
         pdfBuffer = await renderLabPdfBest(session.length ? session : [result], patient, owner, settings);
       }
-    } catch (e) { return res.status(500).json({ error: 'Génération PDF échouée : ' + e.message }); }
+    } catch (e) { return res.status(500).json({ error: 'Error al generar el PDF: ' + e.message }); }
 
     const safeName = (patient.name || 'analyses').replace(/[^\w\-]+/g, '_');
     const safeDate = (result.runDate || '').replace(/\D/g, '').slice(0, 8);
@@ -823,7 +806,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
       });
       res.json({ ok: true, sentTo: to });
     } catch (e) {
-      res.status(500).json({ error: 'Envoi échoué : ' + e.message });
+      res.status(500).json({ error: 'Error al enviar: ' + e.message });
     }
   }));
 
@@ -836,7 +819,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   // the renderer's `/records/:id/print` route to render a print-friendly view.
   app.get('/api/records/:id/full', authRequired, wrap((req, res) => {
     const record = getRecord(req.params.id);
-    if (!record) return res.status(404).json({ error: 'Acte introuvable' });
+    if (!record) return res.status(404).json({ error: 'Prestación no encontrada' });
     const patient = db.getPatient(record.patientId);
     const owner = patient ? db.getOwner(patient.ownerId) : null;
     res.json({ record, patient, owner, settings: db.getSettings() });
@@ -844,7 +827,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
 
   app.get('/api/records/:id/email-preview', authRequired, wrap((req, res) => {
     const record = getRecord(req.params.id);
-    if (!record) return res.status(404).json({ error: 'Acte introuvable' });
+    if (!record) return res.status(404).json({ error: 'Prestación no encontrada' });
     const patient = db.getPatient(record.patientId);
     const owner = patient ? db.getOwner(patient.ownerId) : null;
     const settings = db.getSettings();
@@ -861,14 +844,14 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
 
   app.post('/api/records/:id/send', authRequired, requireRole('admin', 'veterinarian'), wrap(async (req, res) => {
     const record = getRecord(req.params.id);
-    if (!record) return res.status(404).json({ error: 'Acte introuvable' });
+    if (!record) return res.status(404).json({ error: 'Prestación no encontrada' });
     const patient = db.getPatient(record.patientId);
-    if (!patient) return res.status(404).json({ error: 'Patient introuvable' });
+    if (!patient) return res.status(404).json({ error: 'Paciente no encontrado' });
     const owner = db.getOwner(patient.ownerId);
     const settings = db.getSettings();
     const to = (req.body.to || owner?.email || '').trim();
-    if (!to) return res.status(400).json({ error: 'Aucun email destinataire' });
-    if (!settings.smtpHost) return res.status(400).json({ error: 'SMTP non configuré (voir Paramètres)' });
+    if (!to) return res.status(400).json({ error: 'Falta el correo del destinatario' });
+    if (!settings.smtpHost) return res.status(400).json({ error: 'SMTP no configurado (ver Configuración)' });
 
     const vars = buildRecordVars(record, patient, owner, settings);
     const subject = (req.body.subject && req.body.subject.trim())
@@ -882,7 +865,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
       try {
         pdfBuffer = Buffer.from(req.body.pdfBase64, 'base64');
       } catch (e) {
-        return res.status(400).json({ error: 'PDF base64 invalide' });
+        return res.status(400).json({ error: 'PDF en base64 no válido' });
       }
     } else {
       try {
@@ -891,11 +874,11 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
           records: [record],
           followUps: [],
           dispensings: [],
-          title: 'Compte-rendu',
-          recordsSectionTitle: 'Consultation',
+          title: 'Informe',
+          recordsSectionTitle: 'Consulta',
         }, settings);
       } catch (e) {
-        return res.status(500).json({ error: 'Génération PDF échouée : ' + e.message });
+        return res.status(500).json({ error: 'Error al generar el PDF: ' + e.message });
       }
     }
 
@@ -912,14 +895,14 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
       });
       res.json({ ok: true, sentTo: to });
     } catch (e) {
-      res.status(500).json({ error: 'Envoi échoué : ' + e.message });
+      res.status(500).json({ error: 'Error al enviar: ' + e.message });
     }
   }));
 
   // ===== Patient record: email preview + send by mail =====
   app.get('/api/patients/:id/email-preview', authRequired, wrap((req, res) => {
     const patient = db.getPatient(req.params.id);
-    if (!patient) return res.status(404).json({ error: 'Patient introuvable' });
+    if (!patient) return res.status(404).json({ error: 'Paciente no encontrado' });
     const owner = db.getOwner(patient.ownerId);
     const settings = db.getSettings();
     const vars = buildPatientVars(patient, owner, settings);
@@ -928,7 +911,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
     // Vétérinaire référent du client, proposé comme destinataire alternatif
     // dans le modal d'envoi (dossier + radios pour le confrère).
     const referringVet = owner?.referringVetId ? db.getReferringVet(owner.referringVetId) : null;
-    const vetVars = { ...vars, speciesPart: patient?.species ? `, ${String(patient.species).toLowerCase()}` : '' };
+    const vetVars = { ...vars, speciesPart: speciesLabel(patient?.species) ? `, ${String(speciesLabel(patient.species)).toLowerCase()}` : '' };
     res.json({
       to: owner?.email || '',
       subject,
@@ -946,12 +929,12 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
 
   app.post('/api/patients/:id/send', authRequired, requireRole('admin', 'veterinarian'), wrap(async (req, res) => {
     const patient = db.getPatient(req.params.id);
-    if (!patient) return res.status(404).json({ error: 'Patient introuvable' });
+    if (!patient) return res.status(404).json({ error: 'Paciente no encontrado' });
     const owner = db.getOwner(patient.ownerId);
     const settings = db.getSettings();
     const to = (req.body.to || owner?.email || '').trim();
-    if (!to) return res.status(400).json({ error: 'Aucun email destinataire' });
-    if (!settings.smtpHost) return res.status(400).json({ error: 'SMTP non configuré (voir Paramètres)' });
+    if (!to) return res.status(400).json({ error: 'Falta el correo del destinatario' });
+    if (!settings.smtpHost) return res.status(400).json({ error: 'SMTP no configurado (ver Configuración)' });
 
     const vars = buildPatientVars(patient, owner, settings);
     const subject = (req.body.subject && req.body.subject.trim())
@@ -967,7 +950,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
       try {
         pdfBuffer = Buffer.from(req.body.pdfBase64, 'base64');
       } catch (e) {
-        return res.status(400).json({ error: 'PDF base64 invalide' });
+        return res.status(400).json({ error: 'PDF en base64 no válido' });
       }
     } else {
       // Optional date-range filter: only include dossier entries within [fromDate, toDate]
@@ -1023,14 +1006,14 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
               contentType: 'application/pdf',
             });
           } catch (e) {
-            console.error('[pdf] pièce jointe analyse labo échouée :', e.message);
+            console.error('[pdf] No se pudo adjuntar el análisis de laboratorio:', e.message);
           }
         }
       }
       try {
         pdfBuffer = await renderPatientPdfBest({ patient, owner, records, followUps, dispensings, labResults: [] }, settings);
       } catch (e) {
-        return res.status(500).json({ error: 'Génération PDF échouée : ' + e.message });
+        return res.status(500).json({ error: 'Error al generar el PDF: ' + e.message });
       }
     }
 
@@ -1066,20 +1049,20 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
           patientId: patient.id,
           toEmail: to,
           subject,
-          summary: `Dossier PDF${extras ? ` + ${extras} pièce(s) jointe(s)` : ''}`,
+          summary: `Historia clínica en PDF${extras ? ` + ${extras} archivo(s) adjunto(s)` : ''}`,
           sentBy: req.user.id,
         });
       }
       res.json({ ok: true, sentTo: to });
     } catch (e) {
-      res.status(500).json({ error: 'Envoi échoué : ' + e.message });
+      res.status(500).json({ error: 'Error al enviar: ' + e.message });
     }
   }));
 
-  // ===== Clients adressés par un confrère =====
+  // ===== Clients adressés par otro profesional =====
   // Un client coché « référé par un vétérinaire » ne peut prendre que les motifs
   // autorisés (réglage `referredAllowedTypeIds`, colonne « Référés » des
-  // Paramètres) — typiquement consultation orthopédique et contrôle. Objectif :
+  // Paramètres) — typiquement consultation orthopédique et controla. Objectif :
   // qu'un patient adressé par son vétérinaire traitant ne prenne pas un rendez-vous
   // de médecine générale chez nous. Liste vide = aucune restriction.
   function referredAllowedTypeIds() {
@@ -1097,8 +1080,8 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
     const names = db.listAppointmentTypes()
       .filter((t) => allowed.includes(t.id))
       .map((t) => t.name);
-    const by = owner.referringVetName ? `Dr ${owner.referringVetName}` : 'un confrère';
-    return `Ce client est adressé par ${by} : seuls les motifs suivants sont possibles — ${names.join(', ')}.`;
+    const by = owner.referringVetName ? `Dr ${owner.referringVetName}` : 'otro profesional';
+    return `Este cliente fue derivado por ${by}. Solo puede reservar turnos por estos motivos: ${names.join(', ')}.`;
   }
 
   // ===== Vétérinaires (comptes qui ont un agenda) =====
@@ -1110,7 +1093,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
     const vets = db.listVets();
     if (body.vetId) {
       if (!vets.some((v) => v.id === body.vetId)) {
-        throw Object.assign(new Error('Ce compte n\'est pas un vétérinaire actif.'), { status: 400 });
+        throw Object.assign(new Error('Esta cuenta no corresponde a un veterinario activo.'), { status: 400 });
       }
       return body.vetId;
     }
@@ -1121,7 +1104,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   // Blocage : vétérinaire précis, ou aucun = tout le cabinet.
   function checkBlockVet(body) {
     if (body.vetId && !db.listVets().some((v) => v.id === body.vetId)) {
-      throw Object.assign(new Error('Ce compte n\'est pas un vétérinaire actif.'), { status: 400 });
+      throw Object.assign(new Error('Esta cuenta no corresponde a un veterinario activo.'), { status: 400 });
     }
     return body.vetId || null;
   }
@@ -1146,9 +1129,9 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
       const settings = db.getSettings();
       const owner = appt.ownerId ? db.getOwner(appt.ownerId) : null;
       if (!owner?.email) {
-        confirmationError = 'RDV créé, mais aucune adresse email pour ce propriétaire : confirmation non envoyée.';
+        confirmationError = 'Se creó el turno. No se envió la confirmación porque el propietario no tiene un correo registrado.';
       } else if (!settings.smtpHost) {
-        confirmationError = 'RDV créé, mais SMTP non configuré : confirmation non envoyée.';
+        confirmationError = 'Se creó el turno. No se envió la confirmación porque falta configurar el servidor SMTP.';
       } else {
         const patient = appt.patientId ? db.getPatient(appt.patientId) : null;
         const type = appt.appointmentTypeId
@@ -1162,9 +1145,9 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
           ownerEmail: owner.email,
           patientName: patient?.name || '',
           typeName: type?.name || appt.title,
-        }, 'fr', { selfService: false });
+        }, 'es', { selfService: false });
         if (result.ok) confirmationSentTo = owner.email;
-        else confirmationError = 'RDV créé, mais la confirmation n\'a pas pu être envoyée : ' + result.error;
+        else confirmationError = 'Se creó el turno, pero no se pudo enviar la confirmación: ' + result.error;
       }
     }
     res.json({ ...appt, confirmationSentTo, confirmationError });
@@ -1174,7 +1157,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
     if (refusal) return res.status(400).json({ error: refusal });
     // Un RDV existant garde son vétérinaire tant qu'on n'en choisit pas un autre.
     const current = db.db.prepare('SELECT vetId FROM appointments WHERE id = ?').get(req.params.id);
-    if (!current) return res.status(404).json({ error: 'Rendez-vous introuvable' });
+    if (!current) return res.status(404).json({ error: 'Turno no encontrado' });
     const vetId = req.body.vetId ? resolveApptVet(req.body, req.user) : (current.vetId || resolveApptVet({}, req.user));
     const appt = db.updateAppointment(req.params.id, { ...req.body, vetId });
     res.json(appt);
@@ -1218,7 +1201,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   // ===== Modèles de rapports =====
   const templateFields = (b) => {
     const name = String(b.name || '').trim();
-    if (!name) throw Object.assign(new Error('Le nom du modèle est requis.'), { status: 400 });
+    if (!name) throw Object.assign(new Error('El nombre del plantilla es requerido.'), { status: 400 });
     return { name, recordType: b.recordType, title: b.title, description: b.description, treatment: b.treatment };
   };
   app.get('/api/record-templates', authRequired, wrap((req, res) => res.json(db.listRecordTemplates())));
@@ -1226,7 +1209,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
     res.json(db.createRecordTemplate(templateFields(req.body)))
   ));
   app.put('/api/record-templates/:id', authRequired, requireRole('admin', 'veterinarian'), wrap((req, res) => {
-    if (!db.getRecordTemplate(req.params.id)) return res.status(404).json({ error: 'Modèle introuvable' });
+    if (!db.getRecordTemplate(req.params.id)) return res.status(404).json({ error: 'Plantilla no encontrada' });
     res.json(db.updateRecordTemplate(req.params.id, templateFields(req.body)));
   }));
   app.delete('/api/record-templates/:id', authRequired, requireRole('admin', 'veterinarian'), wrap((req, res) =>
@@ -1249,18 +1232,18 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   app.get('/api/protocols', authRequired, wrap((req, res) => res.json(db.listProtocols())));
   app.get('/api/protocols/:id', authRequired, wrap((req, res) => {
     const p = db.getProtocol(req.params.id);
-    if (!p) return res.status(404).json({ error: 'Protocole introuvable' });
+    if (!p) return res.status(404).json({ error: 'Protocolo no encontrado' });
     res.json(p);
   }));
   app.post('/api/protocols', authRequired, requireRole('admin', 'veterinarian'), wrap((req, res) => {
     if (!req.body.name || !req.body.name.trim()) {
-      return res.status(400).json({ error: 'Nom obligatoire' });
+      return res.status(400).json({ error: 'Nombre obligatorio' });
     }
     res.json(db.createProtocol({ ...req.body, createdBy: req.user.id }));
   }));
   app.put('/api/protocols/:id', authRequired, requireRole('admin', 'veterinarian'), wrap((req, res) => {
     if (!req.body.name || !req.body.name.trim()) {
-      return res.status(400).json({ error: 'Nom obligatoire' });
+      return res.status(400).json({ error: 'Nombre obligatorio' });
     }
     res.json(db.updateProtocol(req.params.id, req.body));
   }));
@@ -1271,7 +1254,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   // ===== Medicines (catalog) =====
   // ===== Marges : visibles de l'admin seul =====
   // La santé financière du cabinet ne regarde pas les assistants. Le
-  // pourcentage de marge cible ne quitte jamais le serveur pour un autre rôle,
+  // pourcentage de marge cible ne quitte nunca le serveur pour un autre rôle,
   // et ne peut pas être écrasé par lui. Le coût d'achat reste visible : c'est
   // l'assistant qui réceptionne les lots et le saisit.
   const seesMargins = (req) => req.user?.role === 'admin';
@@ -1293,14 +1276,14 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
 
   // Applique la marge cible enregistrée à un coût d'achat et renvoie les prix
   // de vente proposés. Permet à un non-admin de recalculer les prix à la
-  // réception d'un lot sans que le pourcentage lui soit jamais transmis.
+  // réception d'un lot sans que le pourcentage lui soit nunca transmis.
   app.post('/api/medicines/:id/price-preview', authRequired, requireRole('admin', 'veterinarian', 'assistant'), wrap((req, res) => {
     const med = db.getMedicine(req.params.id);
-    if (!med) return res.status(404).json({ error: 'Médicament introuvable' });
+    if (!med) return res.status(404).json({ error: 'Medicamento no encontrado' });
     const cost = Number(req.body.costPerBaseUnit);
-    if (!cost || cost <= 0) return res.status(400).json({ error: 'Coût par unité de base manquant' });
+    if (!cost || cost <= 0) return res.status(400).json({ error: 'Falta el costo por unidad base' });
     // Catégorie choisie à la réception : l'utilisateur désigne une intention
-    // (« nourriture »), jamais un pourcentage. Le choix est retenu sur le
+    // (« nourriture »), nunca un pourcentage. Le choix est retenu sur le
     // médicament, pour ne pas avoir à le refaire à chaque lot.
     const st = db.getSettings();
     const presets = {
@@ -1386,7 +1369,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   app.get('/api/dispensings', authRequired, wrap((req, res) => {
     if (req.query.lotId) return res.json(db.listDispensingsByLot(req.query.lotId));
     if (req.query.patientId) return res.json(db.listDispensingsByPatient(req.query.patientId));
-    res.status(400).json({ error: 'lotId or patientId required' });
+    res.status(400).json({ error: 'Indicá el lote o el paciente' });
   }));
   app.get('/api/lots/search', authRequired, wrap((req, res) =>
     res.json(db.searchLotsByNumber(req.query.q || ''))
@@ -1454,14 +1437,14 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
     res.json(db.updateInvoice(req.params.id, { ...req.body, createdBy: req.user.id }))
   ));
   // Une facture validée part d'office chez le client (modèle des Paramètres,
-  // PDF rendu côté serveur). Renvoie { sentTo } ou { error } sans jamais lever :
+  // PDF rendu côté serveur). Renvoie { sentTo } ou { error } sans nunca lever :
   // un e-mail raté ne doit pas annuler la validation.
   async function emailInvoiceToOwner(invoice) {
     const owner = db.getOwner(invoice.ownerId);
     const settings = db.getSettings();
     const to = (owner?.email || '').trim();
-    if (!to) return { error: 'pas d\'adresse e-mail sur la fiche client, facture non envoyée' };
-    if (!settings.smtpHost) return { error: 'SMTP non configuré, facture non envoyée au client' };
+    if (!to) return { error: 'No se envió la factura porque falta el correo en la ficha del cliente.' };
+    if (!settings.smtpHost) return { error: 'No se envió la factura al cliente porque falta configurar el servidor SMTP' };
     try {
       const vars = buildInvoiceVars(invoice, owner, settings);
       const text = renderTpl(settings.invoiceEmailBody || DEFAULT_INVOICE_EMAIL_BODY, vars);
@@ -1478,24 +1461,24 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
       });
       return { sentTo: to };
     } catch (e) {
-      console.error('[facture] envoi client échoué pour', invoice.number, ':', e.message);
-      return { error: 'envoi au client échoué : ' + e.message };
+      console.error('[factura] Error al enviar al cliente la factura', invoice.number, ':', e.message);
+      return { error: 'No se pudo enviar al cliente: ' + e.message };
     }
   }
 
   app.patch('/api/invoices/:id/status', authRequired, requireRole('admin', 'veterinarian', 'assistant'), wrap(async (req, res) => {
     const prev = db.getInvoice(req.params.id);
-    if (!prev) return res.status(404).json({ error: 'Facture introuvable' });
+    if (!prev) return res.status(404).json({ error: 'Factura no encontrada' });
     const newStatus = req.body.status;
     if (prev.status === 'draft' && newStatus !== 'cancelled' && req.user.role !== 'admin') {
-      return res.status(403).json({ error: "Seul l'administrateur peut valider une facture." });
+      return res.status(403).json({ error: "Solo el administrador puede validar una factura." });
     }
     if (newStatus === 'cancelled' && req.user.role !== 'admin') {
-      return res.status(403).json({ error: "Seul l'administrateur peut annuler une facture." });
+      return res.status(403).json({ error: "Solo el administrador puede anular una factura." });
     }
     const paymentMethod = req.body.paymentMethod || prev.paymentMethod || null;
     if (newStatus === 'paid' && !PAYMENT_METHODS[paymentMethod]) {
-      return res.status(400).json({ error: 'Mode de paiement requis.' });
+      return res.status(400).json({ error: 'Medio de pago requerido.' });
     }
     const invoice = db.updateInvoiceStatus(req.params.id, newStatus, paymentMethod);
 
@@ -1510,7 +1493,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   app.patch('/api/invoices/:id/payment', authRequired, requireRole('admin', 'veterinarian', 'assistant'), wrap((req, res) => {
     const paymentMethod = req.body.paymentMethod || null;
     if (paymentMethod && !PAYMENT_METHODS[paymentMethod]) {
-      return res.status(400).json({ error: 'Mode de paiement invalide.' });
+      return res.status(400).json({ error: 'Medio de pago no válido.' });
     }
     res.json(db.setDraftPayment(req.params.id, paymentMethod));
   }));
@@ -1544,10 +1527,10 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   // ===== Invoice: email preview + send by mail (PDF attached) =====
   app.get('/api/invoices/:id/email-preview', authRequired, requireRole('admin'), wrap((req, res) => {
     const invoice = db.getInvoice(req.params.id);
-    if (!invoice) return res.status(404).json({ error: 'Facture introuvable' });
+    if (!invoice) return res.status(404).json({ error: 'Factura no encontrada' });
     const owner = db.getOwner(invoice.ownerId);
     const settings = db.getSettings();
-    if (invoice.status === 'draft') return res.status(400).json({ error: "Validez la facture avant de l'envoyer." });
+    if (invoice.status === 'draft') return res.status(400).json({ error: "Validá la factura antes de enviarla." });
     const vars = buildInvoiceVars(invoice, owner, settings);
     const subject = renderTpl(settings.invoiceEmailSubject || DEFAULT_INVOICE_EMAIL_SUBJECT, vars);
     const body = renderTpl(settings.invoiceEmailBody || DEFAULT_INVOICE_EMAIL_BODY, vars);
@@ -1562,14 +1545,14 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
 
   app.post('/api/invoices/:id/send', authRequired, requireRole('admin'), wrap(async (req, res) => {
     const invoice = db.getInvoice(req.params.id);
-    if (!invoice) return res.status(404).json({ error: 'Facture introuvable' });
+    if (!invoice) return res.status(404).json({ error: 'Factura no encontrada' });
     const owner = db.getOwner(invoice.ownerId);
     const settings = db.getSettings();
     const to = (req.body.to || owner?.email || '').trim();
-    if (!to) return res.status(400).json({ error: 'Aucun email destinataire' });
-    if (!settings.smtpHost) return res.status(400).json({ error: 'SMTP non configuré (voir Paramètres)' });
-    if (invoice.status === 'cancelled') return res.status(400).json({ error: 'Facture annulée' });
-    if (invoice.status === 'draft') return res.status(400).json({ error: "Validez la facture avant de l'envoyer." });
+    if (!to) return res.status(400).json({ error: 'Falta el correo del destinatario' });
+    if (!settings.smtpHost) return res.status(400).json({ error: 'SMTP no configurado (ver Configuración)' });
+    if (invoice.status === 'cancelled') return res.status(400).json({ error: 'Factura anulada' });
+    if (invoice.status === 'draft') return res.status(400).json({ error: "Validá la factura antes de enviarla." });
 
     const vars = buildInvoiceVars(invoice, owner, settings);
     const subject = (req.body.subject && req.body.subject.trim())
@@ -1583,13 +1566,13 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
       try {
         pdfBuffer = Buffer.from(req.body.pdfBase64, 'base64');
       } catch (e) {
-        return res.status(400).json({ error: 'PDF base64 invalide' });
+        return res.status(400).json({ error: 'PDF en base64 no válido' });
       }
     } else {
       try {
         pdfBuffer = await renderInvoicePdfBest(invoice, settings);
       } catch (e) {
-        return res.status(500).json({ error: 'Génération PDF échouée : ' + e.message });
+        return res.status(500).json({ error: 'Error al generar el PDF: ' + e.message });
       }
     }
 
@@ -1604,7 +1587,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
       });
       res.json({ ok: true, sentTo: to });
     } catch (e) {
-      res.status(500).json({ error: 'Envoi échoué : ' + e.message });
+      res.status(500).json({ error: 'Error al enviar: ' + e.message });
     }
   }));
 
@@ -1625,7 +1608,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   ));
   app.get('/api/quotes/:id', authRequired, requireRole('admin', 'veterinarian', 'assistant'), wrap((req, res) => {
     const quote = db.getQuote(req.params.id);
-    if (!quote) return res.status(404).json({ error: 'Devis introuvable' });
+    if (!quote) return res.status(404).json({ error: 'Presupuesto no encontrado' });
     res.json(quote);
   }));
   app.post('/api/quotes', authRequired, requireRole('admin', 'veterinarian', 'assistant'), wrap((req, res) =>
@@ -1636,7 +1619,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   ));
   app.patch('/api/quotes/:id/status', authRequired, requireRole('admin', 'veterinarian', 'assistant'), wrap((req, res) => {
     const quote = db.updateQuoteStatus(req.params.id, req.body.status);
-    if (!quote) return res.status(404).json({ error: 'Devis introuvable' });
+    if (!quote) return res.status(404).json({ error: 'Presupuesto no encontrado' });
     res.json(quote);
   }));
   app.delete('/api/quotes/:id', authRequired, requireRole('admin', 'veterinarian'), wrap((req, res) =>
@@ -1644,7 +1627,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   ));
   app.get('/api/quotes/:id/email-preview', authRequired, requireRole('admin', 'veterinarian', 'assistant'), wrap((req, res) => {
     const quote = db.getQuote(req.params.id);
-    if (!quote) return res.status(404).json({ error: 'Devis introuvable' });
+    if (!quote) return res.status(404).json({ error: 'Presupuesto no encontrado' });
     const owner = db.getOwner(quote.ownerId);
     const settings = db.getSettings();
     const vars = buildQuoteVars(quote, owner, settings);
@@ -1658,12 +1641,12 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   }));
   app.post('/api/quotes/:id/send', authRequired, requireRole('admin', 'veterinarian', 'assistant'), wrap(async (req, res) => {
     const quote = db.getQuote(req.params.id);
-    if (!quote) return res.status(404).json({ error: 'Devis introuvable' });
+    if (!quote) return res.status(404).json({ error: 'Presupuesto no encontrado' });
     const owner = db.getOwner(quote.ownerId);
     const settings = db.getSettings();
     const to = (req.body.to || owner?.email || '').trim();
-    if (!to) return res.status(400).json({ error: 'Aucun email destinataire' });
-    if (!settings.smtpHost) return res.status(400).json({ error: 'SMTP non configuré (voir Paramètres)' });
+    if (!to) return res.status(400).json({ error: 'Falta el correo del destinatario' });
+    if (!settings.smtpHost) return res.status(400).json({ error: 'SMTP no configurado (ver Configuración)' });
 
     const vars = buildQuoteVars(quote, owner, settings);
     const subject = (req.body.subject && req.body.subject.trim()) || renderTpl(DEFAULT_QUOTE_EMAIL_SUBJECT, vars);
@@ -1675,7 +1658,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
         ? Buffer.from(req.body.pdfBase64, 'base64')
         : await renderQuotePdf(quote, settings);
     } catch (e) {
-      return res.status(500).json({ error: 'Génération PDF échouée : ' + e.message });
+      return res.status(500).json({ error: 'Error al generar el PDF: ' + e.message });
     }
 
     try {
@@ -1691,12 +1674,12 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
       if (quote.status === 'draft') db.updateQuoteStatus(quote.id, 'sent');
       res.json({ ok: true, sentTo: to });
     } catch (e) {
-      res.status(500).json({ error: 'Envoi échoué : ' + e.message });
+      res.status(500).json({ error: 'Error al enviar: ' + e.message });
     }
   }));
 
   // ===== Settings =====
-  // Le mot de passe SMTP ne quitte jamais le serveur : masqué pour l'admin
+  // Le mot de passe SMTP ne quitte nunca le serveur : masqué pour l'admin
   // (le masque renvoyé tel quel à l'enregistrement = inchangé), absent pour
   // les autres rôles.
   const SMTP_PASS_MASK = '••••••••';
@@ -1719,11 +1702,11 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   const sweepImports = () => { const now = Date.now(); for (const [k, v] of importFiles) if (now - v.at > IMPORT_TTL) importFiles.delete(k); };
   app.post('/api/import/parse', authRequired, requireRole('admin'), (req, res, next) => {
     importUpload.single('file')(req, res, (err) => {
-      if (err) return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'Fichier trop volumineux (30 Mo maximum).' : err.message });
+      if (err) return res.status(400).json({ error: err.code === 'LIMIT_FILE_SIZE' ? 'El archivo supera el límite de 30 MB.' : err.message });
       next();
     });
   }, wrap(async (req, res) => {
-    if (!req.file) return res.status(400).json({ error: 'Aucun fichier reçu.' });
+    if (!req.file) return res.status(400).json({ error: 'Ningún archivo recibido.' });
     sweepImports();
     const fileName = Buffer.from(req.file.originalname || '', 'latin1').toString('utf8');
     const parsed = await importer.parseFile(req.file.buffer, fileName);
@@ -1737,7 +1720,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   }));
   app.post('/api/import/run', authRequired, requireRole('admin'), wrap((req, res) => {
     const f = importFiles.get(req.body.token);
-    if (!f) return res.status(410).json({ error: 'Fichier expiré : déposez-le à nouveau.' });
+    if (!f) return res.status(410).json({ error: 'El archivo venció. Volvé a subirlo.' });
     const mapping = Array.isArray(req.body.mapping) ? req.body.mapping.slice(0, f.headers.length) : [];
     const dryRun = req.body.dryRun !== false;
     const report = importer.runImport(db.db, {
@@ -1779,7 +1762,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
     if (data.vamregDefaultVetOrderNumber) {
       data.vamregDefaultVetOrderNumber = String(data.vamregDefaultVetOrderNumber).trim().toUpperCase();
       if (!/^[01NF]\d{4}$/.test(data.vamregDefaultVetOrderNumber)) {
-        return res.status(400).json({ error: 'N° d\'Ordre invalide : 0, 1, N ou F suivi de 4 chiffres (ex. F2345).' });
+        return res.status(400).json({ error: 'Matrícula no válida. Debe comenzar con 0, 1, N o F y continuar con 4 dígitos (por ejemplo, F2345).' });
       }
     }
     if (vamregTouched) setImmediate(() => vamreg.schedule(1000));
@@ -1800,7 +1783,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
     res.json(db.getDashboardStats())
   ));
 
-  // ===== Follow-up reminders (vaccination, contrôle, etc.) =====
+  // ===== Follow-up reminders (vaccination, controla, etc.) =====
   app.get('/api/follow-ups', authRequired, wrap((req, res) =>
     res.json(db.listFollowUpReminders(req.query))
   ));
@@ -1838,8 +1821,8 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
       LEFT JOIN appointment_types t ON t.id = a.appointmentTypeId
       WHERE a.id = ?
     `).get(req.params.appointmentId);
-    if (!appt) return res.status(404).json({ error: 'RDV introuvable' });
-    if (!appt.ownerEmail) return res.status(400).json({ error: 'Aucun email pour ce client' });
+    if (!appt) return res.status(404).json({ error: 'Turno no encontrado' });
+    if (!appt.ownerEmail) return res.status(400).json({ error: 'Este cliente no tiene un correo registrado.' });
     const result = await sendReminderForAppointment({ db, secret: JWT_SECRET }, appt);
     res.json(result);
   }));
@@ -1852,8 +1835,8 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
       await sendEmail(settings, {
         to,
         subject: 'Test SMTP — Colveto',
-        text: 'Si vous recevez cet email, votre configuration SMTP fonctionne.',
-        html: '<p>Si vous recevez cet email, votre configuration SMTP fonctionne. ✓</p>',
+        text: 'Si recibiste este correo, tu configuración SMTP funciona.',
+        html: '<p>Si recibiste este correo, tu configuración SMTP funciona. ✓</p>',
       });
       res.json({ ok: true, sentTo: to });
     } catch (e) {
@@ -1865,7 +1848,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   app.get('/api/public/cabinet-info', wrap((req, res) => {
     const s = db.getSettings();
     res.json({
-      name: s.clinicName || 'Cabinet vétérinaire',
+      name: s.clinicName || 'Clínica veterinaria',
       address: s.clinicAddress || '',
       city: s.clinicCity || '',
       postalCode: s.clinicPostalCode || '',
@@ -1888,7 +1871,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
     return types;
   }
   app.get('/api/public/types', wrap((req, res) => {
-    res.json(publicTypes());
+    res.json(publicTypes().map((t) => ({ ...t, name: appointmentLabel(t.name) })));
   }));
 
   // Free slots for one date + appointment type.
@@ -1988,7 +1971,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
 
   app.get('/api/public/availability', wrap((req, res) => {
     const { date, typeId } = req.query;
-    if (!date) return res.status(400).json({ error: 'date required' });
+    if (!date) return res.status(400).json({ error: 'La fecha es obligatoria.' });
     res.json(publicSlots(publicAvailability(date, typeId, publicVetId(req.query.vetId))));
   }));
 
@@ -2018,7 +2001,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
   // envoyer des e-mails de confirmation à n'importe quelle adresse.
   const bookLimiter = makeLimiter({
     windowMs: 60 * 60 * 1000, maxHits: 6, blockMs: 60 * 60 * 1000,
-    message: 'Trop de réservations depuis cette adresse.',
+    message: 'Demasiadas reservas desde esta dirección.',
   });
 
   app.post('/api/public/book', bookLimiter, wrap((req, res) => {
@@ -2026,45 +2009,45 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
             startTime, endTime, typeId, reason, lang } = req.body;
     const vetId = req.body.vetId || undefined;
     if (vetId !== undefined && (typeof vetId !== 'string' || vetId.length > 64)) {
-      return res.status(400).json({ error: 'Champs invalides.' });
+      return res.status(400).json({ error: 'Los datos ingresados no son válidos.' });
     }
     if (!firstName || !lastName || !email || !phone || !patientName || !species || !startTime || !endTime) {
-      return res.status(400).json({ error: 'Champs obligatoires manquants' });
+      return res.status(400).json({ error: 'Faltan campos obligatorios.' });
     }
     const tooLong = [firstName, lastName, email, phone, patientName, species, breed, typeId]
       .some((v) => v != null && (typeof v !== 'string' || v.length > 200))
       || (reason != null && (typeof reason !== 'string' || reason.length > 2000));
     if (tooLong || typeof startTime !== 'string' || typeof endTime !== 'string') {
-      return res.status(400).json({ error: 'Champs invalides.' });
+      return res.status(400).json({ error: 'Los datos ingresados no son válidos.' });
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return res.status(400).json({ error: 'Adresse e-mail invalide.' });
+      return res.status(400).json({ error: 'Dirección e-correo no válido.' });
     }
     if ([firstName, lastName, patientName, species, breed].some(looksLikeLink)) {
-      return res.status(400).json({ error: 'Les noms ne peuvent pas contenir d\'adresse web ni d\'e-mail.' });
+      return res.status(400).json({ error: 'Los nombres no pueden contener direcciones web ni de correo electrónico.' });
     }
     if (typeId && !publicTypes().some((t) => t.id === typeId)) {
-      return res.status(400).json({ error: 'Motif non réservable en ligne.' });
+      return res.status(400).json({ error: 'Este motivo no admite reservas online.' });
     }
     const reqStart = new Date(startTime).getTime();
     const reqEnd = new Date(endTime).getTime();
     if (isNaN(reqStart) || isNaN(reqEnd)) {
-      return res.status(400).json({ error: 'Créneau invalide.' });
+      return res.status(400).json({ error: 'Créneau no válido.' });
     }
     const sset = db.getSettings();
     const minDate = (sset.publicBookingMinDate || '').trim();
     const startDate = startTime.slice(0, 10);
     if (minDate && startDate < minDate) {
-      return res.status(400).json({ error: 'Réservation impossible avant le ' + minDate + '.' });
+      return res.status(400).json({ error: 'No se puede reservar antes del ' + minDate + '.' });
     }
     const minAdvanceMs = Math.max(0, parseFloat(sset.publicBookingMinAdvanceHours || '1')) * 60 * 60 * 1000;
     if (new Date(startTime).getTime() < Date.now() + minAdvanceMs) {
-      return res.status(400).json({ error: 'Ce créneau est trop proche. Merci de choisir un créneau plus tardif.' });
+      return res.status(400).json({ error: 'Falta muy poco para ese turno. Elegí un horario posterior.' });
     }
     const closedDays = (sset.cabinetClosedDays || '0,6').split(',').map((x) => parseInt(x.trim(), 10)).filter((n) => !isNaN(n));
     const dowBook = new Date(startTime).getDay();
     if (closedDays.includes(dowBook)) {
-      return res.status(400).json({ error: 'Le cabinet est fermé ce jour-là.' });
+      return res.status(400).json({ error: 'La veterinaria está cerrada ese día.' });
     }
     // Le créneau demandé doit être exactement l'un de ceux proposés (horaires,
     // durée du motif, blocages, RDV déjà pris pour ce vétérinaire) : sinon un
@@ -2073,7 +2056,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
     const localDay = `${dayStart.getFullYear()}-${String(dayStart.getMonth() + 1).padStart(2, '0')}-${String(dayStart.getDate()).padStart(2, '0')}`;
     const offered = publicAvailability(localDay, typeId, vetId).find((s) =>
       new Date(s.start).getTime() === reqStart && new Date(s.end).getTime() === reqEnd);
-    if (!offered) return res.status(409).json({ error: 'Ce créneau vient d\'être pris ou n\'est pas disponible. Veuillez en choisir un autre.' });
+    if (!offered) return res.status(409).json({ error: 'Ese horario ya no está disponible. Elegí otro.' });
     // Vétérinaire choisi par le client, sinon le premier libre à cette heure.
     const bookedVetId = vetId || offered.vetIds[0] || null;
 
@@ -2082,13 +2065,13 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
     if (!owner) {
       owner = db.createOwner({ firstName, lastName, email, phone });
     }
-    // Client adressé par un confrère : il ne peut réserver en ligne que les
-    // motifs autorisés (pas de médecine générale). Le contrôle n'est possible
+    // Client adressé par otro profesional : il ne peut réserver en ligne que les
+    // motifs autorisés (pas de médecine générale). Le controla n'est possible
     // qu'ici, l'email n'étant connu qu'à la dernière étape du formulaire.
     const refusal = referralTypeRefusal(owner.id, typeId);
     if (refusal) {
       return res.status(400).json({
-        error: refusal + ' Merci de reprendre la réservation avec l\'un de ces motifs, ou de contacter le cabinet.',
+        error: refusal + ' Volvé a hacer la reserva con uno de esos motivos o comunicate con la clínica.',
       });
     }
     // Find or create patient (name comparison is case + accent-insensitive)
@@ -2111,7 +2094,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
       startTime,
       endTime,
       title: `${type?.name || 'RDV'} - ${patientName}`,
-      reason: reason || `Réservation en ligne par ${firstName} ${lastName}`,
+      reason: reason || `Reserva de turnos online por ${firstName} ${lastName}`,
       status: autoConfirm ? 'scheduled' : 'scheduled',
       appointmentTypeId: typeId || null,
       vetId: bookedVetId,
@@ -2126,10 +2109,10 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
         ownerLastName: lastName,
         ownerEmail: email,
         patientName,
-        typeName: type?.name || 'Rendez-vous',
+        typeName: type?.name || 'Turno',
       };
       sendBookingConfirmation({ db, secret: JWT_SECRET }, apptForEmail, lang)
-        .catch((e) => console.error('Booking confirmation email error:', e.message));
+        .catch((e) => console.error('Booking confirmation correo electrónico error:', e.message));
     }
 
     res.json({ ok: true, appointmentId: appointment.id });
@@ -2137,7 +2120,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
 
   // ===== Public confirmation/cancellation pages (no auth) =====
   function renderPublicPage(title, message, color = '#16a34a') {
-    return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title}</title>
 <style>
 body{font-family:Arial,sans-serif;background:#f5f7fa;margin:0;padding:20px;color:#1f2937;}
@@ -2154,24 +2137,24 @@ p{color:#6b7280;line-height:1.6;}
     const { appointmentId, token } = req.params;
     if (!verifyToken(JWT_SECRET, appointmentId, 'confirm', token)) {
       return res.status(403).type('html').send(renderPublicPage(
-        'Lien invalide', 'Ce lien de confirmation n\'est pas valide ou a expiré.', '#dc2626'
+        'Enlace no válido', 'Este enlace no es válido o ya venció.', '#dc2626'
       ));
     }
     const appt = db.db.prepare('SELECT * FROM appointments WHERE id = ?').get(appointmentId);
     if (!appt) {
       return res.status(404).type('html').send(renderPublicPage(
-        'Rendez-vous introuvable', 'Ce rendez-vous n\'existe plus.', '#dc2626'
+        'Turno no encontrado', 'Este turno ya no existe.', '#dc2626'
       ));
     }
     if (appt.status === 'cancelled') {
       return res.type('html').send(renderPublicPage(
-        'Rendez-vous annulé', 'Ce rendez-vous a déjà été annulé.', '#dc2626'
+        'Turno cancelado', 'Este turno ya fue cancelado.', '#dc2626'
       ));
     }
     db.db.prepare("UPDATE appointments SET status = 'confirmed' WHERE id = ?").run(appointmentId);
     res.type('html').send(renderPublicPage(
-      'Rendez-vous confirmé',
-      'Merci ! Votre rendez-vous est confirmé. À très bientôt au cabinet.',
+      'Turno confirmado',
+      '¡Gracias! Tu turno está confirmado. Te esperamos en la veterinaria.',
       '#16a34a'
     ));
   }));
@@ -2181,37 +2164,33 @@ p{color:#6b7280;line-height:1.6;}
     const { appointmentId, token } = req.params;
     if (!verifyToken(JWT_SECRET, appointmentId, 'cancel', token)) {
       return res.status(403).type('html').send(renderPublicPage(
-        'Lien invalide', 'Ce lien d\'annulation n\'est pas valide ou a expire.', '#dc2626'
+        'Enlace no válido', 'Este enlace no es válido o ya venció.', '#dc2626'
       ));
     }
     const appt = db.db.prepare('SELECT * FROM appointments WHERE id = ?').get(appointmentId);
     if (!appt) {
       return res.status(404).type('html').send(renderPublicPage(
-        'Rendez-vous introuvable', 'Ce rendez-vous n\'existe plus.', '#dc2626'
+        'Turno no encontrado', 'Este turno ya no existe.', '#dc2626'
       ));
     }
     if (appt.status === 'cancelled') {
       return res.type('html').send(renderPublicPage(
-        'Rendez-vous deja annule', 'Ce rendez-vous a deja ete annule.', '#f59e0b'
+        'Turno ya cancelado', 'Este turno ya fue cancelado.', '#f59e0b'
       ));
     }
     const settings = db.getSettings();
     const start = new Date(appt.startTime);
-    const dayNames = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
-    const monthNames = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin',
-      'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre'];
-    const dateStr = dayNames[start.getDay()] + ' ' + start.getDate() + ' ' + monthNames[start.getMonth()] +
-      ' a ' + String(start.getHours()).padStart(2,'0') + 'h' + String(start.getMinutes()).padStart(2,'0');
+    const dateStr = start.toLocaleString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
     const tooLate = (start.getTime() - Date.now()) < 2 * 60 * 60 * 1000;
     if (tooLate) {
       return res.type('html').send(renderPublicPage(
-        'Trop tard pour annuler en ligne',
-        'Votre rendez-vous a lieu ' + dateStr + ', soit dans moins de 2 heures. Merci de contacter directement le cabinet' + (settings.clinicPhone ? ' au <strong>' + settings.clinicPhone + '</strong>' : '') + '.',
+        'Ya no se puede cancelar online',
+        'Tu turno es el ' + dateStr + '. Faltan menos de 2 horas. Llamá a la veterinaria' + (settings.clinicPhone ? ' en <strong>' + settings.clinicPhone + '</strong>' : '') + '.',
         '#dc2626'
       ));
     }
-    const reviewHtml = '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-      '<title>Annuler votre rendez-vous</title>' +
+    const reviewHtml = '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<title>Cancelar tu turno</title>' +
       '<style>' +
       'body{font-family:Arial,sans-serif;background:#f5f7fa;margin:0;padding:20px;color:#1f2937;}' +
       '.card{max-width:480px;margin:60px auto;background:white;padding:36px 32px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.1);text-align:center;}' +
@@ -2230,14 +2209,14 @@ p{color:#6b7280;line-height:1.6;}
       '</style></head><body>' +
       '<div class="card">' +
       '<div class="icon">&#9888;</div>' +
-      '<h1>Annuler ou reporter ?</h1>' +
+      '<h1>¿Cancelar o cambiar el turno?</h1>' +
       '<div class="date">' + dateStr + '</div>' +
-      '<a class="btn btn-reschedule" href="/r/reschedule/' + appointmentId + '/' + makeToken(JWT_SECRET, appointmentId, 'reschedule') + '">Reporter a une autre date</a>' +
-      '<p>Ou souhaitez-vous annuler ce rendez-vous ? Cette action est irreversible.</p>' +
+      '<a class="btn btn-reschedule" href="/r/reschedule/' + appointmentId + '/' + makeToken(JWT_SECRET, appointmentId, 'reschedule') + '">Cambiar la fecha</a>' +
+      '<p>¿Preferís cancelar el turno? Esta acción es irreversible.</p>' +
       '<form method="POST" action="/r/cancel/' + appointmentId + '/' + token + '">' +
       '<div class="btn-row">' +
-      '<a class="btn btn-back" href="' + clinicLinks(db.getSettings()).website + '">Garder mon RDV</a>' +
-      '<button type="submit" class="btn btn-cancel">Oui, annuler</button>' +
+      '<a class="btn btn-back" href="' + clinicLinks(db.getSettings()).website + '">Mantener mi turno</a>' +
+      '<button type="submit" class="btn btn-cancel">Oui, cancelar</button>' +
       '</div></form></div></body></html>';
     res.type('html').send(reviewHtml);
   }));
@@ -2247,18 +2226,18 @@ p{color:#6b7280;line-height:1.6;}
     const { appointmentId, token } = req.params;
     if (!verifyToken(JWT_SECRET, appointmentId, 'cancel', token)) {
       return res.status(403).type('html').send(renderPublicPage(
-        'Lien invalide', 'Ce lien d\'annulation n\'est pas valide ou a expire.', '#dc2626'
+        'Enlace no válido', 'Este enlace no es válido o ya venció.', '#dc2626'
       ));
     }
     const appt = db.db.prepare('SELECT * FROM appointments WHERE id = ?').get(appointmentId);
     if (!appt) {
       return res.status(404).type('html').send(renderPublicPage(
-        'Rendez-vous introuvable', 'Ce rendez-vous n\'existe plus.', '#dc2626'
+        'Turno no encontrado', 'Este turno ya no existe.', '#dc2626'
       ));
     }
     if (appt.status === 'cancelled') {
       return res.type('html').send(renderPublicPage(
-        'Rendez-vous deja annule', 'Ce rendez-vous a deja ete annule.', '#f59e0b'
+        'Turno ya cancelado', 'Este turno ya fue cancelado.', '#f59e0b'
       ));
     }
     const start = new Date(appt.startTime);
@@ -2266,15 +2245,15 @@ p{color:#6b7280;line-height:1.6;}
     const settings = db.getSettings();
     if (tooLate) {
       return res.type('html').send(renderPublicPage(
-        'Trop tard pour annuler en ligne',
-        'Le rendez-vous a lieu dans moins de 2 heures. Merci de contacter directement le cabinet' + (settings.clinicPhone ? ' au <strong>' + settings.clinicPhone + '</strong>' : '') + '.',
+        'Ya no se puede cancelar online',
+        'Faltan menos de 2 horas para el turno. Llamá a la veterinaria' + (settings.clinicPhone ? ' en <strong>' + settings.clinicPhone + '</strong>' : '') + '.',
         '#dc2626'
       ));
     }
     db.db.prepare("UPDATE appointments SET status = 'cancelled' WHERE id = ?").run(appointmentId);
     res.type('html').send(renderPublicPage(
-      'Rendez-vous annule',
-      'Votre rendez-vous a bien ete annule. Pour reprendre rendez-vous, vous pouvez retourner sur <a href="' + clinicLinks(db.getSettings()).booking + '" style="color:#2563eb;">' + clinicLinks(db.getSettings()).bookingLabel + '</a>' + (settings.clinicPhone ? ' ou appeler le ' + settings.clinicPhone : '') + '.',
+      'Turno cancelado',
+      'Tu turno fue cancelado. Para reservar otro, visitá <a href="' + clinicLinks(db.getSettings()).booking + '" style="color:#2563eb;">' + clinicLinks(db.getSettings()).bookingLabel + '</a>' + (settings.clinicPhone ? ' o llamá al ' + settings.clinicPhone : '') + '.',
       '#f59e0b'
     ));
   }));
@@ -2284,32 +2263,28 @@ p{color:#6b7280;line-height:1.6;}
     const { appointmentId, token } = req.params;
     if (!verifyToken(JWT_SECRET, appointmentId, 'reschedule', token)) {
       return res.status(403).type('html').send(renderPublicPage(
-        'Lien invalide', 'Ce lien de modification n\'est pas valide ou a expire.', '#dc2626'
+        'Enlace no válido', 'Este enlace no es válido o ya venció.', '#dc2626'
       ));
     }
     const appt = db.db.prepare('SELECT * FROM appointments WHERE id = ?').get(appointmentId);
     if (!appt) {
       return res.status(404).type('html').send(renderPublicPage(
-        'Rendez-vous introuvable', 'Ce rendez-vous n\'existe plus.', '#dc2626'
+        'Turno no encontrado', 'Este turno ya no existe.', '#dc2626'
       ));
     }
     if (appt.status === 'cancelled') {
       return res.type('html').send(renderPublicPage(
-        'Rendez-vous annule', 'Ce rendez-vous a ete annule. Pour reprendre rendez-vous, rendez-vous sur <a href="' + clinicLinks(db.getSettings()).booking + '" style="color:#2563eb;">' + clinicLinks(db.getSettings()).bookingLabel + '</a>.', '#f59e0b'
+        'Turno cancelado', 'Este turno fue cancelado. Para reservar otro, visitá <a href="' + clinicLinks(db.getSettings()).booking + '" style="color:#2563eb;">' + clinicLinks(db.getSettings()).bookingLabel + '</a>.', '#f59e0b'
       ));
     }
     const settings = db.getSettings();
     const start = new Date(appt.startTime);
-    const dayNames = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
-    const monthNames = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin',
-      'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre'];
-    const dateStr = dayNames[start.getDay()] + ' ' + start.getDate() + ' ' + monthNames[start.getMonth()] +
-      ' a ' + String(start.getHours()).padStart(2, '0') + 'h' + String(start.getMinutes()).padStart(2, '0');
+    const dateStr = start.toLocaleString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
     const tooLate = (start.getTime() - Date.now()) < 2 * 60 * 60 * 1000;
     if (tooLate) {
       return res.type('html').send(renderPublicPage(
-        'Trop tard pour modifier en ligne',
-        'Votre rendez-vous a lieu ' + dateStr + ', soit dans moins de 2 heures. Merci de contacter directement le cabinet' + (settings.clinicPhone ? ' au <strong>' + settings.clinicPhone + '</strong>' : '') + '.',
+        'Ya no se puede modificar online',
+        'Tu turno es el ' + dateStr + '. Faltan menos de 2 horas. Llamá a la veterinaria' + (settings.clinicPhone ? ' en <strong>' + settings.clinicPhone + '</strong>' : '') + '.',
         '#dc2626'
       ));
     }
@@ -2322,8 +2297,8 @@ p{color:#6b7280;line-height:1.6;}
       vetId: appt.vetId || '',
       closedDays: (settings.cabinetClosedDays || '0,6').split(',').map((x) => parseInt(x.trim(), 10)).filter((n) => !isNaN(n)),
     });
-    const html = '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-      '<title>Modifier votre rendez-vous</title>' +
+    const html = '<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<title>Modificar tu turno</title>' +
       '<style>' +
       'body{font-family:Arial,sans-serif;background:#f5f7fa;margin:0;padding:20px;color:#1f2937;}' +
       '.card{max-width:480px;margin:40px auto;background:white;padding:32px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,0.1);}' +
@@ -2340,26 +2315,26 @@ p{color:#6b7280;line-height:1.6;}
       '.foot a{color:#6b7280;font-size:0.9rem;}' +
       '</style></head><body>' +
       '<div class="card">' +
-      '<h1>Modifier votre rendez-vous</h1>' +
-      '<div class="cur">Actuel : ' + dateStr + '</div>' +
-      '<p class="intro">Choisissez une nouvelle date, puis un creneau disponible.</p>' +
-      '<label for="d">Nouvelle date</label>' +
+      '<h1>Modificar tu turno</h1>' +
+      '<div class="cur">Actual : ' + dateStr + '</div>' +
+      '<p class="intro">Elegí una nueva fecha y un horario disponible.</p>' +
+      '<label for="d">Nueva fecha</label>' +
       '<input type="date" id="d" min="' + minPick + '" value="' + minPick + '">' +
       '<form method="POST" action="/r/reschedule/' + appointmentId + '/' + token + '" id="f">' +
       '<div id="slots"></div></form>' +
-      '<div class="msg" id="msg">Selectionnez une date pour voir les creneaux.</div>' +
-      '<div class="foot"><a href="' + clinicLinks(db.getSettings()).website + '">Annuler la modification</a></div>' +
+      '<div class="msg" id="msg">Seleccioná una fecha para ver los horarios.</div>' +
+      '<div class="foot"><a href="' + clinicLinks(db.getSettings()).website + '">Cancelar el cambio</a></div>' +
       '</div>' +
       '<script>' +
       'var CFG=' + cfg + ';' +
       'var d=document.getElementById("d"),slotsEl=document.getElementById("slots"),msg=document.getElementById("msg");' +
       'function ft(iso){var t=new Date(iso);return String(t.getHours()).padStart(2,"0")+"h"+String(t.getMinutes()).padStart(2,"0");}' +
-      'function load(){slotsEl.innerHTML="";msg.textContent="Chargement...";var date=d.value;if(!date){msg.textContent="Choisissez une date.";return;}' +
-      'var dow=new Date(date+"T12:00:00").getDay();if(CFG.closedDays.indexOf(dow)>=0){msg.textContent="Le cabinet est ferme ce jour-la. Choisissez une autre date.";return;}' +
+      'function load(){slotsEl.innerHTML="";msg.textContent="Cargando…";var date=d.value;if(!date){msg.textContent="Elegí una fecha.";return;}' +
+      'var dow=new Date(date+"T12:00:00").getDay();if(CFG.closedDays.indexOf(dow)>=0){msg.textContent="La veterinaria está cerrada ese día. Elegí otra fecha.";return;}' +
       'fetch("/api/public/availability?date="+date+"&typeId="+encodeURIComponent(CFG.typeId)+(CFG.vetId?"&vetId="+encodeURIComponent(CFG.vetId):"")).then(function(r){return r.json();}).then(function(slots){' +
-      'if(!slots.length){msg.textContent="Aucun creneau disponible ce jour-la.";return;}msg.textContent="";' +
+      'if(!slots.length){msg.textContent="No hay horarios disponibles ese día.";return;}msg.textContent="";' +
       'slots.forEach(function(s){var b=document.createElement("button");b.type="submit";b.name="start";b.value=s.start;b.className="slot";b.textContent=ft(s.start);slotsEl.appendChild(b);});' +
-      '}).catch(function(){msg.textContent="Erreur de chargement. Reessayez.";});}' +
+      '}).catch(function(){msg.textContent="Error al cargar. Volvé a intentarlo.";});}' +
       'd.addEventListener("change",load);load();' +
       '</' + 'script></body></html>';
     res.type('html').send(html);
@@ -2370,18 +2345,18 @@ p{color:#6b7280;line-height:1.6;}
     const { appointmentId, token } = req.params;
     if (!verifyToken(JWT_SECRET, appointmentId, 'reschedule', token)) {
       return res.status(403).type('html').send(renderPublicPage(
-        'Lien invalide', 'Ce lien de modification n\'est pas valide ou a expire.', '#dc2626'
+        'Enlace no válido', 'Este enlace no es válido o ya venció.', '#dc2626'
       ));
     }
     const appt = db.db.prepare('SELECT * FROM appointments WHERE id = ?').get(appointmentId);
     if (!appt) {
       return res.status(404).type('html').send(renderPublicPage(
-        'Rendez-vous introuvable', 'Ce rendez-vous n\'existe plus.', '#dc2626'
+        'Turno no encontrado', 'Este turno ya no existe.', '#dc2626'
       ));
     }
     if (appt.status === 'cancelled') {
       return res.type('html').send(renderPublicPage(
-        'Rendez-vous annule', 'Ce rendez-vous a ete annule.', '#f59e0b'
+        'Turno cancelado', 'Este turno fue cancelado.', '#f59e0b'
       ));
     }
     const settings = db.getSettings();
@@ -2389,24 +2364,24 @@ p{color:#6b7280;line-height:1.6;}
     const tooLate = (curStart.getTime() - Date.now()) < 2 * 60 * 60 * 1000;
     if (tooLate) {
       return res.type('html').send(renderPublicPage(
-        'Trop tard pour modifier en ligne',
-        'Le rendez-vous a lieu dans moins de 2 heures. Merci de contacter directement le cabinet' + (settings.clinicPhone ? ' au <strong>' + settings.clinicPhone + '</strong>' : '') + '.',
+        'Ya no se puede modificar online',
+        'Faltan menos de 2 horas para el turno. Llamá a la veterinaria' + (settings.clinicPhone ? ' en <strong>' + settings.clinicPhone + '</strong>' : '') + '.',
         '#dc2626'
       ));
     }
     const backLink = '/r/reschedule/' + appointmentId + '/' + token;
-    const retry = (m) => renderPublicPage('Creneau indisponible', m + ' <a href="' + backLink + '" style="color:#2563eb;">Choisir un autre creneau</a>.', '#dc2626');
+    const retry = (m) => renderPublicPage('Horario no disponible', m + ' <a href="' + backLink + '" style="color:#2563eb;">Elegir otro horario</a>.', '#dc2626');
     const newStart = req.body.start;
     if (!newStart || isNaN(new Date(newStart).getTime())) {
-      return res.status(400).type('html').send(retry('Creneau invalide.'));
+      return res.status(400).type('html').send(retry('Horario no válido.'));
     }
     const newStartMs = new Date(newStart).getTime();
     const minDate = (settings.publicBookingMinDate || '').trim();
-    if (minDate && newStart.slice(0, 10) < minDate) return res.type('html').send(retry('Cette date n\'est pas disponible.'));
+    if (minDate && newStart.slice(0, 10) < minDate) return res.type('html').send(retry('Esta fecha no está disponible.'));
     const minAdvanceMs = Math.max(0, parseFloat(settings.publicBookingMinAdvanceHours || '1')) * 60 * 60 * 1000;
-    if (newStartMs < Date.now() + minAdvanceMs) return res.type('html').send(retry('Ce creneau est trop proche.'));
+    if (newStartMs < Date.now() + minAdvanceMs) return res.type('html').send(retry('Falta muy poco para ese turno.'));
     const closedDays = (settings.cabinetClosedDays || '0,6').split(',').map((x) => parseInt(x.trim(), 10)).filter((n) => !isNaN(n));
-    if (closedDays.includes(new Date(newStart).getDay())) return res.type('html').send(retry('Le cabinet est ferme ce jour-la.'));
+    if (closedDays.includes(new Date(newStart).getDay())) return res.type('html').send(retry('La veterinaria está cerrada ese día.'));
     const duration = new Date(appt.endTime).getTime() - curStart.getTime();
     const newEnd = new Date(newStartMs + duration);
     // Verify the slot is still free (ignore this appointment itself)
@@ -2419,24 +2394,20 @@ p{color:#6b7280;line-height:1.6;}
       if (appt.vetId && a.vetId && a.vetId !== appt.vetId) return false;
       return newStartMs < new Date(a.endTime).getTime() && newEnd.getTime() > new Date(a.startTime).getTime();
     });
-    if (conflict) return res.type('html').send(retry('Ce creneau vient d\'etre pris.'));
+    if (conflict) return res.type('html').send(retry('Otra persona acaba de reservar ese horario.'));
     // Comme pour /api/public/book : seul un créneau réellement proposé est
     // accepté (horaires d'ouverture, grille, plages bloquées), sinon le lien
     // permettrait de placer le RDV à n'importe quelle heure.
     const localDay = `${dayStart.getFullYear()}-${String(dayStart.getMonth() + 1).padStart(2, '0')}-${String(dayStart.getDate()).padStart(2, '0')}`;
     const offered = publicAvailability(localDay, appt.appointmentTypeId || undefined, appt.vetId || undefined)
       .some((s) => new Date(s.start).getTime() === newStartMs);
-    if (!offered) return res.type('html').send(retry('Ce creneau n\'est pas disponible.'));
+    if (!offered) return res.type('html').send(retry('Este horario no está disponible.'));
     db.db.prepare('UPDATE appointments SET startTime = ?, endTime = ? WHERE id = ?').run(newStart, newEnd.toISOString(), appointmentId);
     const ns = new Date(newStart);
-    const dayNames = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
-    const monthNames = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin',
-      'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre'];
-    const newDateStr = dayNames[ns.getDay()] + ' ' + ns.getDate() + ' ' + monthNames[ns.getMonth()] +
-      ' a ' + String(ns.getHours()).padStart(2, '0') + 'h' + String(ns.getMinutes()).padStart(2, '0');
+    const newDateStr = ns.toLocaleString('es-AR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
     res.type('html').send(renderPublicPage(
-      'Rendez-vous modifie',
-      'C\'est note ! Votre rendez-vous est maintenant prevu le <strong>' + newDateStr + '</strong>. A tres bientot au cabinet.',
+      'Turno modificado',
+      '¡Listo! Tu nuevo turno es el <strong>' + newDateStr + '</strong>. Te esperamos en la veterinaria.',
       '#16a34a'
     ));
   }));
@@ -2468,7 +2439,7 @@ p{color:#6b7280;line-height:1.6;}
     const s = db.getSettings();
     const destinations = JSON.parse(s.backupDestinations || '[]');
     if (destinations.length === 0) {
-      return res.status(400).json({ error: 'Aucune destination de sauvegarde configuree' });
+      return res.status(400).json({ error: 'No hay destinos configurados para las copias de seguridad' });
     }
     const result = await runBackup(db, destinations);
     if (result.ok) {
@@ -2524,7 +2495,7 @@ function createPublicApp(app, { publicDir = path.join(__dirname, 'public') } = {
     // Le routeur Express ignore la casse : on compare en minuscules.
     p = p.toLowerCase().replace(/\/{2,}/g, '/');
     const allowed = p === '/api/ping' || p.startsWith('/api/public/') || p.startsWith('/r/');
-    if (!allowed || p.includes('..')) return res.status(404).type('text').send('Introuvable');
+    if (!allowed || p.includes('..')) return res.status(404).type('text').send('No encontrado');
     return app(req, res, next);
   });
   return pub;

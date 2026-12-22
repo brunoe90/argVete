@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Suivi de votre dossier</title>
+<title>Seguimiento de tu Expediente</title>
 <link rel="icon" type="image/svg+xml" href="/colveto-logo.png">
 <link href="/fonts/fonts.css" rel="stylesheet">
 <style>
@@ -65,7 +65,7 @@
 </nav>
 
 <div class="container" id="app">
-  <div class="empty">Chargement…</div>
+  <div class="empty">Cargando…</div>
 </div>
 
 <script>
@@ -73,49 +73,49 @@ const params = new URLSearchParams(window.location.search);
 const token = params.get('token');
 
 const STATUS_LABELS = {
-  submitted: 'Dossier reçu',
-  under_review: 'En cours d’évaluation',
-  scheduled: 'RDV programmé',
-  in_treatment: 'Prise en charge en cours',
-  completed: 'Soins terminés',
-  declined: 'Non retenu',
+  submitted: 'Expediente recibido',
+  under_review: 'En evaluación',
+  scheduled: 'Turno programado',
+  in_treatment: 'Atención en curso',
+  completed: 'Tratamiento finalizado',
+  declined: 'no aceptado',
 };
 const EVENT_LABELS = {
-  submitted: 'Dossier soumis',
-  status_changed: 'Statut modifié',
-  note: 'Note',
-  linked_to_patient: 'Dossier lié à votre patient chez nous',
-  link_resent: 'Lien de suivi renvoyé',
+  submitted: 'Expediente soumis',
+  status_changed: 'Estado modificado',
+  note: 'Nota',
+  linked_to_patient: 'Caso vinculado a la historia clínica del paciente',
+  link_resent: 'Enlace de seguimiento reenviado',
 };
-const FILE_LABELS = { referral_letter: 'Dossier', radiograph: 'Radio', other: 'Document' };
+const FILE_LABELS = { referral_letter: 'Expediente', radiograph: 'Radio', other: 'Document' };
 
 function fmtDate(iso) {
   if (!iso) return '';
   const d = new Date(iso);
   if (isNaN(d)) return iso;
-  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 function fmtDateTime(iso) {
   if (!iso) return '';
   const d = new Date(iso);
   if (isNaN(d)) return iso;
-  return d.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 function renderError() {
   document.getElementById('app').innerHTML = `
     <div class="card">
       <div class="error-screen">
-        <h1>Lien invalide ou expiré</h1>
+        <h1>Enlace no válido o vencido</h1>
         <p class="muted" style="margin-top:10px;">
-          Ce lien de suivi n'est plus valide. Vous pouvez en demander un nouveau ci-dessous.
+          Este enlace de seguimiento ya no es válido. Podés solicitar uno nuevo a continuación.
         </p>
       </div>
-      <h2 style="margin-top:10px;">Recevoir un nouveau lien</h2>
+      <h2 style="margin-top:10px;">Recevoir un nuevo enlace</h2>
       <div class="resend-form">
-        <input type="text" id="r_reference" placeholder="Référence du dossier (ex. REF-2026-0001)">
-        <input type="email" id="r_email" placeholder="Votre email">
-        <button class="btn" onclick="resendLink()">Envoyer</button>
+        <input type="text" id="r_reference" placeholder="Referencia del Expediente (ex. REF-2026-0001)">
+        <input type="email" id="r_email" placeholder="Tu correo electrónico">
+        <button class="btn" onclick="resendLink()">Enviar</button>
       </div>
       <div id="resendMsg"></div>
     </div>
@@ -135,7 +135,7 @@ async function resendLink() {
     const result = await r.json();
     msgEl.innerHTML = `<div class="success-msg">${escapeHtml(result.message || result.error || '')}</div>`;
   } catch (e) {
-    msgEl.innerHTML = `<div class="success-msg">Si les informations correspondent à un dossier, un e-mail a été envoyé.</div>`;
+    msgEl.innerHTML = `<div class="success-msg">Si los datos coinciden con un caso, recibirás un correo electrónico.</div>`;
   }
 }
 
@@ -161,7 +161,7 @@ function renderCase(c) {
       <tr>
         <td>${escapeHtml(fmtDate(r.date))}</td>
         <td>${escapeHtml(r.type || '')}</td>
-        <td><strong>${escapeHtml(r.title || '')}</strong>${r.description ? '<br><span class="muted">' + escapeHtml(r.description) + '</span>' : ''}${r.treatment ? '<br><em>Traitement : ' + escapeHtml(r.treatment) + '</em>' : ''}</td>
+        <td><strong>${escapeHtml(r.title || '')}</strong>${r.description ? '<br><span class="muted">' + escapeHtml(r.description) + '</span>' : ''}${r.treatment ? '<br><em>Tratamiento : ' + escapeHtml(r.treatment) + '</em>' : ''}</td>
       </tr>
     `).join('');
     const followUps = (c.followUps || []).map((f) => `
@@ -170,14 +170,14 @@ function renderCase(c) {
 
     clinicalSection = `
       <div class="card">
-        <h2>Dossier médical de ${escapeHtml(c.patientName)}</h2>
-        ${c.patient ? `<p class="muted" style="margin-bottom:14px;">${escapeHtml(c.patient.species || '')} ${c.patient.breed ? '— ' + escapeHtml(c.patient.breed) : ''}${c.patient.sex ? ' — ' + (c.patient.sex === 'M' ? 'Mâle' : 'Femelle') : ''}</p>` : ''}
-        ${records.length ? `<table><thead><tr><th>Date</th><th>Type</th><th>Détail</th></tr></thead><tbody>${records}</tbody></table>` : '<div class="empty">Aucun acte enregistré pour l\'instant.</div>'}
+        <h2>Historia clínica de ${escapeHtml(c.patientName)}</h2>
+        ${c.patient ? `<p class="muted" style="margin-bottom:14px;">${escapeHtml(c.patient.species || '')} ${c.patient.breed ? '— ' + escapeHtml(c.patient.breed) : ''}${c.patient.sex ? ' — ' + (c.patient.sex === 'M' ? 'macho' : 'Hembra') : ''}</p>` : ''}
+        ${records.length ? `<table><thead><tr><th>Fecha</th><th>Tipo</th><th>Détail</th></tr></thead><tbody>${records}</tbody></table>` : '<div class="empty">Ninguno Prestación guardada para el instant.</div>'}
       </div>
       ${followUps.length ? `
       <div class="card">
-        <h2>Rappels programmés</h2>
-        <table><thead><tr><th>Date</th><th>Objet</th><th>Statut</th></tr></thead><tbody>${followUps}</tbody></table>
+        <h2>Recordatorios programados</h2>
+        <table><thead><tr><th>Fecha</th><th>Objet</th><th>Estado</th></tr></thead><tbody>${followUps}</tbody></table>
       </div>` : ''}
     `;
   }
@@ -185,36 +185,35 @@ function renderCase(c) {
   document.getElementById('app').innerHTML = `
     <div class="promise-banner">
       <span class="icon">🔗</span>
-      <span class="txt"><strong>Bonjour Dr ${escapeHtml(c.referringVetName)}, afin que vous puissiez suivre au mieux vos patients référés chez nous,
-      vous trouverez ici toutes les mises à jour de leur dossier.</strong></span>
+      <span class="txt"><strong>Hola, Dr. ${escapeHtml(c.referringVetName)}. Aquí podés consultar todas las novedades de los pacientes que nos derivaste.</strong></span>
     </div>
 
     <div class="card">
       <div class="status-badge">${escapeHtml(STATUS_LABELS[c.status] || c.status)}</div>
       <h1>${escapeHtml(c.patientName)} — ${escapeHtml(c.reference)}</h1>
-      <p class="muted">Dossier transmis le ${escapeHtml(fmtDate(c.createdAt))}</p>
-      ${c.reasonForReferral ? `<p style="margin-top:10px;"><strong>Motif du renvoi :</strong> ${escapeHtml(c.reasonForReferral)}</p>` : ''}
+      <p class="muted">Expediente transmis el ${escapeHtml(fmtDate(c.createdAt))}</p>
+      ${c.reasonForReferral ? `<p style="margin-top:10px;"><strong>Motivo de la derivación :</strong> ${escapeHtml(c.reasonForReferral)}</p>` : ''}
     </div>
 
     <div class="card">
-      <h2>Pièces jointes</h2>
-      ${files || '<div class="empty">Aucun fichier pour l\'instant.</div>'}
+      <h2>Archivos adjuntos</h2>
+      ${files || '<div class="empty">Todavía no hay archivos.</div>'}
     </div>
 
     ${clinicalSection}
 
     <div class="card">
-      <h2>Suivi du dossier</h2>
+      <h2>Seguimiento del Expediente</h2>
       <ul class="timeline">${timeline}</ul>
     </div>
 
     <div class="card">
-      <h2>Perdu ce lien ?</h2>
-      <p class="muted">Vous pouvez en recevoir un nouveau par email à tout moment.</p>
+      <h2>¿Perdiste el enlace?</h2>
+      <p class="muted">Podés pedir uno nuevo por correo en cualquier momento.</p>
       <div class="resend-form">
-        <input type="text" id="r_reference" placeholder="Référence du dossier" value="${escapeHtml(c.reference)}">
-        <input type="email" id="r_email" placeholder="Votre email">
-        <button class="btn" onclick="resendLink()">Envoyer</button>
+        <input type="text" id="r_reference" placeholder="Referencia del Expediente" value="${escapeHtml(c.reference)}">
+        <input type="email" id="r_email" placeholder="Tu correo electrónico">
+        <button class="btn" onclick="resendLink()">Enviar</button>
       </div>
       <div id="resendMsg"></div>
     </div>
@@ -241,7 +240,7 @@ async function init() {
 init();
 </script>
 <script>
-// Nom du cabinet et lien vers son site, depuis Paramètres → Cabinet.
+// Nom du cabinet et lien vers son site, depuis Paramètres → Clínica.
 fetch('/api/public/cabinet-info').then((r) => r.json()).then((c) => {
   document.querySelectorAll('[data-cabinet-name]').forEach((el) => { el.textContent = c.name || ''; });
   if (c.name && !document.title.includes(c.name)) document.title += ' — ' + c.name;

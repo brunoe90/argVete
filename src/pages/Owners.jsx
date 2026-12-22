@@ -22,18 +22,18 @@ export default function Owners() {
 
   const remove = async (o) => {
     if (o.patientCount > 0) {
-      showToast(`Impossible : ce propriétaire a ${o.patientCount} animal/animaux. Supprime-les d'abord.`, 'error');
+      showToast(`El propietario tiene ${o.patientCount} animal(es) a su nombre. Primero eliminá las fichas de esos animales.`, 'error');
       return;
     }
-    if (!confirm(`Supprimer définitivement ${o.lastName} ${o.firstName} ? Cette action est irréversible.`)) return;
+    if (!confirm(`¿Eliminar definitivamente ${o.lastName} ${o.firstName}? Esta acción es irreversible.`)) return;
     try {
       await window.api.owners.delete(o.id);
       load();
     } catch (e) {
       const msg = /FOREIGN KEY|constraint/i.test(e.message)
-        ? 'Impossible : ce propriétaire a des factures ou animaux liés.'
+        ? 'No se puede eliminar al propietario porque tiene facturas o animales vinculados.'
         : e.message;
-      showToast('Erreur : ' + msg, 'error');
+      showToast('Error : ' + msg, 'error');
     }
   };
 
@@ -48,7 +48,7 @@ export default function Owners() {
 
   const save = async () => {
     if (!editing.firstName || !editing.lastName) {
-      alert('Prénom et nom requis');
+      alert('Se requieren nombre y apellido');
       return;
     }
     if (editing.id) await window.api.owners.update(editing.id, editing);
@@ -61,23 +61,23 @@ export default function Owners() {
   return (
     <div>
       <div className="page-header">
-        <h2>Propriétaires</h2>
+        <h2>Propietarios</h2>
         <button className="btn btn-primary" onClick={() => { setEditing(empty); setShowModal(true); }}>
-          + Nouveau propriétaire
+          + Nuevo propietario
         </button>
       </div>
 
       <div className="card">
-        <input className="input mb-4" placeholder="Rechercher…"
+        <input className="input mb-4" placeholder="Buscar…"
           value={search} onChange={(e) => setSearch(e.target.value)} style={{ maxWidth: 300 }} />
         {filtered.length === 0 ? (
-          <div className="empty-state">Aucun propriétaire.</div>
+          <div className="empty-state">No hay propietarios.</div>
         ) : (
           <table className="table">
             <thead>
               <tr>
-                <th>Nom</th><th>Email</th><th>Téléphone</th><th>Ville</th>
-                <th>Patients</th><th></th>
+                <th>Nombre</th><th>Correo electrónico</th><th>Teléfono</th><th>Ciudad</th>
+                <th>Pacientes</th><th></th>
               </tr>
             </thead>
             <tbody>
@@ -90,10 +90,10 @@ export default function Owners() {
                   <td>{o.patientCount}</td>
                   <td className="text-right">
                     <button className="btn btn-sm" onClick={() => { setEditing(o); setShowModal(true); }}>
-                      Modifier
+                      Editar
                     </button>
                     <button className="btn btn-sm btn-danger" style={{ marginLeft: 6 }} onClick={() => remove(o)}>
-                      Supprimer
+                      Eliminar
                     </button>
                   </td>
                 </tr>
@@ -105,54 +105,54 @@ export default function Owners() {
 
       {showModal && (
         <Modal
-          title={editing.id ? 'Modifier le propriétaire' : 'Nouveau propriétaire'}
+          title={editing.id ? 'Editar propietario' : 'Nuevo propietario'}
           onClose={() => setShowModal(false)}
           footer={
             <>
-              <button className="btn" onClick={() => setShowModal(false)}>Annuler</button>
-              <button className="btn btn-primary" onClick={save}>Enregistrer</button>
+              <button className="btn" onClick={() => setShowModal(false)}>Cancelar</button>
+              <button className="btn btn-primary" onClick={save}>Guardar</button>
             </>
           }
         >
           <div className="form-row">
             <div className="form-group">
-              <label>Prénom *</label>
+              <label>Nombre *</label>
               <input className="input" value={editing.firstName}
                 onChange={(e) => setEditing({ ...editing, firstName: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Nom *</label>
+              <label>Apellido *</label>
               <input className="input" value={editing.lastName}
                 onChange={(e) => setEditing({ ...editing, lastName: e.target.value })} />
             </div>
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Email</label>
+              <label>Correo electrónico</label>
               <input className="input" type="email" value={editing.email || ''}
                 onChange={(e) => setEditing({ ...editing, email: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Téléphone</label>
+              <label>Teléfono</label>
               <input className="input" value={editing.phone || ''}
                 onChange={(e) => setEditing({ ...editing, phone: e.target.value })} />
             </div>
           </div>
           <div className="form-row cols-1">
             <div className="form-group">
-              <label>Adresse</label>
+              <label>Dirección</label>
               <input className="input" value={editing.address || ''}
                 onChange={(e) => setEditing({ ...editing, address: e.target.value })} />
             </div>
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Code postal</label>
+              <label>Código postal</label>
               <input className="input" value={editing.postalCode || ''}
                 onChange={(e) => setEditing({ ...editing, postalCode: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Ville</label>
+              <label>Ciudad</label>
               <input className="input" value={editing.city || ''}
                 onChange={(e) => setEditing({ ...editing, city: e.target.value })} />
             </div>
@@ -163,7 +163,7 @@ export default function Owners() {
           />
           <div className="form-row cols-1">
             <div className="form-group">
-              <label>Notes</label>
+              <label>Notas</label>
               <textarea className="textarea" value={editing.notes || ''}
                 onChange={(e) => setEditing({ ...editing, notes: e.target.value })} />
             </div>

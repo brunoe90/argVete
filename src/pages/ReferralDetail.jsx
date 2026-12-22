@@ -5,20 +5,20 @@ import SearchSelect from '../components/SearchSelect.jsx';
 import { useToast } from '../components/Toast.jsx';
 import { STATUS_LABELS, StatusBadge } from './Referrals.jsx';
 
-const FILE_CATEGORY_LABELS = { referral_letter: 'Dossier', radiograph: 'Radio', other: 'Autre' };
+const FILE_CATEGORY_LABELS = { referral_letter: 'Expediente', radiograph: 'Radio', other: 'Autre' };
 const EVENT_LABELS = {
-  submitted: 'Dossier soumis',
-  status_changed: 'Statut modifié',
-  note: 'Note',
-  linked_to_patient: 'Lié à un patient',
-  link_resent: 'Lien renvoyé',
+  submitted: 'Expediente soumis',
+  status_changed: 'Estado modificado',
+  note: 'Nota',
+  linked_to_patient: 'Vinculado a un paciente',
+  link_resent: 'Enlace reenviado',
 };
 
 function fmtDateTime(iso) {
   if (!iso) return '—';
   const d = new Date(iso);
   if (isNaN(d)) return iso;
-  return d.toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return d.toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 export default function ReferralDetail() {
@@ -43,7 +43,7 @@ export default function ReferralDetail() {
   useEffect(load, [id]);
   useEffect(() => { window.api.patients.list().then(setPatients); }, []);
 
-  if (!kase) return <div>Chargement…</div>;
+  if (!kase) return <div>Cargando…</div>;
 
   const openLinkModal = () => {
     setNewPatient({
@@ -59,24 +59,24 @@ export default function ReferralDetail() {
     setBusy(true);
     try {
       if (linkMode === 'existing') {
-        if (!linkPatientId) { showToast('Choisissez un patient', 'error'); setBusy(false); return; }
+        if (!linkPatientId) { showToast('Elegí un Paciente', 'error'); setBusy(false); return; }
         // Ouvrir le dossier d'un patient existant à une adresse inconnue : le
         // formulaire public ne vérifie pas qui l'a rempli.
         const t = kase.emailTrust;
         if (t && !t.known && !confirm(
-          `⚠ ${kase.referringVetEmail} n'est pas encore connue du cabinet (${t.reason})\n\n`
-          + `Rattacher ce dossier lui donnera accès au dossier médical complet de ce patient (actes, analyses, fichiers).\n\n`
-          + `Confirmez uniquement si vous avez vérifié cette adresse auprès du confrère.`
+          `⚠ La clínica todavía no reconoce la dirección ${kase.referringVetEmail} (${t.reason}).\n\n`
+          + `Vincular este caso le dará acceso a la historia clínica completa del paciente, incluidas las prestaciones, los análisis y los archivos.\n\n`
+          + `Confirmá únicamente si verificaste la dirección con el profesional.`
         )) { setBusy(false); return; }
         await window.api.referrals.link(kase.id, { patientId: linkPatientId, confirmUnknownEmail: !!(t && !t.known) });
       } else {
         await window.api.referrals.link(kase.id, { createPatient: newPatient });
       }
-      showToast('Dossier lié au patient', 'success');
+      showToast('Caso vinculado al paciente', 'success');
       setShowLinkModal(false);
       load();
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     } finally {
       setBusy(false);
     }
@@ -86,44 +86,44 @@ export default function ReferralDetail() {
     setBusy(true);
     try {
       await window.api.referrals.updateStatus(kase.id, statusForm);
-      showToast('Statut mis à jour', 'success');
+      showToast('Estado mis a día', 'success');
       load();
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     } finally {
       setBusy(false);
     }
   };
 
   const resendLink = async () => {
-    if (!confirm('Renvoyer un nouveau lien de suivi au vétérinaire référent ? L\'ancien lien sera invalidé.')) return;
+    if (!confirm('¿Enviar un nuevo enlace de seguimiento al veterinario derivante? El enlace anterior dejará de funcionar.')) return;
     try {
       await window.api.referrals.resendLink(kase.id);
-      showToast('Lien renvoyé par email', 'success');
+      showToast('Enlace reenviado por correo electrónico', 'success');
       load();
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     }
   };
 
   const revokeTokens = async () => {
-    if (!confirm('Révoquer tous les liens actifs pour ce dossier ? Le vétérinaire référent ne pourra plus y accéder.')) return;
+    if (!confirm('¿Revocar todos los enlaces activos de este caso? El veterinario derivante perderá el acceso.')) return;
     try {
       await window.api.referrals.revokeTokens(kase.id);
-      showToast('Liens révoqués', 'success');
+      showToast('Enlaces révoqués', 'success');
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     }
   };
 
   const removeCase = async () => {
-    if (!confirm(`Supprimer définitivement le dossier ${kase.reference} (${kase.patientName}) ? Le vétérinaire référent perdra l'accès à son lien de suivi. Cette action est irréversible.`)) return;
+    if (!confirm(`¿Eliminar definitivamente el caso ${kase.reference} (${kase.patientName})? El veterinario derivante perderá el acceso al enlace de seguimiento. Esta acción es irreversible.`)) return;
     try {
       await window.api.referrals.remove(kase.id);
-      showToast('Dossier supprimé', 'success');
+      showToast('Expediente eliminado', 'success');
       navigate('/referrals');
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     }
   };
 
@@ -132,7 +132,7 @@ export default function ReferralDetail() {
       const url = await window.api.referrals.fileObjectUrl(kase.id, fileId);
       window.open(url, '_blank');
     } catch (e) {
-      showToast('Erreur : ' + e.message, 'error');
+      showToast('Error : ' + e.message, 'error');
     }
   };
 
@@ -140,62 +140,61 @@ export default function ReferralDetail() {
     <div>
       <div className="page-header">
         <div>
-          <Link to="/referrals" style={{ fontSize: '0.85rem', color: '#6b7280' }}>&larr; Vétérinaires référents</Link>
+          <Link to="/referrals" style={{ fontSize: '0.85rem', color: '#6b7280' }}>← Veterinarios derivantes</Link>
           <h2 style={{ margin: '4px 0 0' }}>{kase.reference} — {kase.patientName}</h2>
         </div>
         <StatusBadge status={kase.status} />
       </div>
 
       <div className="card mb-4">
-        <h3>Vétérinaire référent</h3>
+        <h3>Veterinario derivante</h3>
         <div className="form-row">
           <div><strong>Dr {kase.referringVetName}</strong>{kase.referringVetClinic ? ` — ${kase.referringVetClinic}` : ''}</div>
         </div>
         <div className="text-light">{kase.referringVetEmail}{kase.referringVetPhone ? ` · ${kase.referringVetPhone}` : ''}</div>
         {kase.emailTrust && !kase.emailTrust.known && (
           <div style={{ background: '#fef3c7', border: '1px solid #fcd34d', borderRadius: 6, padding: 10, marginTop: 10, fontSize: 13 }}>
-            ⚠ <strong>Adresse non vérifiée.</strong> {kase.emailTrust.reason}
-            {kase.emailTrust.freemail && ' Adresse de messagerie gratuite, pas celle d\'une clinique.'}
-            {' '}Le formulaire en ligne ne contrôle pas l'identité de l'expéditeur : avant de rattacher ce dossier à un patient existant,
-            vérifiez cette adresse auprès du confrère (téléphone, annuaire).
+            ⚠ <strong>Dirección no vérifiée.</strong> {kase.emailTrust.reason}
+            {kase.emailTrust.freemail && ' La dirección pertenece a un servicio de correo gratuito y no al dominio de una clínica.'}
+            {' '}El formulario online no verifica la identidad del remitente. Antes de vincular el caso a un paciente, confirmá la dirección con el profesional por teléfono o en el directorio.
           </div>
         )}
       </div>
 
       <div className="card mb-4">
-        <h3>Patient</h3>
+        <h3>Paciente</h3>
         {kase.patientId ? (
           <div>
-            Lié à <Link to={`/patients/${kase.patientId}`}>{kase.patientName}</Link>
+            Vinculado a <Link to={`/patients/${kase.patientId}`}>{kase.patientName}</Link>
           </div>
         ) : (
           <div>
             <div className="text-light mb-4">
               {kase.patientName} — {kase.species || '?'} {kase.breed ? `(${kase.breed})` : ''}
-              {kase.ownerFirstName ? ` — propriétaire : ${kase.ownerFirstName} ${kase.ownerLastName || ''}` : ''}
+              {kase.ownerFirstName ? ` — Propietario : ${kase.ownerFirstName} ${kase.ownerLastName || ''}` : ''}
             </div>
-            <button className="btn btn-primary" onClick={openLinkModal}>Lier à un patient</button>
+            <button className="btn btn-primary" onClick={openLinkModal}>Lier a un Paciente</button>
           </div>
         )}
         {kase.reasonForReferral && (
-          <div className="mt-4"><strong>Motif du renvoi :</strong> {kase.reasonForReferral}</div>
+          <div className="mt-4"><strong>Motivo de la derivación :</strong> {kase.reasonForReferral}</div>
         )}
       </div>
 
       <div className="card mb-4">
-        <h3>Pièces jointes reçues</h3>
+        <h3>Archivos recibidos</h3>
         {(kase.files || []).length === 0 ? (
-          <div className="empty-state">Aucun fichier.</div>
+          <div className="empty-state">Ningún archivo.</div>
         ) : (
           <table className="table">
-            <thead><tr><th>Type</th><th>Fichier</th><th>Reçu le</th><th></th></tr></thead>
+            <thead><tr><th>Tipo</th><th>Archivo</th><th>Recibido el</th><th></th></tr></thead>
             <tbody>
               {kase.files.map((f) => (
                 <tr key={f.id}>
                   <td>{FILE_CATEGORY_LABELS[f.category] || f.category}</td>
                   <td>{f.originalName}</td>
                   <td>{fmtDateTime(f.uploadedAt)}</td>
-                  <td className="text-right"><button className="btn btn-sm" onClick={() => openFile(f.id)}>Voir</button></td>
+                  <td className="text-right"><button className="btn btn-sm" onClick={() => openFile(f.id)}>Ver</button></td>
                 </tr>
               ))}
             </tbody>
@@ -204,10 +203,10 @@ export default function ReferralDetail() {
       </div>
 
       <div className="card mb-4">
-        <h3>Statut du dossier</h3>
+        <h3>Estado del Expediente</h3>
         <div className="form-row">
           <div className="form-group">
-            <label>Statut</label>
+            <label>Estado</label>
             <select className="input" value={statusForm.status} onChange={(e) => setStatusForm({ ...statusForm, status: e.target.value })}>
               {Object.entries(STATUS_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
             </select>
@@ -215,27 +214,27 @@ export default function ReferralDetail() {
         </div>
         <div className="form-row cols-1">
           <div className="form-group">
-            <label>Note (optionnelle)</label>
+            <label>Nota (optionnelle)</label>
             <textarea className="textarea" value={statusForm.note}
               onChange={(e) => setStatusForm({ ...statusForm, note: e.target.value })}
-              placeholder="Ex : radios reçues, RDV programmé le 14/09…" />
+              placeholder="Ejemplo: radiografías recibidas, turno programado el 14/09…" />
           </div>
         </div>
         <label className="flex-row" style={{ gap: 6, alignItems: 'center' }}>
           <input type="checkbox" checked={statusForm.visibleToReferrer}
             onChange={(e) => setStatusForm({ ...statusForm, visibleToReferrer: e.target.checked })} />
-          Visible par le vétérinaire référent
+          Visible por el Veterinario derivante
         </label>
         <label className="flex-row" style={{ gap: 6, alignItems: 'center' }}>
           <input type="checkbox" checked={statusForm.notifyVet}
             onChange={(e) => setStatusForm({ ...statusForm, notifyVet: e.target.checked })} />
-          Notifier le vétérinaire référent par email
+          Notifier el Veterinario derivante por correo electrónico
         </label>
-        <button className="btn btn-primary mt-4" disabled={busy} onClick={submitStatus}>Mettre à jour</button>
+        <button className="btn btn-primary mt-4" disabled={busy} onClick={submitStatus}>Actualizar</button>
       </div>
 
       <div className="card mb-4">
-        <h3>Historique</h3>
+        <h3>Historial</h3>
         <table className="table">
           <tbody>
             {(kase.events || []).map((ev) => (
@@ -251,78 +250,78 @@ export default function ReferralDetail() {
       </div>
 
       <div className="card">
-        <h3>Lien de suivi</h3>
+        <h3>Enlace de seguimiento</h3>
         <div className="flex-row" style={{ gap: 10 }}>
-          <button className="btn" onClick={resendLink}>Renvoyer le lien par email</button>
-          <button className="btn btn-danger" onClick={revokeTokens}>Révoquer les liens actifs</button>
+          <button className="btn" onClick={resendLink}>Reenviar el enlace por correo electrónico</button>
+          <button className="btn btn-danger" onClick={revokeTokens}>Revocar los enlaces activos</button>
         </div>
       </div>
 
       <div className="card">
         <h3>Zone de suppression</h3>
         <p className="text-light mb-4" style={{ fontSize: 13 }}>
-          Supprime définitivement ce dossier référent (fichiers, historique, lien de suivi). Le patient lié dans Colveto, s'il existe, n'est pas affecté.
+          Elimina de forma permanente el caso derivado, sus archivos, el historial y el enlace de seguimiento. La ficha del paciente vinculado en Colveto se conserva.
         </p>
-        <button className="btn btn-danger" onClick={removeCase}>Supprimer ce dossier</button>
+        <button className="btn btn-danger" onClick={removeCase}>Eliminar este Expediente</button>
       </div>
 
       {showLinkModal && (
         <Modal
-          title="Lier ce dossier à un patient"
+          title="Lier este Expediente a un Paciente"
           onClose={() => setShowLinkModal(false)}
           footer={
             <>
-              <button className="btn" onClick={() => setShowLinkModal(false)}>Annuler</button>
-              <button className="btn btn-primary" disabled={busy} onClick={confirmLink}>Confirmer</button>
+              <button className="btn" onClick={() => setShowLinkModal(false)}>Cancelar</button>
+              <button className="btn btn-primary" disabled={busy} onClick={confirmLink}>Confirmar</button>
             </>
           }
         >
           <div className="flex-row mb-4" style={{ gap: 16 }}>
-            <label><input type="radio" checked={linkMode === 'existing'} onChange={() => setLinkMode('existing')} /> Patient existant</label>
-            <label><input type="radio" checked={linkMode === 'new'} onChange={() => setLinkMode('new')} /> Nouveau patient</label>
+            <label><input type="radio" checked={linkMode === 'existing'} onChange={() => setLinkMode('existing')} /> Paciente existant</label>
+            <label><input type="radio" checked={linkMode === 'new'} onChange={() => setLinkMode('new')} /> Nuevo paciente</label>
           </div>
 
           {linkMode === 'existing' ? (
             <SearchSelect
               value={linkPatientId}
               onChange={setLinkPatientId}
-              placeholder="Rechercher un patient…"
+              placeholder="Buscar un Paciente…"
               options={patients.map((p) => ({ id: p.id, label: p.name, sub: `${p.ownerFirstName} ${p.ownerLastName}` }))}
             />
           ) : (
             <>
               <div className="form-row">
                 <div className="form-group">
-                  <label>Prénom propriétaire</label>
+                  <label>Nombre Propietario</label>
                   <input className="input" value={newPatient?.owner.firstName || ''}
                     onChange={(e) => setNewPatient({ ...newPatient, owner: { ...newPatient.owner, firstName: e.target.value } })} />
                 </div>
                 <div className="form-group">
-                  <label>Nom propriétaire</label>
+                  <label>Nombre Propietario</label>
                   <input className="input" value={newPatient?.owner.lastName || ''}
                     onChange={(e) => setNewPatient({ ...newPatient, owner: { ...newPatient.owner, lastName: e.target.value } })} />
                 </div>
               </div>
               <div className="form-row">
                 <div className="form-group">
-                  <label>Email propriétaire</label>
+                  <label>Correo electrónico Propietario</label>
                   <input className="input" value={newPatient?.owner.email || ''}
                     onChange={(e) => setNewPatient({ ...newPatient, owner: { ...newPatient.owner, email: e.target.value } })} />
                 </div>
                 <div className="form-group">
-                  <label>Téléphone propriétaire</label>
+                  <label>Téléphone Propietario</label>
                   <input className="input" value={newPatient?.owner.phone || ''}
                     onChange={(e) => setNewPatient({ ...newPatient, owner: { ...newPatient.owner, phone: e.target.value } })} />
                 </div>
               </div>
               <div className="form-row">
                 <div className="form-group">
-                  <label>Nom du patient</label>
+                  <label>Nombre del Paciente</label>
                   <input className="input" value={newPatient?.patient.name || ''}
                     onChange={(e) => setNewPatient({ ...newPatient, patient: { ...newPatient.patient, name: e.target.value } })} />
                 </div>
                 <div className="form-group">
-                  <label>Espèce</label>
+                  <label>Especie</label>
                   <input className="input" value={newPatient?.patient.species || ''}
                     onChange={(e) => setNewPatient({ ...newPatient, patient: { ...newPatient.patient, species: e.target.value } })} />
                 </div>

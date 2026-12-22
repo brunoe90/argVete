@@ -4,11 +4,11 @@ import { api, getToken, setToken, ping, getApiBase, setApiBase } from '../lib/ap
 const AuthContext = createContext(null);
 
 export const ROLES = {
-  admin: { label: 'Administrateur', level: 3 },
-  veterinarian: { label: 'Vétérinaire', level: 2 },
-  assistant: { label: 'Assistant(e)', level: 1 },
+  admin: { label: 'Administrador', level: 3 },
+  veterinarian: { label: 'Veterinario', level: 2 },
+  assistant: { label: 'Asistente', level: 1 },
   // Compte technique de l'agent de laboratoire : n'accède qu'à l'envoi des résultats.
-  lab: { label: 'Station labo', level: 0 },
+  lab: { label: 'Estación de laboratorio', level: 0 },
 };
 
 export const PERMISSIONS = {
@@ -35,7 +35,7 @@ export function AuthProvider({ children }) {
     // 1. Server reachable?
     const ok = await ping();
     if (!ok) {
-      setServerError(`Impossible de joindre le serveur à ${getApiBase()}.`);
+      setServerError(`No se pudo conectar al servidor en ${getApiBase()}.`);
       setLoading(false);
       return;
     }

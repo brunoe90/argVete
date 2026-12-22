@@ -18,66 +18,66 @@ const { randomUUID } = require('crypto');
 // Champs cibles
 // ---------------------------------------------------------------------------
 const FIELDS = {
-  ownerRef: { group: 'client', label: 'N° / code client' },
-  ownerFullName: { group: 'client', label: 'Nom complet du client (nom + prénom)' },
-  ownerLastName: { group: 'client', label: 'Nom du client' },
-  ownerFirstName: { group: 'client', label: 'Prénom du client' },
-  ownerEmail: { group: 'client', label: 'Email' },
-  ownerPhone: { group: 'client', label: 'Téléphone' },
-  ownerPhone2: { group: 'client', label: 'Téléphone 2 (portable…)' },
-  ownerAddress: { group: 'client', label: 'Adresse' },
-  ownerAddress2: { group: 'client', label: "Complément d'adresse" },
-  ownerPostalCode: { group: 'client', label: 'Code postal' },
-  ownerCity: { group: 'client', label: 'Ville' },
-  ownerCountry: { group: 'client', label: 'Pays' },
-  ownerNotes: { group: 'client', label: 'Remarques client' },
-  patientRef: { group: 'animal', label: 'N° / code animal' },
-  patientName: { group: 'animal', label: "Nom de l'animal" },
-  patientSpecies: { group: 'animal', label: 'Espèce' },
-  patientBreed: { group: 'animal', label: 'Race' },
-  patientSex: { group: 'animal', label: 'Sexe' },
-  patientSterilized: { group: 'animal', label: 'Stérilisé / castré' },
-  patientBirthDate: { group: 'animal', label: 'Date de naissance' },
-  patientMicrochip: { group: 'animal', label: 'N° de puce / identification' },
-  patientColor: { group: 'animal', label: 'Robe / couleur' },
-  patientWeight: { group: 'animal', label: 'Poids' },
+  ownerRef: { group: 'client', label: 'N° / código cliente' },
+  ownerFullName: { group: 'client', label: 'Nombre completo del cliente (apellido y nombre)' },
+  ownerLastName: { group: 'client', label: 'Apellido del cliente' },
+  ownerFirstName: { group: 'client', label: 'Nombre del cliente' },
+  ownerEmail: { group: 'client', label: 'Correo electrónico' },
+  ownerPhone: { group: 'client', label: 'Teléfono' },
+  ownerPhone2: { group: 'client', label: 'Teléfono alternativo' },
+  ownerAddress: { group: 'client', label: 'Dirección' },
+  ownerAddress2: { group: 'client', label: "Datos adicionales de la dirección" },
+  ownerPostalCode: { group: 'client', label: 'Código postal' },
+  ownerCity: { group: 'client', label: 'Ciudad' },
+  ownerCountry: { group: 'client', label: 'País' },
+  ownerNotes: { group: 'client', label: 'Observaciones del cliente' },
+  patientRef: { group: 'animal', label: 'N° / código animal' },
+  patientName: { group: 'animal', label: "Nombre del animal" },
+  patientSpecies: { group: 'animal', label: 'Especie' },
+  patientBreed: { group: 'animal', label: 'Raza' },
+  patientSex: { group: 'animal', label: 'Sexo' },
+  patientSterilized: { group: 'animal', label: 'Esterilizado / castrado' },
+  patientBirthDate: { group: 'animal', label: 'Fecha de nacimiento' },
+  patientMicrochip: { group: 'animal', label: 'N.º de microchip / identification' },
+  patientColor: { group: 'animal', label: 'Pelaje / color' },
+  patientWeight: { group: 'animal', label: 'Peso' },
   patientDeceased: { group: 'animal', label: 'Décédé' },
-  patientAllergies: { group: 'animal', label: 'Allergies' },
-  patientNotes: { group: 'animal', label: 'Remarques animal' },
+  patientAllergies: { group: 'animal', label: 'Alergias' },
+  patientNotes: { group: 'animal', label: 'Observaciones del animal' },
 };
 
-// Intitulés de colonnes connus (FR, EN, DE, NL), comparés sans accents ni
+// Intitulés de colonnes connus (ES, FR, EN, DE, NL), comparés sans accents ni
 // ponctuation. L'ordre compte : le premier champ qui reconnaît gagne.
 // Colonnes sans intérêt pour Colveto : ignorées d'office (pas recopiées en notes).
 const IGNORED = ['civilite', 'titre', 'title', 'salutation', 'anrede', 'aanhef', 'politesse', 'formule de politesse'];
 
 const SYNONYMS = [
-  ['ownerRef', ['code client', 'n client', 'no client', 'num client', 'numero client', 'id client', 'client id', 'ref client', 'reference client', 'customer id', 'client no', 'client number', 'clientnr', 'kundennummer', 'kunden nr', 'klantnummer', 'klant nr', 'id proprietaire', 'code proprietaire', 'n proprietaire', 'owner id']],
-  ['patientRef', ['code animal', 'n animal', 'no animal', 'id animal', 'numero animal', 'ref animal', 'patient id', 'animal id', 'pet id', 'tiernummer', 'dier nr', 'diernummer', 'n patient', 'code patient']],
-  ['patientName', ['nom animal', 'nom de l animal', 'animal', 'nom patient', 'patient', 'pet name', 'animal name', 'patient name', 'pet', 'tiername', 'tier', 'naam dier', 'diernaam', 'dier', 'nom du patient']],
-  ['patientSpecies', ['espece', 'especes', 'species', 'tierart', 'art', 'diersoort', 'soort', 'type animal', 'type d animal']],
-  ['patientBreed', ['race', 'breed', 'rasse', 'ras']],
-  ['patientSex', ['sexe', 'sex', 'gender', 'geschlecht', 'geslacht', 'genre']],
-  ['patientSterilized', ['sterilise', 'sterilisee', 'castre', 'castree', 'sterilisation', 'castration', 'neutered', 'spayed', 'kastriert', 'gecastreerd', 'gesteriliseerd', 'sterilized', 'neutre']],
-  ['patientBirthDate', ['date de naissance', 'naissance', 'ne le', 'nee le', 'date naissance', 'birth date', 'birthdate', 'date of birth', 'dob', 'geburtsdatum', 'geboortedatum', 'geboren']],
-  ['patientMicrochip', ['puce', 'n puce', 'numero de puce', 'transpondeur', 'identification', 'n identification', 'microchip', 'chip', 'chip number', 'transponder', 'chipnummer', 'mikrochip', 'id electronique', 'identifiant electronique']],
-  ['patientColor', ['robe', 'couleur', 'color', 'colour', 'farbe', 'kleur', 'pelage']],
-  ['patientWeight', ['poids', 'weight', 'gewicht', 'poids kg']],
-  ['patientDeceased', ['decede', 'decedee', 'deces', 'mort', 'deceased', 'dead', 'verstorben', 'overleden', 'date de deces']],
-  ['patientAllergies', ['allergies', 'allergie', 'allergy', 'allergien', 'allergieen']],
-  ['patientNotes', ['remarques animal', 'notes animal', 'commentaire animal', 'observations animal', 'antecedents']],
-  ['ownerFullName', ['nom complet', 'nom prenom', 'nom et prenom', 'client', 'proprietaire', 'nom du proprietaire', 'nom client', 'owner', 'owner name', 'customer', 'customer name', 'full name', 'besitzer', 'kunde', 'eigenaar', 'klant', 'naam eigenaar', 'nom du client']],
-  ['ownerLastName', ['nom', 'nom de famille', 'last name', 'lastname', 'surname', 'family name', 'nachname', 'familienname', 'achternaam', 'naam', 'name']],
-  ['ownerFirstName', ['prenom', 'first name', 'firstname', 'given name', 'vorname', 'voornaam']],
-  ['ownerEmail', ['email', 'e mail', 'mail', 'courriel', 'adresse email', 'adresse mail', 'email address']],
+  ['ownerRef', ['codigo cliente', 'n de cliente', 'numero de cliente', 'id cliente', 'code client', 'n client', 'no client', 'num client', 'numero client', 'id client', 'client id', 'ref client', 'reference client', 'customer id', 'client no', 'client number', 'clientnr', 'kundennummer', 'kunden nr', 'klantnummer', 'klant nr', 'id proprietaire', 'code proprietaire', 'n proprietaire', 'owner id']],
+  ['patientRef', ['codigo animal', 'n de animal', 'numero de animal', 'id paciente', 'code animal', 'n animal', 'no animal', 'id animal', 'numero animal', 'ref animal', 'patient id', 'animal id', 'pet id', 'tiernummer', 'dier nr', 'diernummer', 'n patient', 'code patient']],
+  ['patientName', ['nombre del animal', 'nombre del paciente', 'mascota', 'nombre mascota', 'paciente', 'nom animal', 'nom de l animal', 'animal', 'nom patient', 'patient', 'pet name', 'animal name', 'patient name', 'pet', 'tiername', 'tier', 'naam dier', 'diernaam', 'dier', 'nom du patient']],
+  ['patientSpecies', ['especie', 'espece', 'especes', 'species', 'tierart', 'art', 'diersoort', 'soort', 'type animal', 'type d animal']],
+  ['patientBreed', ['raza', 'race', 'breed', 'rasse', 'ras']],
+  ['patientSex', ['sexo', 'sexe', 'sex', 'gender', 'geschlecht', 'geslacht', 'genre']],
+  ['patientSterilized', ['esterilizado', 'esterilizada', 'castrado', 'castrada', 'sterilise', 'sterilisee', 'castre', 'castree', 'sterilisation', 'castration', 'neutered', 'spayed', 'kastriert', 'gecastreerd', 'gesteriliseerd', 'sterilized', 'neutre']],
+  ['patientBirthDate', ['nacimiento', 'fecha de nacimiento', 'date de naissance', 'naissance', 'ne le', 'nee le', 'date naissance', 'birth date', 'birthdate', 'date of birth', 'dob', 'geburtsdatum', 'geboortedatum', 'geboren']],
+  ['patientMicrochip', ['n de microchip', 'puce', 'n puce', 'numero de puce', 'transpondeur', 'identification', 'n identification', 'microchip', 'chip', 'chip number', 'transponder', 'chipnummer', 'mikrochip', 'id electronique', 'identifiant electronique']],
+  ['patientColor', ['pelaje', 'color', 'robe', 'couleur', 'color', 'colour', 'farbe', 'kleur', 'pelage']],
+  ['patientWeight', ['peso', 'peso kg', 'poids', 'weight', 'gewicht', 'poids kg']],
+  ['patientDeceased', ['fallecido', 'decede', 'decedee', 'deces', 'mort', 'deceased', 'dead', 'verstorben', 'overleden', 'date de deces']],
+  ['patientAllergies', ['alergias', 'allergies', 'allergie', 'allergy', 'allergien', 'allergieen']],
+  ['patientNotes', ['observaciones del animal', 'remarques animal', 'notes animal', 'commentaire animal', 'observations animal', 'antecedents']],
+  ['ownerFullName', ['nombre completo', 'nombre completo del cliente', 'nom complet', 'nom prenom', 'nom et prenom', 'client', 'proprietaire', 'nom du proprietaire', 'nom client', 'owner', 'owner name', 'customer', 'customer name', 'full name', 'besitzer', 'kunde', 'eigenaar', 'klant', 'naam eigenaar', 'nom du client']],
+  ['ownerLastName', ['apellido', 'apellido del cliente', 'nom', 'nom de famille', 'last name', 'lastname', 'surname', 'family name', 'nachname', 'familienname', 'achternaam', 'naam', 'name']],
+  ['ownerFirstName', ['nombre', 'nombre del cliente', 'prenom', 'first name', 'firstname', 'given name', 'vorname', 'voornaam']],
+  ['ownerEmail', ['correo', 'correo electronico', 'email', 'e mail', 'mail', 'courriel', 'adresse email', 'adresse mail', 'email address']],
   ['ownerPhone2', ['gsm', 'portable', 'mobile', 'tel portable', 'telephone portable', 'cellulaire', 'handy', 'mobiel', 'cell', 'cell phone', 'tel 2', 'telephone 2']],
-  ['ownerPhone', ['telephone', 'tel', 'phone', 'tel fixe', 'telephone fixe', 'tel domicile', 'telefon', 'telefoon', 'phone number', 'tel 1', 'telephone 1']],
+  ['ownerPhone', ['telefono', 'celular', 'telephone', 'tel', 'phone', 'tel fixe', 'telephone fixe', 'tel domicile', 'telefon', 'telefoon', 'phone number', 'tel 1', 'telephone 1']],
   ['ownerAddress2', ['complement', 'complement d adresse', 'adresse 2', 'address 2', 'address line 2']],
-  ['ownerAddress', ['adresse', 'rue', 'address', 'street', 'strasse', 'straat', 'adres', 'adresse 1', 'address line 1', 'voie']],
-  ['ownerPostalCode', ['code postal', 'cp', 'postal code', 'zip', 'zip code', 'postcode', 'plz', 'postleitzahl', 'npa']],
-  ['ownerCity', ['ville', 'localite', 'commune', 'city', 'town', 'ort', 'stadt', 'plaats', 'gemeente', 'woonplaats']],
-  ['ownerCountry', ['pays', 'country', 'land']],
-  ['ownerNotes', ['remarques client', 'notes client', 'commentaire client', 'observations client', 'remarques', 'notes', 'commentaire', 'commentaires', 'observations', 'remarks', 'comments', 'bemerkungen', 'opmerkingen']],
+  ['ownerAddress', ['direccion', 'domicilio', 'adresse', 'rue', 'address', 'street', 'strasse', 'straat', 'adres', 'adresse 1', 'address line 1', 'voie']],
+  ['ownerPostalCode', ['codigo postal', 'code postal', 'cp', 'postal code', 'zip', 'zip code', 'postcode', 'plz', 'postleitzahl', 'npa']],
+  ['ownerCity', ['ciudad', 'localidad', 'ville', 'localite', 'commune', 'city', 'town', 'ort', 'stadt', 'plaats', 'gemeente', 'woonplaats']],
+  ['ownerCountry', ['pais', 'pays', 'country', 'land']],
+  ['ownerNotes', ['observaciones del cliente', 'remarques client', 'notes client', 'commentaire client', 'observations client', 'remarques', 'notes', 'commentaire', 'commentaires', 'observations', 'remarks', 'comments', 'bemerkungen', 'opmerkingen']],
 ];
 
 const norm = (s) => String(s == null ? '' : s)
@@ -200,7 +200,7 @@ async function parseFile(buf, fileName = '') {
   const isZip = buf[0] === 0x50 && buf[1] === 0x4b; // .xlsx = archive zip
   const isOle = buf[0] === 0xd0 && buf[1] === 0xcf; // ancien .xls binaire
   if (isOle || ext === 'xls') {
-    const e = new Error("Ancien format Excel (.xls) : ouvrez le fichier dans Excel ou LibreOffice, puis « Enregistrer sous » au format .xlsx ou CSV, et importez ce nouveau fichier.");
+    const e = new Error("El archivo usa el formato antiguo de Excel (.xls). Abrilo en Excel o LibreOffice, guardalo como .xlsx o CSV y volvé a importarlo.");
     e.status = 400; throw e;
   }
   if (ext === 'ods' || ext === 'numbers') {
@@ -216,13 +216,13 @@ async function parseFile(buf, fileName = '') {
     .map((r) => r.map((c) => String(c == null ? '' : c).trim()))
     .filter((r) => r.some((c) => c !== ''));
   if (rows.length < 2) {
-    const e = new Error('Le fichier ne contient pas de données (il faut une ligne d’intitulés puis au moins une ligne).');
+    const e = new Error('El archivo debe incluir una fila de encabezados y al menos una fila de datos.');
     e.status = 400; throw e;
   }
   const width = Math.max(...rows.slice(0, 50).map((r) => r.length));
   let headers = rows[0].slice(0, width);
   while (headers.length < width) headers.push('');
-  headers = headers.map((h, i) => h || `Colonne ${i + 1}`);
+  headers = headers.map((h, i) => h || `Columna ${i + 1}`);
   rows = rows.slice(1, MAX_ROWS + 1).map((r) => {
     const out = r.slice(0, width);
     while (out.length < width) out.push('');
@@ -235,12 +235,12 @@ async function parseFile(buf, fileName = '') {
 // Normalisation des valeurs
 // ---------------------------------------------------------------------------
 const SPECIES_RULES = [
-  ['Chien', /\b(chien|chienne|canin|canine|canis|dog|hund|hond|cn|chiot|puppy)\b/],
-  ['Chat', /\b(chat|chatte|felin|feline|felis|cat|katze|kater|kat|chaton|kitten|ct)\b/],
-  ['Lapin', /\b(lapin|lapine|rabbit|kaninchen|konijn|oryctolagus)\b/],
-  ['Cheval', /\b(cheval|jument|etalon|equin|equine|equide|horse|pferd|paard|poney|pony|ane|anesse|mule|donkey)\b/],
-  ['Oiseau', /\b(oiseau|bird|vogel|perroquet|perruche|canari|poule|coq|pigeon|ara|cacatoes|calopsitte|parrot|budgie)\b/],
-  ['Reptile', /\b(reptile|tortue|serpent|lezard|gecko|python|iguane|pogona|dragon|turtle|tortoise|snake|lizard|schildkrote|schildpad)\b/],
+  ['Chien', /\b(perro|perra|canino|chien|chienne|canin|canine|canis|dog|hund|hond|cn|chiot|puppy)\b/],
+  ['Chat', /\b(gato|gata|felino|chat|chatte|felin|feline|felis|cat|katze|kater|kat|chaton|kitten|ct)\b/],
+  ['Lapin', /\b(conejo|coneja|lapin|lapine|rabbit|kaninchen|konijn|oryctolagus)\b/],
+  ['Cheval', /\b(caballo|yegua|cheval|jument|etalon|equin|equine|equide|horse|pferd|paard|poney|pony|ane|anesse|mule|donkey)\b/],
+  ['Oiseau', /\b(ave|pajaro|oiseau|bird|vogel|perroquet|perruche|canari|poule|coq|pigeon|ara|cacatoes|calopsitte|parrot|budgie)\b/],
+  ['Reptile', /\b(reptil|reptile|tortue|serpent|lezard|gecko|python|iguane|pogona|dragon|turtle|tortoise|snake|lizard|schildkrote|schildpad)\b/],
   ['NAC', /\b(nac|furet|ferret|cobaye|cochon d inde|guinea|hamster|rat|souris|mouse|gerbille|chinchilla|octodon|degu|rongeur|rodent|frettchen|meerschweinchen|cavia)\b/],
 ];
 function normSpecies(v) {
@@ -249,7 +249,7 @@ function normSpecies(v) {
   for (const [s, re] of SPECIES_RULES) if (re.test(n)) return { value: s, note: null };
   if (n === 'c') return { value: 'Chien', note: null };
   if (n === 'f' || n === 'ch') return { value: 'Chat', note: null };
-  return { value: 'Autre', note: `Espèce d'origine : ${String(v).trim()}` };
+  return { value: 'Autre', note: `Especie original: ${String(v).trim()}` };
 }
 
 const STERIL_RE = /(cast|ster|neut|spay|kastr|gecast|gester|\bmc\b|\bfc\b|\bfs\b|\bmn\b|\bfn\b|\bmk\b|\bwk\b)/;
@@ -258,8 +258,8 @@ function normSex(v) {
   if (!n) return { sex: null, sterilized: false };
   const sterilized = STERIL_RE.test(n);
   let sex = null;
-  if (/^(m|male|mal|masculin|mannlich|maennlich|man|mannetje|reu|rude|kater|hengst|etalon|mc|mn|mk)\b/.test(n) || /\bmale\b/.test(n)) sex = 'M';
-  if (/^(f|fem|femelle|female|feminin|w|weiblich|wk|v|vrouwelijk|vrouw|teef|poes|fc|fs|fn|fe)\b/.test(n) || /\bfemelle\b|\bfemale\b/.test(n)) sex = 'F';
+  if (/^(m|macho|male|mal|masculin|mannlich|maennlich|man|mannetje|reu|rude|kater|hengst|etalon|mc|mn|mk)\b/.test(n) || /\bmale\b/.test(n)) sex = 'M';
+  if (/^(f|fem|hembra|femelle|female|feminin|w|weiblich|wk|v|vrouwelijk|vrouw|teef|poes|fc|fs|fn|fe)\b/.test(n) || /\bfemelle\b|\bhembra\b|\bfemale\b/.test(n)) sex = 'F';
   return { sex, sterilized };
 }
 
@@ -382,11 +382,11 @@ function runImport(sqlite, { headers, rows, mapping, options = {}, dryRun = true
   const hasOwnerRef = col.ownerRef !== undefined;
   const hasPatient = col.patientName !== undefined;
   if (!hasOwnerIdentity && !hasPatient) {
-    const e = new Error("Associez au moins le nom du client ou le nom de l'animal à une colonne.");
+    const e = new Error("Asigná al menos una columna al nombre del cliente o del animal.");
     e.status = 400; throw e;
   }
   if (hasPatient && !hasOwnerIdentity && !hasOwnerRef) {
-    const e = new Error("Pour importer des animaux, associez aussi le client : son nom, ou son n° de client (si les clients ont été importés avant).");
+    const e = new Error("Para importar animales, indicá también el nombre del cliente o su número si ya lo importaste.");
     e.status = 400; throw e;
   }
   const extraCols = options.unmappedToNotes === false ? [] : headers
@@ -439,7 +439,7 @@ function runImport(sqlite, { headers, rows, mapping, options = {}, dryRun = true
       if (!lastName && firstName) { lastName = firstName; firstName = ''; }
       lastName = titleCaseIfAllCaps(lastName); firstName = titleCaseIfAllCaps(firstName);
       const email = normEmail(get(r, 'ownerEmail'));
-      if (get(r, 'ownerEmail') && !email) warn(line, `Email illisible ignoré : « ${get(r, 'ownerEmail')} »`);
+      if (get(r, 'ownerEmail') && !email) warn(line, `Correo electrónico illisible ignoré : « ${get(r, 'ownerEmail')} »`);
       const phones = [get(r, 'ownerPhone'), get(r, 'ownerPhone2')].filter(Boolean);
       const phone = phones.join(' / ') || null;
       const postalCode = get(r, 'ownerPostalCode') || null;
@@ -469,10 +469,10 @@ function runImport(sqlite, { headers, rows, mapping, options = {}, dryRun = true
         createdHere.add(ownerId);
         report.ownersCreated++;
       } else if (ref && hasPatient && !hasOwnerIdentity) {
-        fail(line, `Client n° « ${ref} » introuvable : importez d'abord le fichier des clients.`);
+        fail(line, `No se encontró al cliente n.º «${ref}». Importá primero el archivo de clientes.`);
         return;
       } else if (!hasPatient || get(r, 'patientName')) {
-        fail(line, 'Nom du client manquant.');
+        fail(line, 'Nombre del cliente faltante.');
         return;
       } else {
         report.rowsSkipped++;
@@ -497,7 +497,7 @@ function runImport(sqlite, { headers, rows, mapping, options = {}, dryRun = true
           const sx = normSex(get(r, 'patientSex'));
           const steril = col.patientSterilized !== undefined ? yes(get(r, 'patientSterilized')) : sx.sterilized;
           const bd = normDate(get(r, 'patientBirthDate'));
-          if (bd.bad) warn(line, `Date de naissance illisible ignorée : « ${get(r, 'patientBirthDate')} »`);
+          if (bd.bad) warn(line, `Se omitió una fecha de nacimiento ilegible: « ${get(r, 'patientBirthDate')} »`);
           const notes = [
             get(r, 'patientNotes') || null,
             sp.note,
@@ -544,8 +544,8 @@ function listBatches(sqlite) {
 function undoBatch(sqlite, batchId) {
   ensureSchema(sqlite);
   const batch = sqlite.prepare('SELECT * FROM import_batches WHERE id = ?').get(batchId);
-  if (!batch) { const e = new Error('Import introuvable.'); e.status = 404; throw e; }
-  if (batch.undoneAt) { const e = new Error('Cet import a déjà été annulé.'); e.status = 400; throw e; }
+  if (!batch) { const e = new Error('Importación no encontrado.'); e.status = 404; throw e; }
+  if (batch.undoneAt) { const e = new Error('Este importación a ya sido Cancelado.'); e.status = 400; throw e; }
   const kept = { patients: 0, owners: 0 };
   let removedPatients = 0; let removedOwners = 0;
   const tryDelete = (sql, id) => {

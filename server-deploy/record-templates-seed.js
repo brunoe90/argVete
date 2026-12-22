@@ -10,187 +10,187 @@
 
 const ORTHO_TEMPLATES = [
   {
-    name: 'Consultation orthopédique — boiterie',
+    name: 'Consulta ortopédica — claudicación',
     recordType: 'Consultation',
-    title: 'Consultation orthopédique — boiterie [membre]',
-    description: `Motif : boiterie du membre [thoracique/pelvien] [gauche/droit] depuis [durée], d'apparition [brutale/progressive].
-Anamnèse : [traumatisme : oui/non], [évolution], [traitements déjà reçus et réponse].
+    title: 'Consulta ortopédica — claudicación [miembro]',
+    description: `Motivo: claudicación del miembro [torácico/pélvico] [izquierdo/derecho] desde hace [tiempo], de aparición [repentina/progresiva].
+Anamnesis: [traumatismo: sí/no], [evolución], [tratamientos previos y respuesta].
 
-Examen général : {{poids}} kg, état général [bon], T° [..] °C.
+Examen general: {{poids}} kg, estado general [bueno], temperatura [..] °C.
 
-Examen statique : [répartition du poids, amyotrophie, déformations].
-Examen dynamique : boiterie [x/5] au pas, [x/5] au trot, [en charge/suppression d'appui intermittente/permanente].
+Examen estático: [distribución del peso, atrofia muscular, deformidades].
+Examen dinámico: claudicación [x/5] al paso, [x/5] al trote, [con apoyo/sin apoyo de forma intermitente/permanente].
 
-Palpation-manipulation :
-- Doigts / carpe / tarse : [RAS]
-- Coude : [RAS / douleur en flexion-extension, épanchement]
-- Épaule : [RAS / douleur, test du biceps]
-- Hanche : [RAS / douleur en extension, Ortolani [positif/négatif]]
-- Grasset : tiroir [positif/négatif], compression tibiale [positive/négative], rotule [stable / luxation médiale grade ..], épanchement [oui/non]
-- Rachis : [RAS / douleur lombo-sacrée]
-Examen neurologique : [proprioception et réflexes normaux].
+Palpación y manipulación:
+- Dedos / carpo / tarso: [sin particularidades]
+- Codo: [sin particularidades / dolor en flexión y extensión, derrame]
+- Hombro: [sin particularidades / dolor, prueba del bíceps]
+- Cadera: [sin particularidades / dolor en extensión, Ortolani [positivo/negativo]]
+- Rodilla: cajón [positivo/negativo], compresión tibial [positiva/negativa], rótula [estable / luxación medial de grado ..], derrame [sí/no]
+- Columna: [sin particularidades / dolor lumbosacro]
+Examen neurológico: [propiocepción y reflejos normales].
 
-Imagerie : [radiographies réalisées : vues, conclusions].
-Hypothèses / diagnostic : [..]`,
-    treatment: `- [Anti-inflammatoire : méloxicam 0,1 mg/kg PO SID] pendant [..] jours
-- [Antalgique complémentaire]
-- Repos : [sorties en laisse courte uniquement] pendant [..] semaines
-- Examens complémentaires proposés : [..]
-- Contrôle dans [..] semaines`,
+Diagnóstico por imágenes: [radiografías realizadas, proyecciones, conclusiones].
+Hipótesis / diagnóstico: [..]`,
+    treatment: `- [Antiinflamatorio: meloxicam 0,1 mg/kg PO SID] durante [..] días
+- [Analgésico complementario]
+- Reposo: [solo salidas con correa corta] durante [..] semanas
+- Estudios complementarios propuestos: [..]
+- Control en [..] semanas`,
   },
   {
-    name: 'TPLO — rupture du ligament croisé crânial',
+    name: 'TPLO — rotura del ligamento cruzado craneal',
     recordType: 'Chirurgie',
-    title: 'TPLO grasset [gauche/droit]',
-    description: `Indication : rupture [complète/partielle] du LCCr du grasset [gauche/droit], boiterie depuis [durée].
-Bilan préopératoire : tiroir [positif/négatif], compression tibiale [positive/négative], click méniscal [oui/non].
-Radiographies : TPA préopératoire [..]°, arthrose [absente/légère/modérée/sévère].
+    title: 'TPLO de rodilla [izquierda/derecha]',
+    description: `Indicación: rotura [completa/parcial] del ligamento cruzado craneal de la rodilla [izquierda/derecha], claudicación desde hace [tiempo].
+Evaluación preoperatoria: cajón [positivo/negativo], compresión tibial [positiva/negativa], chasquido meniscal [sí/no].
+Radiografías: TPA preoperatorio [..]°, artrosis [ausente/leve/moderada/grave].
 
-Anesthésie : [protocole], ASA [..]. Antibioprophylaxie : [céfazoline 22 mg/kg IV].
-Exploration articulaire par [arthrotomie médiale/arthroscopie] : LCCr [rupture complète/partielle], ménisque médial [intact / lésé → méniscectomie partielle / release].
-Ostéotomie radiaire [..] mm, rotation [..] mm.
-Implants : plaque TPLO [marque, taille], [..] vis [type/diamètre].
-TPA postopératoire : [..]°.
-Fermeture plan par plan, peau : [surjet intradermique/agrafes].
+Anestesia: [protocolo], ASA [..]. Profilaxis antibiótica: [cefazolina 22 mg/kg IV].
+Exploración articular mediante [artrotomía medial/artroscopia]: ligamento cruzado craneal [rotura completa/parcial], menisco medial [intacto / lesionado → meniscectomía parcial / liberación].
+Osteotomía radial [..] mm, rotación [..] mm.
+Implantes: placa TPLO [marca, tamaño], [..] tornillos [tipo/diámetro].
+TPA posoperatorio: [..]°.
+Cierre por planos, piel: [sutura intradérmica continua/grapas].
 
-Radiographies postopératoires : implants en place, [commentaire].
-Complications peropératoires : [aucune].`,
-    treatment: `- [Méloxicam 0,1 mg/kg PO SID] pendant [10] jours
-- [Gabapentine 10 mg/kg PO BID] pendant [7] jours
-- Collerette jusqu'au retrait des fils
-- Repos strict en cage/enclos 6 semaines, sorties en laisse courte 3 × 10 min/j
-- Cryothérapie 3 × 10 min/j pendant 3 jours
-- Contrôle de plaie et retrait des fils à J[12-14]
-- Contrôle radiographique à 6-8 semaines
-- Physiothérapie : [à débuter à J..]`,
+Radiografías posoperatorias: implantes en posición, [comentario].
+Complicaciones intraoperatorias: [ninguna].`,
+    treatment: `- [Meloxicam 0,1 mg/kg PO SID] durante [10] días
+- [Gabapentina 10 mg/kg PO BID] durante [7] días
+- Collar isabelino hasta el retiro de los puntos
+- Reposo estricto en jaula/corral durante 6 semanas, salidas con correa corta 3 × 10 min/día
+- Crioterapia 3 × 10 min/día durante 3 días
+- Control de la herida y retiro de puntos el día [12-14]
+- Control radiográfico a las 6-8 semanas
+- Fisioterapia: [iniciar el día ..]`,
   },
   {
-    name: 'Luxation médiale de rotule — correction chirurgicale',
+    name: 'Luxación medial de rótula — corrección quirúrgica',
     recordType: 'Chirurgie',
-    title: 'Correction de luxation médiale de rotule [gauche/droite]',
-    description: `Indication : luxation médiale de rotule grade [I-IV] du grasset [gauche/droit], [boiterie intermittente / suppression d'appui].
-Bilan : LCCr [stable/instable], [déformations osseuses associées].
+    title: 'Corrección de luxación medial de rótula [izquierda/derecha]',
+    description: `Indicación: luxación medial de rótula de grado [I-IV] en rodilla [izquierda/derecha], [claudicación intermitente / ausencia de apoyo].
+Evaluación: ligamento cruzado craneal [estable/inestable], [deformidades óseas asociadas].
 
-Anesthésie : [protocole], ASA [..]. Antibioprophylaxie : [céfazoline 22 mg/kg IV].
-Arthrotomie latérale : cartilage [état], trochlée [profondeur].
-Gestes réalisés :
-- Trochléoplastie [en bloc / en coin / abrasion] : [..]
-- Transposition de la tubérosité tibiale : [..] mm latéralement, fixation par [..] broche(s) [diamètre] [± hauban]
-- [Imbrication capsulaire latérale / desmotomie médiale]
-Rotule stable en fin d'intervention en flexion-extension : [oui].
-Fermeture plan par plan, peau : [..].
+Anestesia: [protocolo], ASA [..]. Profilaxis antibiótica: [cefazolina 22 mg/kg IV].
+Artrotomía lateral: cartílago [estado], tróclea [profundidad].
+Procedimientos realizados:
+- Trocleoplastia [en bloque / en cuña / por abrasión]: [..]
+- Transposición de la tuberosidad tibial: [..] mm lateralmente, fijación con [..] clavijas [diámetro] [± banda de tensión]
+- [Imbricación capsular lateral / desmotomía medial]
+Rótula estable en flexión y extensión al finalizar la intervención: [sí].
+Cierre por planos, piel: [..].
 
-Radiographies postopératoires : [implants en place, alignement].
-Complications peropératoires : [aucune].`,
-    treatment: `- [Méloxicam 0,1 mg/kg PO SID] pendant [10] jours
-- [Antalgique complémentaire]
-- Collerette jusqu'au retrait des fils
-- Repos strict 6 semaines, sorties en laisse courte
-- Contrôle de plaie et retrait des fils à J[12-14]
-- Contrôle radiographique à 6-8 semaines`,
+Radiografías posoperatorias: [implantes en posición, alineación].
+Complicaciones intraoperatorias: [ninguna].`,
+    treatment: `- [Meloxicam 0,1 mg/kg PO SID] durante [10] días
+- [Analgésico complementario]
+- Collar isabelino hasta el retiro de los puntos
+- Reposo estricto durante 6 semanas, salidas con correa corta
+- Control de la herida y retiro de puntos el día [12-14]
+- Control radiográfico a las 6-8 semanas`,
   },
   {
-    name: 'Ostéosynthèse de fracture',
+    name: 'Osteosíntesis de fractura',
     recordType: 'Chirurgie',
-    title: 'Ostéosynthèse — fracture [os] [gauche/droit]',
-    description: `Circonstances : [AVP/chute/..], le [date]. Délai avant chirurgie : [..].
-Bilan : fracture [ouverte/fermée] [diaphysaire/métaphysaire/articulaire] [transverse/oblique/comminutive] du [os] [gauche/droit]. Lésions associées : [bilan thoracique, autres].
+    title: 'Osteosíntesis — fractura de [hueso] [izquierdo/derecho]',
+    description: `Circunstancias: [accidente de tránsito/caída/..], el [fecha]. Tiempo hasta la cirugía: [..].
+Evaluación: fractura [abierta/cerrada] [diafisaria/metafisaria/articular] [transversal/oblicua/conminuta] de [hueso] [izquierdo/derecho]. Lesiones asociadas: [evaluación torácica, otras].
 
-Anesthésie : [protocole], ASA [..]. Antibioprophylaxie : [céfazoline 22 mg/kg IV].
-Abord : [..].
-Réduction [ouverte/« open but do not touch »/fermée], [anatomique/alignement].
-Implants : [plaque type, taille, nombre de trous] + [..] vis [type/diamètre] ; [clou centromédullaire / broches / cerclages / fixateur externe].
-Stabilité obtenue : [bonne].
-Fermeture plan par plan, peau : [..].
+Anestesia: [protocolo], ASA [..]. Profilaxis antibiótica: [cefazolina 22 mg/kg IV].
+Abordaje: [..].
+Reducción [abierta/«open but do not touch»/cerrada], [anatómica/alineación].
+Implantes: [tipo de placa, tamaño, cantidad de orificios] + [..] tornillos [tipo/diámetro], [clavo intramedular / clavijas / cerclajes / fijador externo].
+Estabilidad obtenida: [buena].
+Cierre por planos, piel: [..].
 
-Radiographies postopératoires : [réduction, position des implants].
-Complications peropératoires : [aucune].`,
-    treatment: `- [Méloxicam 0,1 mg/kg PO SID] pendant [10] jours
-- [Antalgique complémentaire]
-- [Antibiotique si fracture ouverte]
-- Collerette jusqu'au retrait des fils
-- Repos strict [6-8] semaines, sorties en laisse courte
-- Contrôle de plaie et retrait des fils à J[12-14]
-- Contrôle radiographique à 6 semaines`,
+Radiografías posoperatorias: [reducción, posición de los implantes].
+Complicaciones intraoperatorias: [ninguna].`,
+    treatment: `- [Meloxicam 0,1 mg/kg PO SID] durante [10] días
+- [Analgésico complementario]
+- [Antibiótico si la fractura es abierta]
+- Collar isabelino hasta el retiro de los puntos
+- Reposo estricto durante [6-8] semanas, salidas con correa corta
+- Control de la herida y retiro de puntos el día [12-14]
+- Control radiográfico a las 6 semanas`,
   },
   {
-    name: 'Exérèse de la tête et du col fémoral (FHO)',
+    name: 'Resección de cabeza y cuello femoral (FHO)',
     recordType: 'Chirurgie',
-    title: 'Exérèse tête et col fémoral [gauche/droite]',
-    description: `Indication : [luxation coxo-fémorale irréductible / Legg-Calvé-Perthes / fracture de la tête fémorale / coxarthrose] [gauche/droite].
+    title: 'Resección de cabeza y cuello femoral [izquierda/derecha]',
+    description: `Indicación: [luxación coxofemoral irreductible / Legg-Calvé-Perthes / fractura de cabeza femoral / coxartrosis] [izquierda/derecha].
 
-Anesthésie : [protocole], ASA [..]. Antibioprophylaxie : [céfazoline 22 mg/kg IV].
-Abord crânio-latéral de la hanche. Ostéotomie du col fémoral à [l'oscillante/l'ostéotome], régularisation du trait, absence d'arête résiduelle vérifiée à la palpation et en mobilisation.
-[Interposition musculaire : oui/non].
-Fermeture plan par plan, peau : [..].
+Anestesia: [protocolo], ASA [..]. Profilaxis antibiótica: [cefazolina 22 mg/kg IV].
+Abordaje craneolateral de la cadera. Osteotomía del cuello femoral con [sierra oscilante/osteótomo], regularización del corte y comprobación por palpación y movilización de la ausencia de bordes residuales.
+[Interposición muscular: sí/no].
+Cierre por planos, piel: [..].
 
-Radiographies postopératoires : [ostéotomie complète, pas d'esquille].
-Complications peropératoires : [aucune].`,
-    treatment: `- [Méloxicam 0,1 mg/kg PO SID] pendant [10-14] jours
-- [Gabapentine 10 mg/kg PO BID] pendant [7] jours
-- Mobilisation PRÉCOCE : marche en laisse dès J[2-3], mobilisation passive 3 × /j
-- Physiothérapie conseillée
-- Contrôle de plaie et retrait des fils à J[12-14]
-- Contrôle de la récupération fonctionnelle à 4-6 semaines`,
+Radiografías posoperatorias: [osteotomía completa, sin esquirlas].
+Complicaciones intraoperatorias: [ninguna].`,
+    treatment: `- [Meloxicam 0,1 mg/kg PO SID] durante [10-14] días
+- [Gabapentina 10 mg/kg PO BID] durante [7] días
+- Movilización PRECOZ: marcha con correa desde el día [2-3], movilización pasiva 3 veces al día
+- Fisioterapia recomendada
+- Control de la herida y retiro de puntos el día [12-14]
+- Control de recuperación funcional a las 4-6 semanas`,
   },
   {
-    name: 'Dépistage dysplasie hanches / coudes',
+    name: 'Detección de displasia de caderas / codos',
     recordType: 'Examen',
-    title: 'Dépistage dysplasie [hanches/coudes]',
-    description: `{{animal}}, {{espece}} {{race}}, {{sexe}}, {{age}}, {{poids}} kg. Puce : [n°].
-Sédation : [protocole].
+    title: 'Detección de displasia de [caderas/codos]',
+    description: `{{animal}}, {{espece}} {{race}}, {{sexe}}, {{age}}, {{poids}} kg. Microchip: [n.º].
+Sedación: [protocolo].
 
-Hanches (vue VD extension) :
-- Gauche : angle de Norberg [..]°, congruence [..], arthrose [absente/..]
-- Droite : angle de Norberg [..]°, congruence [..], arthrose [absente/..]
-Stade FCI : [A/B/C/D/E]  [PennHIP DI : G [..] / D [..]]
+Caderas (proyección VD en extensión):
+- Izquierda: ángulo de Norberg [..]°, congruencia [..], artrosis [ausente/..]
+- Derecha: ángulo de Norberg [..]°, congruencia [..], artrosis [ausente/..]
+Estadio FCI: [A/B/C/D/E]  [PennHIP DI: I [..] / D [..]]
 
-Coudes (vues de profil fléchie [± crânio-caudale]) :
-- Gauche : [ostéophytes .. mm, sclérose sous-trochléaire, PCM, NUPA]
-- Droit : [..]
-Grade IEWG : [0/1/2/3]
+Codos (proyecciones laterales en flexión [± craneocaudal]):
+- Izquierdo: [osteofitos .. mm, esclerosis subtroclear, PCM, NUPA]
+- Derecho: [..]
+Grado IEWG: [0/1/2/3]
 
-Conclusion : [..]`,
-    treatment: `- Clichés [envoyés pour lecture officielle à ..]
-- Conseils : [contrôle du poids, activité adaptée]
-- [Suivi proposé]`,
+Conclusión: [..]`,
+    treatment: `- Radiografías [enviadas para lectura oficial a ..]
+- Recomendaciones: [control del peso, actividad adaptada]
+- [Seguimiento propuesto]`,
   },
   {
-    name: 'Contrôle postopératoire J10-15',
+    name: 'Control posoperatorio a los 10-15 días',
     recordType: 'Consultation',
-    title: 'Contrôle postopératoire J[..] — [intervention]',
-    description: `Intervention : [..] le [date].
-Propriétaire : [repos respecté oui/non], appétit [bon], [traitement bien donné].
+    title: 'Control posoperatorio, día [..] — [intervención]',
+    description: `Intervención: [..] el [fecha].
+Propietario: [cumplió el reposo sí/no], apetito [bueno], [tratamiento administrado correctamente].
 
-Examen : {{poids}} kg. Appui [franc/partiel/suppression], boiterie [x/5].
-Plaie : [propre, sèche, cicatrisation correcte / érythème, sérome, déhiscence].
-Retrait des [fils/agrafes] : [oui].
-Palpation du site : [douleur absente/modérée], [mobilité articulaire ..].
+Examen: {{poids}} kg. Apoyo [completo/parcial/ausente], claudicación [x/5].
+Herida: [limpia, seca, cicatrización adecuada / eritema, seroma, dehiscencia].
+Retiro de [puntos/grapas]: [sí].
+Palpación de la zona: [dolor ausente/moderado], [movilidad articular ..].
 
-Conclusion : évolution [favorable].`,
-    treatment: `- [Fin du traitement anti-inflammatoire / poursuite ..]
-- Poursuite du repos [strict] jusqu'au contrôle radiographique de 6-8 semaines
-- [Physiothérapie : exercices ..]
-- Prochain contrôle : [date]`,
+Conclusión: evolución [favorable].`,
+    treatment: `- [Fin del tratamiento antiinflamatorio / continuar ..]
+- Mantener el reposo [estricto] hasta el control radiográfico de las 6-8 semanas
+- [Fisioterapia: ejercicios ..]
+- Próximo control: [fecha]`,
   },
   {
-    name: 'Contrôle radiographique 6-8 semaines',
+    name: 'Control radiográfico a las 6-8 semanas',
     recordType: 'Examen',
-    title: 'Contrôle radiographique [..] semaines — [intervention]',
-    description: `Intervention : [..] le [date] ([..] semaines).
-Examen : {{poids}} kg, appui [franc], boiterie [x/5], amyotrophie [..].
-Mobilité articulaire : [..], douleur : [absente].
+    title: 'Control radiográfico a las [..] semanas — [intervención]',
+    description: `Intervención: [..] el [fecha] ([..] semanas).
+Examen: {{poids}} kg, apoyo [completo], claudicación [x/5], atrofia muscular [..].
+Movilidad articular: [..], dolor: [ausente].
 
-Radiographies (vues [..]) :
-- Consolidation : [complète/en cours/retard], [cal osseux ..]
-- Implants : [en place, pas de migration ni de rupture]
-- [Ligne d'ostéotomie / foyer de fracture : ..]
-- Arthrose : [évolution]
+Radiografías (proyecciones [..]):
+- Consolidación: [completa/en curso/retrasada], [callo óseo ..]
+- Implantes: [en posición, sin migración ni rotura]
+- [Línea de osteotomía / foco de fractura: ..]
+- Artrosis: [evolución]
 
-Conclusion : [..]`,
-    treatment: `- Reprise progressive de l'activité sur [4-6] semaines : [laisse longue puis course libre]
-- [Physiothérapie / hydrothérapie]
-- [Contrôle supplémentaire si besoin : ..]`,
+Conclusión: [..]`,
+    treatment: `- Retorno progresivo a la actividad durante [4-6] semanas: [correa larga y luego carrera libre]
+- [Fisioterapia / hidroterapia]
+- [Control adicional si fuera necesario: ..]`,
   },
 ];
 

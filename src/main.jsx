@@ -17,7 +17,7 @@ async function init() {
         const config = await window.electronApi.getConfig();
         setApiBase(config.defaultApiUrl);
       } catch (e) {
-        console.warn('Impossible de récupérer la config Electron, fallback localhost', e);
+        console.warn('No se pudo obtener la configuración de Electron. Se usará el servidor local.', e);
         setApiBase('http://localhost:3737');
       }
     } else {

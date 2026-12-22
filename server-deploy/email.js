@@ -1,10 +1,10 @@
 const nodemailer = require('nodemailer');
 
-// Mode démo (DEMO_MODE=1) : aucun email ne doit jamais quitter le serveur.
+// Mode démo (DEMO_MODE=1) : aucun email ne doit nunca quitter le serveur.
 // Le verrou est placé ici, au point de passage unique de tous les envois
 // (server.js, reminders.js, referrals.js) — impossible d'en oublier un.
 const DEMO_MODE = process.env.DEMO_MODE === '1';
-const DEMO_ERROR = "Envoi d'emails désactivé en mode démo — en conditions réelles, ce message serait envoyé au destinataire.";
+const DEMO_ERROR = "El envío de correos está desactivado en la demostración. En el modo normal, el destinatario recibiría este mensaje.";
 
 function buildTransport(settings) {
   if (!settings.smtpHost) return null;
@@ -22,18 +22,18 @@ function buildTransport(settings) {
 
 function fromAddress(settings) {
   const email = (settings.smtpFromEmail || settings.smtpUser || '').trim();
-  if (!email) throw new Error('Adresse expéditeur non configurée');
+  if (!email) throw new Error('Falta configurar la dirección de correo del remitente.');
   const name = (settings.smtpFromName || settings.clinicName || '').trim();
   return name ? `"${name.replace(/"/g, '')}" <${email}>` : email;
 }
 
 async function sendEmail(settings, { to, cc, bcc, subject, html, text, attachments }) {
   if (DEMO_MODE) {
-    console.log(`[demo] Email bloqué → ${to} | ${subject}`);
+    console.log(`[demo] Correo electrónico Bloqueado → ${to} | ${subject}`);
     throw new Error(DEMO_ERROR);
   }
   const transport = buildTransport(settings);
-  if (!transport) throw new Error('SMTP non configuré');
+  if (!transport) throw new Error('SMTP no configurado');
   return transport.sendMail({
     from: fromAddress(settings),
     to,
@@ -49,7 +49,7 @@ async function sendEmail(settings, { to, cc, bcc, subject, html, text, attachmen
 async function testConnection(settings) {
   if (DEMO_MODE) throw new Error(DEMO_ERROR);
   const transport = buildTransport(settings);
-  if (!transport) throw new Error('SMTP non configuré');
+  if (!transport) throw new Error('SMTP no configurado');
   await transport.verify();
   return true;
 }

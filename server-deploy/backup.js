@@ -40,7 +40,7 @@ function listBackups(destinations) {
 
 async function runBackup(db, destinations) {
   if (!destinations || destinations.length === 0) {
-    return { ok: false, error: 'Aucune destination configurée', written: [] };
+    return { ok: false, error: 'No hay ningún destino configurado', written: [] };
   }
   const now = new Date();
   const filename = backupFilename(now);
