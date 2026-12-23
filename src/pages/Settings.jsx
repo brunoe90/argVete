@@ -12,8 +12,20 @@ export default function Settings() {
   const [saved, setSaved] = useState(false);
   const [serverUrl, setServerUrl] = useState(getApiBase());
   const [defaultServerUrl, setDefaultServerUrl] = useState(null);
-  const [lanIp, setLanIp] = useState(null);
-  const [serverPort, setServerPort] = useState(null);
+  const [localServer, setLocalServer] = useState(null);
+  const activeUrl = getApiBase();
+  const usesLocalServer = !activeUrl || activeUrl === defaultServerUrl ||
+    activeUrl === `http://127.0.0.1:${localServer?.port}` ||
+    localServer?.addresses.some(({ url }) => url === activeUrl);
+
+  const copyAddress = async (url) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('Dirección copiada', 'success');
+    } catch {
+      showToast('Seleccioná la dirección y presioná Ctrl+C para copiarla.', 'error');
+    }
+  };
   const [publicAccess, setPublicAccess] = useState(null); // appli de bureau uniquement
 
   // Backup state
@@ -51,8 +63,13 @@ export default function Settings() {
     if (window.electronApi) {
       window.electronApi.getConfig().then((cfg) => {
         setDefaultServerUrl(cfg.defaultApiUrl);
-        setLanIp(cfg.lanIp);
-        setServerPort(cfg.port);
+        setLocalServer({
+          running: cfg.serverRunning,
+          port: cfg.port,
+          addresses: cfg.lanAddresses.map(({ name, address }) => ({
+            name, url: `http://${address}:${cfg.port}`,
+          })),
+        });
         setPublicAccess({ port: cfg.publicPort, running: !!cfg.publicAccessRunning });
       });
     }
@@ -253,17 +270,33 @@ export default function Settings() {
           Podés usar Colveto en varias computadoras conectadas al mismo servidor.
         </p>
 
-        {lanIp && (
+        {localServer && (
           <div className="mb-4" style={{
             padding: 12, background: 'white', borderRadius: 6, fontSize: 13,
           }}>
-            <strong>📡 Este PC puede servir de servidor para los otros postes.</strong>
-            <div className="mt-2">
-              En los demás equipos de la clínica, ingresá esta dirección del servidor:{' '}
-              <code style={{ background: '#f3f4f6', padding: '2px 6px', borderRadius: 4 }}>
-                http://{lanIp}:{serverPort}
-              </code>
-            </div>
+            {!usesLocalServer ? (
+              <strong>Servidor configurado: <code>{activeUrl}</code></strong>
+            ) : !localServer.running ? (
+              <strong>El servidor local no está activo.</strong>
+            ) : (
+              <>
+                <strong style={{ color: '#166534' }}>● Servidor activo en esta computadora</strong>
+                {localServer.addresses.length ? (
+                  <>
+                    <p>Dejá Colveto abierto. En las otras computadoras, pegá en «URL del servidor» la dirección de la red que comparten y guardá los cambios.</p>
+                    {localServer.addresses.map(({ name, url }) => (
+                      <div key={url} className="flex-row mt-2" style={{ flexWrap: 'wrap', gap: 10 }}>
+                        <span>{name}</span>
+                        <code style={{ userSelect: 'all' }}>{url}</code>
+                        <button type="button" className="btn" onClick={() => copyAddress(url)}>Copiar dirección</button>
+                      </div>
+                    ))}
+                  </>
+                ) : (
+                  <p>Sin dirección de red disponible. Conectate por Wi-Fi o cable y volvé a abrir Configuración.</p>
+                )}
+              </>
+            )}
           </div>
         )}
 

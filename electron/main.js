@@ -62,16 +62,17 @@ function createWindow() {
   }
 }
 
-function getLanIp() {
+function getLanAddresses() {
+  const addresses = [];
   const ifaces = os.networkInterfaces();
   for (const name of Object.keys(ifaces)) {
     for (const iface of ifaces[name]) {
-      if (iface.family === 'IPv4' && !iface.internal) {
-        return iface.address;
+      if (iface.family === 'IPv4' && !iface.internal && !iface.address.startsWith('169.254.')) {
+        addresses.push({ name, address: iface.address });
       }
     }
   }
-  return null;
+  return addresses;
 }
 
 function startEmbeddedServer() {
@@ -81,7 +82,7 @@ function startEmbeddedServer() {
 
   const expressApp = createServer({ db, userDataPath, distDir: path.join(__dirname, '..', 'dist') });
   httpServer = expressApp.listen(SERVER_PORT, '0.0.0.0', () => {
-    const lanIp = getLanIp();
+    const lanIp = getLanAddresses()[0]?.address;
     console.log(`✓ Servidor Colveto iniciado`);
     console.log(`  Local : http://localhost:${SERVER_PORT}`);
     if (lanIp) console.log(`  Red: http://${lanIp}:${SERVER_PORT}/app/  (navigateur des autres postes du cabinet)`);
@@ -141,7 +142,8 @@ function registerIpcHandlers() {
   // The renderer fetches its config from here on startup
   ipcMain.handle('config:get', () => ({
     defaultApiUrl: `http://localhost:${SERVER_PORT}`,
-    lanIp: getLanIp(),
+    lanAddresses: getLanAddresses(),
+    serverRunning: !!httpServer?.listening,
     port: SERVER_PORT,
     publicPort: PUBLIC_PORT,
     publicAccessRunning: !!publicServer,
