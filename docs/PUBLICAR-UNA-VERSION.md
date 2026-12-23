@@ -4,7 +4,7 @@ GitHub puede generar los instaladores de Windows y macOS con el flujo [Installat
 
 ## Configuración inicial
 
-En este proyecto, las actualizaciones automáticas están desactivadas porque `colveto.updateRepo` está vacío. Para que las próximas compilaciones busquen versiones en el repositorio de argVete, indicá la cuenta y el nombre del repositorio en [package.json](../package.json).
+Las nuevas compilaciones consultan los releases de `brunoe90/argVete` según la configuración de [package.json](../package.json). Las versiones 0.7.1 y 0.7.2 se publicaron con la búsqueda desactivada y necesitan una primera actualización manual desde [Releases](https://github.com/brunoe90/argVete/releases/latest).
 
 ```json
 {

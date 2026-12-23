@@ -25,7 +25,7 @@ let timer = null;
 function repo() {
   try {
     const pkg = require(path.join(__dirname, '..', 'package.json'));
-    const r = process.env.COLVETO_UPDATE_REPO || (pkg.colveto && pkg.colveto.updateRepo) || '';
+    const r = (!app.isPackaged && process.env.COLVETO_UPDATE_REPO) || pkg.colveto?.updateRepo || '';
     return /^[\w.-]+\/[\w.-]+$/.test(r) && !r.startsWith('VOTRE-COMPTE') ? r : null;
   } catch { return null; }
 }
@@ -48,7 +48,7 @@ function setState(patch) {
 
 function apiBase() {
   // COLVETO_UPDATE_API : pour les tests (faux serveur de releases).
-  return process.env.COLVETO_UPDATE_API || 'https://api.github.com';
+  return (!app.isPackaged && process.env.COLVETO_UPDATE_API) || 'https://api.github.com';
 }
 
 async function fetchLatestRelease() {
@@ -72,7 +72,7 @@ async function check({ manual = false } = {}) {
   setState({ status: 'checking', error: null });
   try {
     const rel = await fetchLatestRelease();
-    const latest = rel && String(rel.tag_name || '').replace(/^v/, '');
+    const latest = rel && String(rel.tag_name || '').replace(/^(?:argVete-)?v/i, '');
     if (!latest || cmpVersions(latest, app.getVersion()) <= 0) {
       setState({ status: 'up-to-date', latest: latest || app.getVersion() });
       return state;
@@ -92,6 +92,9 @@ async function downloadWindows(rel) {
   const asset = (rel.assets || []).find((a) => a.name === 'latest.yml');
   if (!asset) { setState({ status: 'available' }); return; } // release sans mise à jour auto
   const baseUrl = asset.browser_download_url.replace(/\/latest\.yml$/, '');
+  if (app.isPackaged && baseUrl !== `https://github.com/${repo()}/releases/download/${rel.tag_name}`) {
+    throw new Error('La descarga no pertenece al repositorio de actualizaciones configurado.');
+  }
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = false;
   autoUpdater.setFeedURL({ provider: 'generic', url: baseUrl });

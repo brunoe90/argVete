@@ -102,11 +102,11 @@
     "publish": [
       {
         "provider": "generic",
-        "url": "https://github.com/"
+        "url": "https://github.com/brunoe90/argVete/releases/latest/download/"
       }
     ]
   },
   "colveto": {
-    "updateRepo": ""
+    "updateRepo": "brunoe90/argVete"
   }
 }
