@@ -30,6 +30,21 @@ Para instalar Colveto en un servidor o hacer una prueba local, consultá la [gu�
 
 La [guía de turnos en línea](docs/TURNOS-EN-LINEA.md) explica cómo habilitar las reservas desde el sitio web de la clínica.
 
+## Usar Colveto en varias computadoras
+
+Cuando abrís Colveto en la computadora principal, se inicia automáticamente un **servidor local**. Recepción y consultorio pueden trabajar al mismo tiempo con los mismos pacientes, turnos e historias clínicas. Dejá esa computadora encendida, con Colveto abierto o minimizado.
+
+1. Conectá los equipos a la misma red privada por Wi-Fi o cable.
+2. En la computadora principal, abrí **Configuración → Servidor (varios equipos)** y presioná **Copiar dirección** junto a la conexión que comparten.
+3. En cada equipo adicional, elegí cómo conectarte y usá la dirección que copiaste en lugar de la del ejemplo.
+
+| Acceso | Dirección de ejemplo | Qué hacer |
+|---|---|---|
+| Navegador | `http://192.168.1.10:3737/app/` | Agregá `/app/` al final y abrí la página. No hace falta instalar Colveto. |
+| Aplicación | `http://192.168.1.10:3737` | Elegí **Conectarse a una clínica** y pegá la dirección sin `/app/`. |
+
+Cada persona inicia sesión con su propia cuenta de la clínica. Si el equipo ya tiene Colveto configurado o no logra conectarse, consultá la [guía de conexión al servidor local](docs/GUIDE.md#9-servidor-local-y-varias-computadoras).
+
 ## Probá Colveto con datos ficticios
 
 El archivo [mocked/dummy_data.csv](mocked/dummy_data.csv) incluye **10 propietarios y 20 mascotas**. Cada propietario tiene entre una y tres mascotas. Los correos son ficticios y no reciben mensajes.
@@ -50,6 +65,20 @@ Al utilizarlo, usted acepta que:
 - **Es el único responsable de sus datos**: alojamiento, seguridad, actualizaciones y **copias de seguridad**. Compruebe periódicamente que puede restaurar correctamente sus copias de seguridad.
 - **Es el único responsable de cumplir con la normativa aplicable**: RGPD (usted es el responsable del tratamiento de los datos de sus clientes), obligaciones de facturación e IVA, registro de medicamentos, recetas veterinarias y cualquier otra normativa vigente en su país.
 - Los autores no podrán ser considerados responsables de ninguna pérdida de datos, error de facturación ni de cualquier otro daño.
+
+## Cómo consultar a una IA sobre el uso de argVete
+
+Si tenés dudas sobre cómo usar el programa, pasale a la IA que uses el [enlace a la documentación de argVete](https://github.com/brunoe90/argVete/tree/main/docs) y contale qué querés hacer.
+
+Podés copiar este mensaje y cambiar la pregunta del ejemplo.
+
+> Consultá la documentación de argVete en https://github.com/brunoe90/argVete/tree/main/docs
+>
+> ¿Cómo registro una vacuna y programo un recordatorio por correo para dentro de un año?
+>
+> Explicámelo paso a paso en castellano. Decime qué menú abrir, qué campos completar y cómo comprobar que quedó guardado. Si no podés acceder a la documentación o falta algún dato, avisame.
+
+Si la IA no puede abrir el enlace, descargá la [guía de uso](docs/GUIDE.md) y adjuntala a la conversación. **Usá datos ficticios** y evitá compartir contraseñas, fichas clínicas o capturas con datos personales.
 
 ## Soporte
 

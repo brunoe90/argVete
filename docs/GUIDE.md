@@ -12,7 +12,7 @@ Esta guía acompaña a una clínica veterinaria de principio a fin, sin necesida
 6. Agregar al equipo
 7. Importar los datos del software anterior
 8. Utilizar Colveto en el día a día
-9. Varios ordenadores en la clínica
+9. [Servidor local y varias computadoras](#9-servidor-local-y-varias-computadoras)
 10. Copias de seguridad, seguridad y actualizaciones
 11. Problemas frecuentes
 
@@ -65,8 +65,8 @@ Este procedimiento solo debe realizarse una vez.
 
 Colveto pregunta cómo se utilizará el ordenador:
 
-- **Nueva clínica**: primera instalación de Colveto en la clínica. Elegí esta opción en el ordenador central.
-- **Unirse a una clínica**: Colveto ya está instalado en otro ordenador de la clínica. Ver capítulo 9.
+- **Crear una clínica para usar Colveto por primera vez**. Elegí esta opción en la computadora principal si todavía no creaste la clínica.
+- **Conectarse a una clínica que ya usa Colveto en otro equipo**. Seguí los pasos del [capítulo 9](#9-servidor-local-y-varias-computadoras).
 
 ### 3.2 La cuenta de administrador
 
@@ -351,19 +351,32 @@ Elegí el período y exportá el FEC o el CSV para tu asesoría contable.
 
 ---
 
-## 9. Varios ordenadores en la clínica
+## 9. Servidor local y varias computadoras
 
-1. En el **ordenador central**, Colveto debe estar instalado como «Nueva clínica». En **Configuración → Servidor (varios equipos)**, anotá su **dirección** (por ejemplo, `http://192.168.1.10:3737`).
-2. En cada uno de los demás equipos, podés elegir entre:
-   - Abrir un **navegador** (Chrome, Safari, Edge…) e ingresar la dirección `http://192.168.1.10:3737/app/`: no hace falta instalar nada.
-   - Instalar Colveto y elegir **Unirse a una clínica**, ingresando esa dirección.
-3. Cada persona inicia sesión con **su propia cuenta**.
+Colveto inicia un servidor local al abrir la aplicación de escritorio. La computadora donde creaste la clínica guarda la base de datos. Podés tener varias sesiones abiertas a la vez. Por ejemplo, recepción puede agendar un turno mientras el veterinario registra una vacuna desde el consultorio.
 
-Tené en cuenta lo siguiente:
+### Obtener la dirección en la computadora principal
 
-- El ordenador central debe permanecer **encendido** durante el horario de atención.
-- Solicitá una **dirección IP fija** para ese ordenador (configuración del router de Internet); de lo contrario, su dirección puede cambiar.
-- Si un equipo no consigue conectarse, verificá el firewall del ordenador central (Colveto debe estar autorizado en las redes privadas).
+1. Conectá los equipos a la misma red privada por Wi-Fi o cable.
+2. En la computadora principal, abrí **Configuración → Servidor (varios equipos)**. Buscá **Servidor activo en esta computadora**.
+3. Presioná **Copiar dirección** junto a la conexión de la clínica. Si hay varias, elegí la red que comparten los equipos. En los ejemplos usamos `http://192.168.1.10:3737`. Reemplazá esa dirección por la que copiaste. En otra computadora, `localhost` apunta a esa misma computadora.
+4. Dejá la computadora principal encendida, sin suspender y con Colveto abierto o minimizado. Así los demás equipos pueden conectarse y el servidor puede enviar los recordatorios programados.
+
+### Conectarse desde cada equipo adicional
+
+- **Desde el navegador**, pegá la dirección y agregá `/app/` al final. Por ejemplo, `http://192.168.1.10:3737/app/`. Podés guardar la página en favoritos y usarla sin instalar Colveto.
+- **Al abrir la aplicación por primera vez**, elegí **Conectarse a una clínica que ya usa Colveto en otro equipo**. Pegá la dirección sin `/app/` y presioná **Conectar**.
+- **Si ya configuraste la aplicación**, entrá en **Configuración → Servidor (varios equipos) → URL del servidor**. Pegá la dirección sin `/app/`, presioná **Guardar y volver a cargar** y confirmá la recarga. Cambiar de servidor no fusiona las bases de datos.
+
+Cada persona debe iniciar sesión con su propia cuenta de la clínica principal. Para comprobar la conexión, verificá que aparezcan los mismos pacientes en ambos equipos.
+
+### Si no se conecta
+
+Desde el segundo equipo, probá la dirección copiada con `/api/ping` al final, por ejemplo `http://192.168.1.10:3737/api/ping`. Si aparece `"ok": true`, el servidor responde. Revisá la dirección ingresada y si corresponde agregar `/app/`.
+
+Si no responde, comprobá que Colveto siga abierto, que la IP coincida con la de Configuración y que el firewall de la computadora principal permita Colveto en redes privadas. Si la IP cambia con frecuencia, podés reservarla en el router.
+
+**Mantené el puerto 3737 dentro de la red privada.** Para que los clientes reserven turnos desde internet, consultá la [guía de turnos en línea](TURNOS-EN-LINEA.md).
 
 ---
 
