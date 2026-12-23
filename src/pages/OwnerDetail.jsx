@@ -1,3 +1,4 @@
+import { displayDate } from 'clinic-dates';
 import { speciesLabel } from '../lib/species.js';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
@@ -26,9 +27,7 @@ function fmtCurrency(value) {
 
 function fmtDate(iso) {
   if (!iso) return '—';
-  const d = new Date(iso);
-  if (isNaN(d)) return iso;
-  return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return displayDate(iso);
 }
 
 export default function OwnerDetail() {

@@ -1,3 +1,4 @@
+import { localYmd, displayDate } from 'clinic-dates';
 import { speciesLabel } from '../lib/species.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import Modal from '../components/Modal.jsx';
@@ -33,8 +34,7 @@ const CHART_COLORS = [
 // ===== Formatters =====
 function fmtDate(iso) {
   if (!iso) return '—';
-  const d = new Date(iso);
-  return isNaN(d) ? iso : d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return displayDate(iso);
 }
 function fmtMoney(v) {
   return Number(v || 0).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $';
@@ -189,13 +189,6 @@ async function exportBudgetExcel({ data, lines, period }) {
 }
 
 // ===== Period picker (mois courant / année courante / 12 derniers mois / custom) =====
-// Local-time date formatters. NOTE: never use Date#toISOString() on a date built
-// from local components (new Date(y, m, d)) — it converts to UTC and, in timezones
-// ahead of UTC (e.g. Luxembourg, UTC+1/+2), shifts the 1st of a month to the
-// previous month. Always format from local getFullYear/getMonth/getDate.
-function ymdLocal(d) {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
 function ymLocal(d) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
@@ -205,8 +198,8 @@ function defaultPeriod() {
   const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0);
   return {
     mode: 'thisMonth',
-    startDate: ymdLocal(monthStart),
-    endDate: ymdLocal(monthEnd),
+    startDate: localYmd(monthStart),
+    endDate: localYmd(monthEnd),
   };
 }
 function applyMode(mode, custom) {
@@ -214,17 +207,17 @@ function applyMode(mode, custom) {
   if (mode === 'thisMonth') {
     const s = new Date(today.getFullYear(), today.getMonth(), 1);
     const e = new Date(today.getFullYear(), today.getMonth() + 1, 0);
-    return { mode, startDate: ymdLocal(s), endDate: ymdLocal(e) };
+    return { mode, startDate: localYmd(s), endDate: localYmd(e) };
   }
   if (mode === 'thisYear') {
     const s = new Date(today.getFullYear(), 0, 1);
     const e = new Date(today.getFullYear(), 11, 31);
-    return { mode, startDate: ymdLocal(s), endDate: ymdLocal(e) };
+    return { mode, startDate: localYmd(s), endDate: localYmd(e) };
   }
   if (mode === 'last12') {
     const e = today;
     const s = new Date(today.getFullYear(), today.getMonth() - 11, 1);
-    return { mode, startDate: ymdLocal(s), endDate: ymdLocal(e) };
+    return { mode, startDate: localYmd(s), endDate: localYmd(e) };
   }
   return { mode: 'custom', startDate: custom?.startDate || '', endDate: custom?.endDate || '' };
 }
@@ -1353,9 +1346,9 @@ function LotRecall() {
 
 // =============== EXISTING: MARGIN PER MEDICINE ===============
 function MarginReport() {
-  const today = ymdLocal(new Date());
+  const today = localYmd(new Date());
   const monthAgo = new Date(); monthAgo.setMonth(monthAgo.getMonth() - 1);
-  const [startDate, setStartDate] = useState(ymdLocal(monthAgo));
+  const [startDate, setStartDate] = useState(localYmd(monthAgo));
   const [endDate, setEndDate] = useState(today);
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(false);

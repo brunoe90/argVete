@@ -18,7 +18,7 @@ Abra un ticket (issue) indicando:
 1. Primero, abra un ticket para discutirlo, especialmente si se trata de un cambio importante.
 2. Cree una rama a partir de `main`, con cambios específicos.
 3. Verifique que la aplicación se inicie y que la función modificada funcione
-   (consulte la prueba local en INSTALL.md).
+   (consulte la prueba local en [INSTALL.md](INSTALL.md)).
 4. Abra una solicitud de fusión (pull request) que explique el motivo del cambio.
 
 ## Organización del código

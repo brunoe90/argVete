@@ -1,3 +1,4 @@
+import { displayDate } from 'clinic-dates';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useToast } from '../components/Toast.jsx';
@@ -33,9 +34,7 @@ export function StatusBadge({ status }) {
 
 function fmtDate(iso) {
   if (!iso) return '—';
-  const d = new Date(iso);
-  if (isNaN(d)) return iso;
-  return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return displayDate(iso);
 }
 
 export default function Referrals() {

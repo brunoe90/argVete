@@ -1,10 +1,10 @@
 # Cómo publicar una nueva versión de Colveto ES
 
-GitHub puede generar los instaladores de Windows y macOS con el flujo [Installateurs](.github/workflows/installateurs.yml) de la pestaña **Actions**. No necesitás tener una computadora con cada sistema operativo.
+GitHub puede generar los instaladores de Windows y macOS con el flujo [Installateurs](../.github/workflows/installateurs.yml) de la pestaña **Actions**. No necesitás tener una computadora con cada sistema operativo.
 
 ## Configuración inicial
 
-En este proyecto, las actualizaciones automáticas están desactivadas porque `colveto.updateRepo` está vacío. Para que las próximas compilaciones busquen versiones en el repositorio de argVete, indicá la cuenta y el nombre del repositorio en [package.json](package.json).
+En este proyecto, las actualizaciones automáticas están desactivadas porque `colveto.updateRepo` está vacío. Para que las próximas compilaciones busquen versiones en el repositorio de argVete, indicá la cuenta y el nombre del repositorio en [package.json](../package.json).
 
 ```json
 {
@@ -35,8 +35,8 @@ Las clínicas con las actualizaciones habilitadas recibirán el aviso en las hor
 
 ## Generar los instaladores localmente sin GitHub
 
-- **Windows.** Con Node.js instalado, hacé doble clic en [scripts\build-windows.bat](scripts/build-windows.bat). También podés ejecutar `npm.cmd run package:win` desde la raíz del proyecto si ya instalaste las dependencias.
-- **Mac.** Desde una carpeta que no esté sincronizada con iCloud, ejecutá [scripts/build-mac.sh](scripts/build-mac.sh).
+- **Windows.** Con Node.js instalado, hacé doble clic en [scripts\build-windows.bat](../scripts/build-windows.bat). También podés ejecutar `npm.cmd run package:win` desde la raíz del proyecto si ya instalaste las dependencias.
+- **Mac.** Desde una carpeta que no esté sincronizada con iCloud, ejecutá [scripts/build-mac.sh](../scripts/build-mac.sh).
 
 ## Si una versión presenta problemas
 

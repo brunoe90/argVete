@@ -1,3 +1,4 @@
+import { displayDate } from 'clinic-dates';
 import React, { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import Modal from '../components/Modal.jsx';
@@ -16,8 +17,7 @@ function fmtMoney(n) {
 }
 function fmtDate(iso) {
   if (!iso) return '—';
-  const d = new Date(iso);
-  return isNaN(d) ? iso : d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return displayDate(iso);
 }
 
 // Avec mode="quote", affiche un devis : même document, autres statuts et actions.

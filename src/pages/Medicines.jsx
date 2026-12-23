@@ -1,3 +1,4 @@
+import { localYmd, displayDate } from 'clinic-dates';
 import React, { useEffect, useState, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { Link } from 'react-router-dom';
@@ -129,7 +130,7 @@ export default function Medicines() {
   }
 
   function startAddLot(med) {
-    const today = new Date().toISOString().slice(0, 10);
+    const today = localYmd();
     setAddingLot({
       medicineId: med.id, medicineName: med.name, baseUnit: med.baseUnit,
       vamreg: vamregOn && med.vamregDeclare ? { packBaseUnits: Number(med.vamregPackBaseUnits) || 0 } : null,
@@ -497,7 +498,7 @@ export default function Medicines() {
                       {editing.lots.map((l) => (
                         <tr key={l.id}>
                           <td><code>{l.lotNumber}</code></td>
-                          <td>{l.expiryDate}</td>
+                          <td>{displayDate(l.expiryDate)}</td>
                           <td style={{ textAlign: 'right' }}>
                             {lotQtyEdit?.id === l.id ? (
                               <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center', justifyContent: 'flex-end' }}>

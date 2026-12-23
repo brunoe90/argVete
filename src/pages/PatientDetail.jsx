@@ -1,3 +1,4 @@
+import { localYmd, localDate, displayDate, addCalendarMonths } from 'clinic-dates';
 import { RECORD_TYPES, recordTypeLabel } from '../lib/recordTypes.js';
 import { speciesLabel } from '../lib/species.js';
 import React, { useEffect, useRef, useState } from 'react';
@@ -19,12 +20,6 @@ const DEFAULT_FOLLOWUP_MONTHS = {
   Chirurgie: 1,
 };
 
-function addMonths(dateStr, months) {
-  const d = new Date(dateStr);
-  d.setMonth(d.getMonth() + months);
-  return d.toISOString().slice(0, 10);
-}
-
 // ----- Lab results display helpers -----
 function flagStyle(flag) {
   switch (flag) {
@@ -45,7 +40,7 @@ function refRange(a) {
 }
 function fmtLabDate(value) {
   if (!value) return '';
-  const d = new Date(value);
+  const d = localDate(value);
   if (isNaN(d)) return value;
   return d.toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
@@ -73,7 +68,7 @@ function groupLabResults(results) {
 }
 
 const buildEmpty = (user) => ({
-  date: new Date().toISOString().slice(0, 10),
+  date: localYmd(),
   type: 'Consultation', title: '', description: '',
   treatment: '', weight: '', temperature: '',
   veterinarian: user?.role === 'veterinarian' ? user.fullName : '',
@@ -196,7 +191,7 @@ export default function PatientDetail() {
         });
       } else {
         inv = await window.api.invoices.create({
-          ownerId: patient.ownerId, patientId: id, date: new Date().toISOString().slice(0, 10),
+          ownerId: patient.ownerId, patientId: id, date: localYmd(),
           status: 'draft', notes: '', createdBy: user?.id,
           items: billingItems.map(toPayload),
         });
@@ -361,7 +356,7 @@ export default function PatientDetail() {
     return {
       type,
       followUpEnabled: !!months,
-      followUpDate: months ? addMonths(editing.date, months) : '',
+      followUpDate: months ? addCalendarMonths(editing.date, months) : '',
       followUpTitle: months
         ? `Recordatorio ${recordTypeLabel(type).toLowerCase()} - ${patient?.name || ''}`
         : '',
@@ -585,7 +580,7 @@ export default function PatientDetail() {
         const months = { '3m': 3, '6m': 6, '12m': 12 }[emailDraft.period];
         if (!months) return { fromDate: '', toDate: '' };
         const from = new Date(); from.setMonth(from.getMonth() - months);
-        return { fromDate: from.toISOString().slice(0, 10), toDate: '' };
+        return { fromDate: localYmd(from), toDate: '' };
       })();
       await window.api.patients.send(id, {
         to: emailDraft.to.trim(),
@@ -616,7 +611,7 @@ export default function PatientDetail() {
       }
       setRecordEmailDraft({
         recordId: record.id,
-        recordLabel: `${record.date} — ${record.title || recordTypeLabel(record.type)}`,
+        recordLabel: `${displayDate(record.date)} — ${record.title || recordTypeLabel(record.type)}`,
         to: preview.to,
         subject: preview.subject,
         body: preview.body,
@@ -658,7 +653,7 @@ export default function PatientDetail() {
   };
 
   const ageString = patient.birthDate ? (() => {
-    const years = (Date.now() - new Date(patient.birthDate)) / (1000 * 60 * 60 * 24 * 365.25);
+    const years = (Date.now() - localDate(patient.birthDate)) / (1000 * 60 * 60 * 24 * 365.25);
     return years >= 1 ? `${Math.floor(years)} año(s)` : `${Math.floor(years * 12)} meses`;
   })() : '—';
 
@@ -711,7 +706,7 @@ export default function PatientDetail() {
         </div>
         {patient.species === 'Chien' && (
           <div className="form-row cols-3">
-            <div><strong>Fecha de identificación electrónica:</strong> {patient.microchipDate ? new Date(patient.microchipDate).toLocaleDateString('es-AR') : '—'}</div>
+            <div><strong>Fecha de identificación electrónica:</strong> {patient.microchipDate ? displayDate(patient.microchipDate) : '—'}</div>
           </div>
         )}
         <div className="mt-2">
@@ -738,7 +733,7 @@ export default function PatientDetail() {
             <tbody>
               {records.map((r) => (
                 <tr key={r.id}>
-                  <td>{r.date}</td>
+                  <td>{displayDate(r.date)}</td>
                   <td><span className="badge badge-scheduled">{recordTypeLabel(r.type)}</span></td>
                   <td>
                     <div className="font-bold">{r.title}</div>
@@ -837,7 +832,7 @@ export default function PatientDetail() {
                 <tr key={a.id}>
                   <td>{a.category}</td>
                   <td>{a.originalName}</td>
-                  <td>{new Date(a.createdAt).toLocaleDateString('es-AR')}</td>
+                  <td>{displayDate(a.createdAt)}</td>
                   <td>
                     <input type="checkbox" checked={!!a.visibleToReferrer} onChange={() => toggleAttachmentVisibility(a)} />
                   </td>
@@ -950,11 +945,11 @@ export default function PatientDetail() {
             </thead>
             <tbody>
               {followUps.map((f) => {
-                const isLate = f.status === 'pending' && f.scheduledDate < new Date().toISOString().slice(0, 10);
+                const isLate = f.status === 'pending' && f.scheduledDate < localYmd();
                 return (
                   <tr key={f.id}>
                     <td>
-                      {new Date(f.scheduledDate).toLocaleDateString('es-AR')}
+                      {displayDate(f.scheduledDate)}
                       {isLate && <span style={{ color: 'var(--danger)', fontSize: 11 }}> (vencido)</span>}
                     </td>
                     <td>
@@ -964,7 +959,7 @@ export default function PatientDetail() {
                     <td>{recordTypeLabel(f.type) || '—'}</td>
                     <td>
                       {f.status === 'pending' && <span className="badge badge-scheduled">Pendiente</span>}
-                      {f.status === 'sent' && <span className="badge badge-paid">Enviado{f.sentAt ? ' le ' + new Date(f.sentAt).toLocaleDateString('es-AR') : ''}</span>}
+                      {f.status === 'sent' && <span className="badge badge-paid">Enviado{f.sentAt ? ' el ' + displayDate(f.sentAt) : ''}</span>}
                       {f.status === 'failed' && <span className="badge badge-cancelled" title={f.errorMsg}>Error</span>}
                       {f.status === 'cancelled' && <span className="badge badge-cancelled">Cancelado</span>}
                     </td>
@@ -1070,7 +1065,7 @@ export default function PatientDetail() {
                   ...editing,
                   followUpEnabled: e.target.checked,
                   followUpDate: e.target.checked && !editing.followUpDate
-                    ? addMonths(editing.date, DEFAULT_FOLLOWUP_MONTHS[editing.type] || 12)
+                    ? addCalendarMonths(editing.date, DEFAULT_FOLLOWUP_MONTHS[editing.type] || 12)
                     : editing.followUpDate,
                 })} />
               <strong>📅 Programar un recordatorio automático para el propietario</strong>
@@ -1548,11 +1543,11 @@ function MedicationHistory({ patientId }) {
           <tbody>
             {list.map((d) => (
               <tr key={d.id}>
-                <td>{new Date(d.date).toLocaleDateString('es-AR')}</td>
+                <td>{displayDate(d.date)}</td>
                 <td><strong>{d.medicineName}</strong></td>
                 <td>{d.quantitySold} × {d.saleUnitName} <span style={{ color: '#9ca3af' }}>({d.baseUnitsConsumed} {d.baseUnit})</span></td>
                 <td><code>{d.lotNumber}</code></td>
-                <td>{d.expiryDate}</td>
+                <td>{displayDate(d.expiryDate)}</td>
                 <td>{d.invoiceNumber || '—'}</td>
               </tr>
             ))}

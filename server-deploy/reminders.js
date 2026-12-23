@@ -1,3 +1,4 @@
+const { localYmd } = require('./dates');
 const { appointmentLabel, recordTypeLabel } = require('./labels');
 const crypto = require('crypto');
 const { sendEmail } = require('./email');
@@ -270,7 +271,7 @@ function startScheduler(deps) {
       }
 
       // Follow-up reminders
-      const today = new Date().toISOString().slice(0, 10);
+      const today = localYmd(now);
       const followUps = db.findFollowUpsToSend(today);
       for (const f of followUps) {
         await sendFollowUpReminder(deps, f);

@@ -1,3 +1,4 @@
+const { localYmd, displayDate } = require('./dates');
 const { speciesLabel, appointmentLabel } = require('./labels');
 const express = require('express');
 const cors = require('cors');
@@ -188,9 +189,7 @@ ${linked.split('\n').map((l) => `<div>${l || '&nbsp;'}</div>`).join('')}
 
 function fmtDateFr(iso) {
   if (!iso) return '';
-  const d = new Date(iso);
-  if (isNaN(d)) return iso;
-  return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return displayDate(iso);
 }
 
 function fmtMoneyFr(n) {
@@ -1757,7 +1756,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
     const vamregTouched = ['vamregEnabled', 'vamregApiKey', 'vamregEnvironment', 'vamregSpeciesMap',
       'vamregDeclareIn', 'vamregDefaultProviderType', 'vamregDefaultVetOrderNumber', 'vamregStartDate'].some((k) => k in data);
     if (data.vamregEnabled === '1' && !db.getSettings().vamregStartDate && !data.vamregStartDate) {
-      data.vamregStartDate = new Date().toISOString().slice(0, 10);
+      data.vamregStartDate = localYmd();
     }
     if (data.vamregDefaultVetOrderNumber) {
       data.vamregDefaultVetOrderNumber = String(data.vamregDefaultVetOrderNumber).trim().toUpperCase();
@@ -1931,13 +1930,13 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
       const blockStart = new Date(b.startTime);
       const blockEnd = new Date(b.endTime);
       if (b.recurrence) {
-        const dayDate = new Date(date);
+        const dayDate = dayStart;
         let matches = false;
         const dow = dayDate.getDay();
         if (b.recurrence === 'daily') matches = true;
         else if (b.recurrence === 'weekdays') matches = dow >= 1 && dow <= 5;
         else if (b.recurrence === 'weekly') matches = dow === blockStart.getDay();
-        if (matches && dayDate >= new Date(blockStart.toISOString().slice(0, 10))) {
+        if (matches && date >= localYmd(blockStart)) {
           const occStart = new Date(dayStart);
           occStart.setHours(blockStart.getHours(), blockStart.getMinutes(), 0, 0);
           const occEnd = new Date(dayStart);
@@ -2053,7 +2052,7 @@ function createServer({ db, userDataPath, distDir: distDirOverride }) {
     // durée du motif, blocages, RDV déjà pris pour ce vétérinaire) : sinon un
     // endTime arbitraire bloquerait l'agenda.
     const dayStart = new Date(startTime); dayStart.setHours(0, 0, 0, 0);
-    const localDay = `${dayStart.getFullYear()}-${String(dayStart.getMonth() + 1).padStart(2, '0')}-${String(dayStart.getDate()).padStart(2, '0')}`;
+    const localDay = localYmd(dayStart);
     const offered = publicAvailability(localDay, typeId, vetId).find((s) =>
       new Date(s.start).getTime() === reqStart && new Date(s.end).getTime() === reqEnd);
     if (!offered) return res.status(409).json({ error: 'Ese horario ya no está disponible. Elegí otro.' });
@@ -2398,7 +2397,7 @@ p{color:#6b7280;line-height:1.6;}
     // Comme pour /api/public/book : seul un créneau réellement proposé est
     // accepté (horaires d'ouverture, grille, plages bloquées), sinon le lien
     // permettrait de placer le RDV à n'importe quelle heure.
-    const localDay = `${dayStart.getFullYear()}-${String(dayStart.getMonth() + 1).padStart(2, '0')}-${String(dayStart.getDate()).padStart(2, '0')}`;
+    const localDay = localYmd(dayStart);
     const offered = publicAvailability(localDay, appt.appointmentTypeId || undefined, appt.vetId || undefined)
       .some((s) => new Date(s.start).getTime() === newStartMs);
     if (!offered) return res.type('html').send(retry('Este horario no está disponible.'));

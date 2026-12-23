@@ -22,15 +22,24 @@ Colveto se utiliza diariamente en una clínica veterinaria de Luxemburgo. Se dis
 
 ## Instalación
 
-**Para comenzar: GUIDE.md** — instrucciones paso a paso para instalar, configurar y utilizar Colveto, sin necesidad de conocimientos técnicos.
+La [guía de uso](docs/GUIDE.md) explica paso a paso cómo instalar, configurar y utilizar Colveto.
 
-Descarga: **última versión** (Windows, Mac).
+[Descargá la última versión de argVete para Windows](https://github.com/brunoe90/argVete/releases/latest).
 
-Consulte **INSTALL.md**: instalación en un servidor (VPS) con HTTPS automático, o prueba rápida en su computadora.
+Para instalar Colveto en un servidor o hacer una prueba local, consultá la [guía de instalación](docs/INSTALL.md).
 
-Para habilitar la reserva de citas online y vincularla con el sitio web de la clínica:
+La [guía de turnos en línea](docs/TURNOS-EN-LINEA.md) explica cómo habilitar las reservas desde el sitio web de la clínica.
 
-**[TURNOS-EN-LINEA.md](TURNOS-EN-LINEA.md)** (documento que debe facilitar a su técnico informático).
+## Probá Colveto con datos ficticios
+
+El archivo [mocked/dummy_data.csv](mocked/dummy_data.csv) incluye **10 propietarios y 20 mascotas**. Cada propietario tiene entre una y tres mascotas. Los correos son ficticios y no reciben mensajes.
+
+1. Abrí el enlace al CSV y descargá el archivo desde GitHub con **Download raw file**.
+2. En Colveto, entrá en **Configuración → Importar datos**, abrí el asistente y seleccioná el CSV.
+3. Revisá las columnas y elegí **Verificar sin guardar**. En una base vacía deberían aparecer 10 clientes y 20 animales. Podés terminar la prueba acá sin guardar nada.
+4. Para explorar las fichas, presioná **Importar** y confirmá. Usá una instalación de prueba para evitar mezclar los datos ficticios con los de la clínica.
+
+Podés deshacer la carga desde **Importaciones anteriores**. Colveto conserva las fichas que ya usaste en turnos, facturas o historias clínicas.
 
 ## ⚠️ Información importante antes de utilizar Colveto
 
@@ -56,7 +65,7 @@ Abra un ticket describiendo únicamente el problema de forma general (sin inclui
 
 ## Contribuir
 
-Las contribuciones son bienvenidas. Consulte **CONTRIBUTING.md**.
+Consultá [cómo contribuir](docs/CONTRIBUTING.md) y [cómo publicar una versión](docs/PUBLICAR-UNA-VERSION.md).
 
 ## Licencia
 

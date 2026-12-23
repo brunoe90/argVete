@@ -1,3 +1,4 @@
+import { displayDate } from 'clinic-dates';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PaymentMethodModal, { PAYMENT_METHODS } from '../components/PaymentMethodModal.jsx';
@@ -133,7 +134,7 @@ export default function Invoices() {
                     </td>
                   )}
                   <td style={{ whiteSpace: 'nowrap' }}><Link to={`/invoices/${i.id}`}>{i.number}</Link></td>
-                  <td style={{ whiteSpace: 'nowrap' }}>{i.date}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}>{displayDate(i.date)}</td>
                   <td>{i.ownerLastName} {i.ownerFirstName}</td>
                   <td>{(i.patientNames?.length ? i.patientNames.join(', ') : i.patientName) || '—'}</td>
                   <td><span className={`badge badge-${i.status}`}>{STATUS_LABELS[i.status]}</span></td>

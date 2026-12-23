@@ -1,3 +1,4 @@
+const { localDate, displayDate } = require('./dates');
 const { speciesLabel, recordTypeLabel } = require('./labels');
 const PDFDocument = require('pdfkit');
 const fs = require('fs');
@@ -5,14 +6,12 @@ const path = require('path');
 
 function fmtDate(iso) {
   if (!iso) return '—';
-  const d = new Date(iso);
-  if (isNaN(d)) return iso;
-  return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return displayDate(iso);
 }
 
 function ageString(birthDate) {
   if (!birthDate) return '—';
-  const years = (Date.now() - new Date(birthDate)) / (1000 * 60 * 60 * 24 * 365.25);
+  const years = (Date.now() - localDate(birthDate)) / (1000 * 60 * 60 * 24 * 365.25);
   return years >= 1 ? `${Math.floor(years)} año(s)` : `${Math.floor(years * 12)} meses`;
 }
 

@@ -1,3 +1,4 @@
+const { localYmd } = require('./dates');
 const BetterSqlite3 = require('better-sqlite3');
 const { randomUUID } = require('crypto');
 const bcrypt = require('bcryptjs');
@@ -2317,7 +2318,7 @@ class Database {
       const horizon = new Date();
       horizon.setDate(horizon.getDate() + Number(expiringInDays));
       where.push('l.expiryDate <= ?');
-      params.push(horizon.toISOString().slice(0, 10));
+      params.push(localYmd(horizon));
     }
     let lots = this.db.prepare(`
       SELECT l.*, m.name AS medicineName, m.baseUnit, m.minStockAlert, m.active AS medicineActive
@@ -2655,7 +2656,7 @@ class Database {
     const profit = (ca.ht || 0) - ob.fixedHT - ob.variableHT;
 
     // Monthly breakdown for chart (always last 12 months ending at endDate or today)
-    const anchorDate = endDate || new Date().toISOString().slice(0, 10);
+    const anchorDate = endDate || localYmd();
     const anchor = new Date(anchorDate);
     const months = [];
     for (let i = 11; i >= 0; i--) {
@@ -2738,7 +2739,7 @@ class Database {
     `).all(...spParams);
 
     // 12-month breakdown
-    const anchorDate = endDate || new Date().toISOString().slice(0, 10);
+    const anchorDate = endDate || localYmd();
     const anchor = new Date(anchorDate);
     const months = [];
     for (let i = 11; i >= 0; i--) {
@@ -3179,7 +3180,7 @@ class Database {
       wheres.push('f.scheduledDate <= ? AND f.status = ?');
       const target = new Date();
       target.setDate(target.getDate() + parseInt(filter.upcomingDays, 10));
-      params.push(target.toISOString().slice(0, 10), 'pending');
+      params.push(localYmd(target), 'pending');
     }
     if (wheres.length) query += ' WHERE ' + wheres.join(' AND ');
     query += ' ORDER BY f.scheduledDate ASC';

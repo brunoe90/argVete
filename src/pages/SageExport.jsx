@@ -1,9 +1,10 @@
+import { localYmd } from 'clinic-dates';
 import React, { useState } from 'react';
 
 export default function SageExport() {
   const today = new Date();
-  const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().slice(0, 10);
-  const lastDayOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).toISOString().slice(0, 10);
+  const firstDayOfMonth = localYmd(new Date(today.getFullYear(), today.getMonth(), 1));
+  const lastDayOfMonth = localYmd(new Date(today.getFullYear(), today.getMonth() + 1, 0));
 
   const [startDate, setStartDate] = useState(firstDayOfMonth);
   const [endDate, setEndDate] = useState(lastDayOfMonth);

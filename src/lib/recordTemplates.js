@@ -1,3 +1,4 @@
+import { localDate, displayDate } from 'clinic-dates';
 import { speciesLabel } from './species.js';
 // Modèles de rapports : substitution des variables de la fiche et navigation
 // au clavier entre les champs à compléter. Syntaxe décrite dans
@@ -15,7 +16,7 @@ export const TEMPLATE_VARIABLES = [
 
 function ageOf(birthDate) {
   if (!birthDate) return '';
-  const years = (Date.now() - new Date(birthDate)) / (1000 * 60 * 60 * 24 * 365.25);
+  const years = (Date.now() - localDate(birthDate)) / (1000 * 60 * 60 * 24 * 365.25);
   if (isNaN(years) || years < 0) return '';
   return years >= 1 ? `${Math.floor(years)} año(s)` : `${Math.floor(years * 12)} meses`;
 }
@@ -34,7 +35,7 @@ export function templateVars(patient, { weight, date } = {}) {
     sexe: patient ? sexOf(patient) : '',
     age: ageOf(patient?.birthDate),
     poids: weight != null && weight !== '' ? String(weight).replace('.', ',') : '',
-    date: date ? new Date(date).toLocaleDateString('es-AR') : '',
+    date: date ? displayDate(date) : '',
   };
 }
 

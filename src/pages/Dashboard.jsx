@@ -1,3 +1,4 @@
+import { localYmd, displayDate } from 'clinic-dates';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -51,11 +52,11 @@ export default function Dashboard() {
             </thead>
             <tbody>
               {upcomingFollowUps.slice(0, 8).map((f) => {
-                const isLate = f.scheduledDate < new Date().toISOString().slice(0, 10);
+                const isLate = f.scheduledDate < localYmd();
                 return (
                   <tr key={f.id}>
                     <td>
-                      {new Date(f.scheduledDate).toLocaleDateString('es-AR')}
+                      {displayDate(f.scheduledDate)}
                       {isLate && <span style={{ color: 'var(--danger)', fontSize: 11 }}> (vencido)</span>}
                     </td>
                     <td><Link to={`/patients/${f.patientId}`}>{f.patientName}</Link></td>

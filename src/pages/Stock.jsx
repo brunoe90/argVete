@@ -1,18 +1,16 @@
+import { localYmd, displayDate } from 'clinic-dates';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 function fmtDate(iso) {
   if (!iso) return '—';
-  const d = new Date(iso);
-  if (isNaN(d)) return iso;
-  return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return displayDate(iso);
 }
 
 function daysUntil(iso) {
   if (!iso) return Infinity;
-  const d = new Date(iso);
-  const now = new Date();
-  return Math.ceil((d - now) / 86400000);
+  // Compare two calendar days independently of DST or the current time.
+  return (Date.parse(iso) - Date.parse(localYmd())) / 86400000;
 }
 
 function expiryBadge(iso) {

@@ -1,3 +1,4 @@
+import { localYmd } from 'clinic-dates';
 import { speciesLabel } from '../lib/species.js';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams, useParams } from 'react-router-dom';
@@ -9,7 +10,7 @@ import { num, fmtEur, isAct, discountFields, docDiscountPct } from '../lib/money
 const in30Days = () => {
   const d = new Date();
   d.setDate(d.getDate() + 30);
-  return d.toISOString().slice(0, 10);
+  return localYmd(d);
 };
 
 // Rebuild an editor line from a stored invoice/quote line. Product lines get
@@ -63,7 +64,7 @@ export default function NewInvoice({ mode = 'invoice' }) {
   const [form, setForm] = useState({
     ownerId: prefilledOwnerId,
     patientId: '',
-    date: new Date().toISOString().slice(0, 10),
+    date: localYmd(),
     dueDate: isQuote ? in30Days() : '',
     notes: '',
     discountPct: '',
@@ -119,7 +120,7 @@ export default function NewInvoice({ mode = 'invoice' }) {
         setForm({
           ownerId: q.ownerId,
           patientId: q.patientId || '',
-          date: new Date().toISOString().slice(0, 10),
+          date: localYmd(),
           dueDate: '',
           notes: q.notes || '',
           discountPct: docDiscountPct(q.items) || '',

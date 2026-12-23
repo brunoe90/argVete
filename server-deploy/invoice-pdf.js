@@ -1,3 +1,4 @@
+const { displayDate } = require('./dates');
 const PDFDocument = require('pdfkit');
 const fs = require('fs');
 const path = require('path');
@@ -10,9 +11,7 @@ function fmtMoney(n) {
 
 function fmtDate(iso) {
   if (!iso) return '—';
-  const d = new Date(iso);
-  if (isNaN(d)) return iso;
-  return d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  return displayDate(iso);
 }
 
 // Colors mirroring the on-screen invoice CSS

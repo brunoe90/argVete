@@ -1,3 +1,4 @@
+import { displayDate } from 'clinic-dates';
 import React, { useEffect, useState } from 'react';
 import { getApiBase, setApiBase } from '../lib/api.js';
 import { useToast } from '../components/Toast.jsx';
@@ -7,6 +8,8 @@ import { TermsText } from '../components/TermsOfUse.jsx';
 export default function Settings() {
   const { showToast } = useToast();
   const [settings, setSettings] = useState({});
+  const [settingsReady, setSettingsReady] = useState(false);
+  const [savingReminders, setSavingReminders] = useState(false);
   const [services, setServices] = useState([]);
   const [newService, setNewService] = useState({ code: '', name: '', priceHT: '', vatRate: 20, accountCode: '706000' });
   const [saved, setSaved] = useState(false);
@@ -58,7 +61,14 @@ export default function Settings() {
   };
 
   useEffect(() => {
-    window.api.settings.get().then(setSettings);
+    let active = true;
+    window.api.settings.get().then((data) => {
+      if (!active) return;
+      setSettings(data);
+      setSettingsReady(true);
+    }).catch((e) => {
+      if (active) showToast('No se pudo cargar la configuración. ' + e.message, 'error');
+    });
     window.api.services.list().then(setServices);
     if (window.electronApi) {
       window.electronApi.getConfig().then((cfg) => {
@@ -75,6 +85,7 @@ export default function Settings() {
     }
     loadBackup();
     loadApptTypes();
+    return () => { active = false; };
   }, []);
 
   const addApptType = async () => {
@@ -223,7 +234,7 @@ export default function Settings() {
     if (h < 24) return `Hace ${h} h`;
     const d = Math.floor(h / 24);
     if (d < 7) return `Hace ${d} día(s)`;
-    return new Date(iso).toLocaleDateString('es-AR');
+    return displayDate(iso);
   };
 
   const saveServerUrl = () => {
@@ -233,10 +244,33 @@ export default function Settings() {
     }
   };
 
+  const changeReminders = async (value) => {
+    if (value === '1' && !window.confirm(
+      '¿Activar los recordatorios automáticos? Se podrán enviar correos de turnos y seguimientos pendientes, incluidos los vencidos, con la configuración de correo guardada.'
+    )) return;
+    setSavingReminders(true);
+    try {
+      const result = await window.api.settings.save({ reminderEnabled: value });
+      if (result?.reminderEnabled !== value) throw new Error('El servidor no confirmó el cambio.');
+      setSettings((prev) => ({ ...prev, reminderEnabled: value }));
+      showToast(value === '1' ? 'Recordatorios activados' : 'Recordatorios desactivados', 'success');
+    } catch (e) {
+      showToast('No se pudo confirmar el cambio de recordatorios. ' + e.message, 'error', 8000);
+    } finally {
+      setSavingReminders(false);
+    }
+  };
+
   const save = async () => {
-    await window.api.settings.save(settings);
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+    // The switch is saved separately. A stale form must not change it again.
+    const { reminderEnabled, ...otherSettings } = settings;
+    try {
+      await window.api.settings.save(otherSettings);
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2000);
+    } catch (e) {
+      showToast('No se pudo guardar la configuración. ' + e.message, 'error', 8000);
+    }
   };
 
   const addService = async () => {
@@ -256,7 +290,7 @@ export default function Settings() {
     window.api.services.list().then(setServices);
   };
 
-  const set = (k, v) => setSettings({ ...settings, [k]: v });
+  const set = (k, v) => setSettings((prev) => ({ ...prev, [k]: v }));
 
   return (
     <div>
@@ -397,19 +431,24 @@ export default function Settings() {
         <h4 style={{ margin: '24px 0 8px 0', fontSize: 14 }}>Configuración de los recordatorios</h4>
         <div className="form-row">
           <div className="form-group">
-            <label>Activar los recordatorios automaticos</label>
-            <select className="select" value={settings.reminderEnabled || '0'}
-              onChange={(e) => set('reminderEnabled', e.target.value)}>
+            <label htmlFor="reminderEnabled">Activar los recordatorios automáticos</label>
+            <select id="reminderEnabled" className="select" value={settingsReady ? settings.reminderEnabled || '0' : ''}
+              disabled={!settingsReady || savingReminders}
+              onChange={(e) => changeReminders(e.target.value)}>
+              {!settingsReady && <option value="">Sin cargar</option>}
               <option value="1">Sí</option>
               <option value="0">No</option>
             </select>
+            <small role="status" className="text-light">
+              {savingReminders ? 'Guardando…' : 'Esta opción se guarda automáticamente. Incluye turnos y vacunaciones.'}
+            </small>
           </div>
           <div className="form-group">
-            <label>Délai antes el Turno (en horas)</label>
+            <label>Anticipación para los turnos (en horas)</label>
             <input className="input" type="number" min="1" max="168"
               value={settings.reminderHoursBefore || '24'}
               onChange={(e) => set('reminderHoursBefore', e.target.value)} />
-            <small className="text-light">Standard : 24 (la veille). Máximo : 168 (una semana).</small>
+            <small className="text-light">Standard : 24 (día anterior). Máximo : 168 (una semana).</small>
           </div>
         </div>
 
@@ -608,7 +647,7 @@ export default function Settings() {
               Activar la reserva pública de turnos por internet
             </label>
             <small className="text-light">
-              Abre el puerto {publicAccess.port} de este equipo para la página de turnos y los enlaces de los correos. Las historias clínicas y la aplicación permanecen privadas. Consultá TURNOS-EN-LINEA.md para publicar el servicio en internet. Guardá y reiniciá Colveto.{' '}
+              Abre el puerto {publicAccess.port} de este equipo para la página de turnos y los enlaces de los correos. Las historias clínicas y la aplicación permanecen privadas. Consultá docs/TURNOS-EN-LINEA.md para publicar el servicio en internet. Guardá y reiniciá Colveto.{' '}
               <strong>État actual : {publicAccess.running ? 'actif' : 'inactif'}.</strong>
             </small>
           </div>
@@ -797,7 +836,7 @@ export default function Settings() {
         <h3 className="mt-2" style={{ marginTop: 0 }}>📜 Condiciones de uso</h3>
         <p className="text-light" style={{ marginTop: 0 }}>
           {settings.termsAcceptedAt
-            ? <>Aceptadas el {new Date(settings.termsAcceptedAt).toLocaleDateString('es-AR')}{settings.termsAcceptedBy ? ` por ${settings.termsAcceptedBy}` : ''}.</>
+            ? <>Aceptadas el {displayDate(settings.termsAcceptedAt)}{settings.termsAcceptedBy ? ` por ${settings.termsAcceptedBy}` : ''}.</>
             : 'Pendientes de aceptación.'}
         </p>
         <TermsText />
@@ -844,7 +883,7 @@ export default function Settings() {
 
       <div className="flex-row mb-4" style={{ justifyContent: 'flex-end' }}>
         {saved && <span style={{ color: 'var(--success)' }}>✓ Guardado</span>}
-        <button className="btn btn-primary" onClick={save}>Guardar configuración</button>
+        <button className="btn btn-primary" disabled={!settingsReady || savingReminders} onClick={save}>Guardar configuración</button>
       </div>
 
       <div className="card" style={{ background: '#fefce8' }}>
@@ -918,7 +957,7 @@ export default function Settings() {
           </div>
           <div className="flex-row">
             <button className="btn" onClick={runBackupNow} disabled={backupBusy}>
-              {backupBusy ? 'En cours…' : '💾 Sauvegarder ahora'}
+              {backupBusy ? 'En proceso…' : '💾 Guardar ahora'}
             </button>
             <button className="btn btn-primary" onClick={saveBackupConfig} disabled={backupBusy}>
               Guardar la config

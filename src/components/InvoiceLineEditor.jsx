@@ -1,3 +1,4 @@
+import { displayDate } from 'clinic-dates';
 import React, { useState } from 'react';
 import SearchSelect from './SearchSelect.jsx';
 import { num, ttcOf, fmtEur } from '../lib/money.js';
@@ -304,7 +305,7 @@ export default function InvoiceLineEditor({ items, onChange, services, medicines
                     const plan = planLotSplit(it._medicineDetails.lots, it.lotId, su, it.quantity);
                     return lot ? (
                       <>
-                        📦 Lote (1er entré) : <code>{lot.lotNumber}</code> — vencimiento {lot.expiryDate} — queda {Number(lot.remainingQuantityBaseUnit)} {it._medicineDetails.baseUnit}
+                        📦 Lote (1er entré) : <code>{lot.lotNumber}</code> — vencimiento {displayDate(lot.expiryDate)} — queda {Number(lot.remainingQuantityBaseUnit)} {it._medicineDetails.baseUnit}
                         <select className="select" style={{ marginLeft: 12, width: 'auto', display: 'inline-block' }}
                           value={it.lotId}
                           onChange={(e) => updateItem(i, { lotId: e.target.value })}>
@@ -313,7 +314,7 @@ export default function InvoiceLineEditor({ items, onChange, services, medicines
                             .sort(byEncodingOrder)
                             .map((l) => (
                               <option key={l.id} value={l.id}>
-                                {l.lotNumber} — {l.expiryDate} — {Number(l.remainingQuantityBaseUnit)} {it._medicineDetails.baseUnit}
+                                {l.lotNumber} — {displayDate(l.expiryDate)} — {Number(l.remainingQuantityBaseUnit)} {it._medicineDetails.baseUnit}
                               </option>
                             ))}
                         </select>

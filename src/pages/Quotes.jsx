@@ -1,3 +1,4 @@
+import { displayDate } from 'clinic-dates';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -46,7 +47,7 @@ export default function Quotes() {
               {filtered.map((q) => (
                 <tr key={q.id}>
                   <td><Link to={`/quotes/${q.id}`}>{q.number}</Link></td>
-                  <td>{q.date}</td>
+                  <td>{displayDate(q.date)}</td>
                   <td>{q.ownerLastName} {q.ownerFirstName}</td>
                   <td>{(q.patientNames?.length ? q.patientNames.join(', ') : q.patientName) || '—'}</td>
                   <td><span className={`badge badge-${q.status}`}>{QUOTE_STATUS_LABELS[q.status]}</span></td>

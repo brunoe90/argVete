@@ -1,3 +1,4 @@
+import { displayDate } from 'clinic-dates';
 import { speciesLabel } from '../lib/species.js';
 import React, { useEffect, useState } from 'react';
 import { useToast } from '../components/Toast.jsx';
@@ -184,7 +185,7 @@ export default function Import() {
                   <td>{b.ownersCreated} cliente(s), {b.patientsCreated} animal(es)</td>
                   <td style={{ textAlign: 'right' }}>
                     {b.undoneAt
-                      ? <span className="text-light">Cancelado el {new Date(b.undoneAt).toLocaleDateString('es-AR')}</span>
+                      ? <span className="text-light">Cancelado el {displayDate(b.undoneAt)}</span>
                       : <button className="btn btn-sm" onClick={() => undo(b)}>Cancelar este importación</button>}
                   </td>
                 </tr>
@@ -241,7 +242,7 @@ function ImportReport({ report: r }) {
                   <td className="text-light">{[s.email, s.phone].filter(Boolean).join(' · ')}</td>
                   <td>{s.patient ? s.patient.name : <span className="text-light">—</span>}</td>
                   <td>{s.patient ? `${speciesLabel(s.patient.species)}${s.patient.sex ? ' · ' + (s.patient.sex === 'M' ? 'macho' : 'hembra') : ''}${s.patient.sterilized ? ' · castrado' : ''}` : ''}</td>
-                  <td>{s.patient && s.patient.birthDate ? new Date(s.patient.birthDate).toLocaleDateString('es-AR') : ''}</td>
+                  <td>{s.patient && s.patient.birthDate ? displayDate(s.patient.birthDate) : ''}</td>
                   <td className="text-light">{s.patient && s.patient.microchip}</td>
                 </tr>
               ))}
